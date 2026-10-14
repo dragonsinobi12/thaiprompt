@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== ThaiPrompt theme tokens =====
+   ธีม "Obsidian × Emerald" — พื้นดำ #050505 + เขียวมรกต #3BE494 เป็นสีหลัก + ฟ้าไซแอน เป็นสีรอง
+   (ถ้าต้องการปรับเฉดเขียว แก้เฉพาะ --primary / --ring / --accent ในสองบล็อกด้านล่าง) */
+@layer base {
+  :root {
+    --background: 140 20% 98%;
+    --foreground: 150 20% 8%;
+    --card: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --primary: 152 80% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 10% 94%;
+    --secondary-foreground: 150 20% 15%;
+    --muted: 150 10% 95%;
+    --muted-foreground: 150 8% 38%;
+    --accent: 190 90% 33%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 8 75% 45%;
+    --border: 150 12% 88%;
+    --ring: 152 80% 30%;
+    --gold: 40 90% 38%;
+    --type-prompt: 84 80% 26%;
+    --type-ext: 255 70% 50%;
+    --type-ai: 25 80% 40%;
+    --radius: 1rem;
+  }
+  .dark {
+    --background: 150 10% 2%;
+    --foreground: 140 30% 96%;
+    --card: 150 10% 6%;
+    --popover: 150 10% 7%;
+    --primary: 152 76% 56%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 150 8% 12%;
+    --secondary-foreground: 140 25% 90%;
+    --muted: 150 8% 10%;
+    --muted-foreground: 150 8% 62%;
+    --accent: 190 95% 56%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 8 100% 74%;
+    --border: 150 8% 17%;
+    --ring: 152 76% 56%;
+    --gold: 40 100% 67%;
+    --type-prompt: 84 75% 58%;
+    --type-ext: 248 100% 80%;
+    --type-ai: 32 100% 68%;
+  }
+
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(900px 420px at 50% -140px, hsl(var(--primary) / 0.14), transparent 70%),
+      radial-gradient(hsl(var(--foreground) / 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
+    background-repeat: no-repeat, repeat;
+  }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  ::selection { background: hsl(var(--primary) / 0.3); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-border/80 bg-card/60 backdrop-blur-xl;
+    box-shadow: 0 10px 30px -12px hsl(0 0% 0% / 0.35);
+  }
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--accent)));
+  }
+  .btn-glow {
+    box-shadow: 0 6px 24px -6px hsl(var(--primary) / 0.55);
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}

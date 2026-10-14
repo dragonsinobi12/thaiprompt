@@ -1,0 +1,128 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Minus, X } from "lucide-react";
+import { ETHICS, PRACTICE_TASKS, type RubricItem } from "@/lib/data";
+import { useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ModeTabs } from "@/components/mode-tabs";
+
+type Result = (RubricItem & { pass: boolean })[];
+const evaluate = (text: string, rubric: RubricItem[]): Result =>
+  rubric.map((r) => ({ ...r, pass: r.kws.some((k) => text.toLowerCase().includes(k.toLowerCase())) }));
+
+const card = "glass rounded-3xl p-5 sm:p-7 mb-5";
+
+export function Practice() {
+  const { incSolved, solved, toast } = useApp();
+  const [taskIdx, setTaskIdx] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [res, setRes] = useState<Result | null>(null);
+  const [eIdx, setEIdx] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  const task = PRACTICE_TASKS[taskIdx];
+  const e = ETHICS[eIdx];
+
+  const submit = () => {
+    if (answer.trim().length < 10) return toast("เขียน Prompt ให้ยาวกว่านี้อีกหน่อยก่อนตรวจ");
+    const r = evaluate(answer, task.rubric);
+    setRes(r);
+    if (r.every((x) => x.pass)) incSolved();
+  };
+
+  return (
+    <>
+      <ModeTabs />
+      <div className="relative mb-5 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-card/60 to-accent/15 p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
+        <h1 className="relative font-display text-[clamp(26px,4vw,38px)] font-bold tracking-tight">โหมดฝึกซ้อม</h1>
+        <p className="relative mt-1.5 max-w-2xl text-[15px] text-muted-foreground">
+          ฝึกเขียน Prompt ด้วยตนเองทีละโจทย์ ระบบจะตรวจว่าครบองค์ประกอบสำคัญหรือยัง พร้อมแบบฝึกด้านการใช้ AI อย่างมีจริยธรรม
+        </p>
+        <p className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs">
+          ทำครบทุกองค์ประกอบแล้ว <b className="text-primary">{solved}</b> โจทย์
+        </p>
+      </div>
+
+      <section className={card}>
+        <p className="mb-1 font-mono text-xs text-primary">โจทย์ที่ {taskIdx + 1} จาก {PRACTICE_TASKS.length} · ฝึกองค์ประกอบของ Prompt</p>
+        <p className="mb-4 text-lg font-semibold leading-snug">{task.brief}</p>
+        <textarea
+          value={answer}
+          onChange={(ev) => setAnswer(ev.target.value)}
+          placeholder="เขียน Prompt ของคุณที่นี่…"
+          className="min-h-[130px] w-full resize-y rounded-2xl border border-border bg-background/60 px-4 py-3 text-[15px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button onClick={submit}>ตรวจ Prompt ของฉัน</Button>
+          {res && (
+            <Button variant="outline" onClick={() => { setTaskIdx((taskIdx + 1) % PRACTICE_TASKS.length); setAnswer(""); setRes(null); }}>
+              โจทย์ถัดไป →
+            </Button>
+          )}
+          <span className="text-[12.5px] text-muted-foreground">ระบบตรวจองค์ประกอบ ไม่ตัดสินความถูกผิดของเนื้อหา</span>
+        </div>
+
+        {res && (
+          <div className="mt-6">
+            <div className="mb-3 flex items-baseline gap-3">
+              <span className="font-display text-4xl font-bold text-gradient">{res.filter((r) => r.pass).length}/{res.length}</span>
+              <span className="text-sm text-muted-foreground">องค์ประกอบที่ครบ</span>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {res.map((r) => (
+                <div key={r.key} className={cn("flex gap-3 rounded-2xl border p-3.5", r.pass ? "border-type-prompt/40 bg-type-prompt/10" : "border-border bg-background/40")}>
+                  <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", r.pass ? "bg-type-prompt text-background" : "bg-secondary text-muted-foreground")}>
+                    {r.pass ? <Check className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}
+                  </span>
+                  <div><b className="text-sm">{r.label}</b><p className="text-[13px] text-muted-foreground">{r.pass ? "พบในข้อความของคุณแล้ว" : r.hint}</p></div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 rounded-2xl bg-secondary/60 p-4 text-[14px] text-muted-foreground">
+              {res.every((r) => r.pass)
+                ? "ครบทั้งสี่องค์ประกอบแล้ว ขั้นถัดไปคือลองนำไปใช้จริงแล้วดูว่าต้องเพิ่มข้อจำกัดอะไรอีก — Prompt ที่ดีมักเกิดจากการปรับสองถึงสามรอบ"
+                : "ลองเพิ่มส่วนที่ยังขาดแล้วกดตรวจอีกครั้ง องค์ประกอบที่คนลืมบ่อยที่สุดคือ \"ข้อจำกัด\" ซึ่งเป็นตัวช่วยลดการที่ AI แต่งข้อมูลเพิ่ม"}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className={card}>
+        <p className="mb-2 font-mono text-xs text-type-ai">แบบฝึกด้านจริยธรรม {eIdx + 1} จาก {ETHICS.length}</p>
+        <span className="mb-2 inline-block rounded-full bg-type-ai/12 px-2.5 py-0.5 text-xs font-bold text-type-ai">{e.risk}</span>
+        <p className="mb-4 text-[16px] font-semibold leading-snug">{e.q}</p>
+        <div className="space-y-2.5">
+          {e.opts.map((o, i) => {
+            const done = picked !== null;
+            return (
+              <button
+                key={o.t}
+                disabled={done}
+                onClick={() => setPicked(i)}
+                className={cn(
+                  "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-[14.5px] transition-colors",
+                  !done && "border-border hover:border-primary/60 hover:bg-primary/5",
+                  done && o.ok && "border-type-prompt bg-type-prompt/10",
+                  done && !o.ok && i === picked && "border-destructive bg-destructive/10",
+                  done && !o.ok && i !== picked && "border-border opacity-60",
+                )}
+              >
+                <span className="mt-0.5 w-4 shrink-0">{done && (o.ok ? <Check className="h-4 w-4 text-type-prompt" /> : i === picked ? <X className="h-4 w-4 text-destructive" /> : null)}</span>
+                {o.t}
+              </button>
+            );
+          })}
+        </div>
+        {picked !== null && (
+          <>
+            <div className="mt-4 rounded-2xl bg-secondary/60 p-4 text-[14px] text-muted-foreground">{e.why}</div>
+            <div className="mt-4"><Button variant="outline" onClick={() => { setEIdx((eIdx + 1) % ETHICS.length); setPicked(null); }}>ข้อถัดไป →</Button></div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
