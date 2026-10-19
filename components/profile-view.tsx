@@ -20,7 +20,7 @@ export function ProfileView() {
     return (
       <div className="mx-auto max-w-sm py-10 text-center">
         <h1 className="mb-1.5 font-display text-2xl font-bold">ยังไม่ได้เข้าสู่ระบบ</h1>
-        <p className="mb-5 text-sm text-muted-foreground">เข้าสู่ระบบใน 1 คลิกเพื่อดูโปรไฟล์และผลงานของคุณ</p>
+        <p className="mb-5 text-sm text-muted-foreground">เข้าสู่ระบบเพื่อดูโปรไฟล์และผลงานของคุณ</p>
         <Link href="/login?callbackUrl=%2Fprofile" className={buttonVariants()}>เข้าสู่ระบบ</Link>
       </div>
     );
