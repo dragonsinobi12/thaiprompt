@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Flame, Search, X } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { suggestFor } from "@/lib/search";
-import { TRENDING } from "@/lib/data";
+import { SUGGESTED_SEARCHES } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 /** ช่องค้นหา + แนะนำแท็ก (Tab) + คำค้นยอดนิยมเมื่อช่องว่าง + ลัด ⌘/Ctrl+K */
@@ -31,7 +31,7 @@ export function SearchBox() {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  const goHome = () => pathname !== "/" && router.push("/");
+  const goHome = () => (pathname !== "/" ? router.push("/#feed") : document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" }));
 
   const accept = (t: string) => {
     addTag(t);
@@ -83,13 +83,14 @@ export function SearchBox() {
         <input
           ref={ref}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setValue(e.target.value.slice(0, 100))}
           onKeyDown={onKeyDown}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           placeholder="ค้นหา เช่น สรุปเอกสาร, แคปชั่น, วาดรูป…"
           autoComplete="off"
-          aria-label="ค้นหา"
+          aria-label="ค้นหา Prompt"
+          enterKeyHint="search"
           className="min-w-[90px] flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
         />
         <kbd className="hidden rounded-md border border-border border-b-2 bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground lg:inline">
@@ -126,16 +127,15 @@ export function SearchBox() {
           ) : (
             <>
               <p className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-primary" /> ค้นหายอดนิยม
+                <Flame className="h-3.5 w-3.5 text-primary" /> ลองค้นหา
               </p>
-              {TRENDING.map((t) => (
+              {SUGGESTED_SEARCHES.map((q) => (
                 <button
-                  key={t.q}
-                  onClick={() => run(t.q)}
-                  className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"
+                  key={q}
+                  onClick={() => run(q)}
+                  className="flex w-full items-center rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"
                 >
-                  <span>{t.q}</span>
-                  <span className="text-xs text-muted-foreground">{t.n}</span>
+                  {q}
                 </button>
               ))}
             </>

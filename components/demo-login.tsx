@@ -5,16 +5,10 @@ import { getProviders, signIn } from "next-auth/react";
 import { FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/** เข้าสู่ระบบจำลอง (เฉพาะทดสอบ) — แสดงเมื่อเปิด ENABLE_DEMO_LOGIN */
-export function DemoLogin({
-  callbackUrl = "/",
-  onDone,
-}: {
-  callbackUrl?: string;
-  onDone?: () => void;
-}) {
+/** เข้าสู่ระบบจำลอง (เฉพาะทดสอบ) — แสดงเมื่อตั้ง ENABLE_DEMO_LOGIN=true เท่านั้น */
+export function DemoLogin({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const [show, setShow] = useState(false);
-  const [email, setEmail] = useState("demo@thaiprompt.dev");
+  const [name, setName] = useState("ผู้ทดสอบ");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -25,31 +19,28 @@ export function DemoLogin({
 
   const submit = async () => {
     setBusy(true);
-    const res = await signIn("demo", { email, redirect: false, callbackUrl });
-    setBusy(false);
-    if (res?.ok) {
-      onDone?.();
-      window.location.assign(callbackUrl);
-    }
+    const res = await signIn("demo", { name, redirect: false, callbackUrl });
+    if (res?.ok) window.location.assign(callbackUrl);
+    else setBusy(false);
   };
 
   return (
-    <div className="mt-5 rounded-2xl border border-dashed border-border p-3.5">
+    <div className="mt-5 rounded-2xl border border-dashed border-gold/50 bg-gold/5 p-3.5">
       <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <FlaskConical className="h-3.5 w-3.5" /> โหมดทดสอบ — ไม่ต้องมี OAuth key
+        <FlaskConical className="h-3.5 w-3.5 text-gold" /> โหมดทดสอบ — ไม่ต้องมี OAuth key (ปิดด้วย ENABLE_DEMO_LOGIN=false)
       </p>
-      <div className="flex gap-2">
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-label="อีเมลเดโม"
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+          aria-label="ชื่อสำหรับบัญชีทดสอบ"
           className="h-10 min-w-0 flex-1 rounded-full border border-border bg-background/60 px-4 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
-        <Button size="sm" className="h-10" variant="outline" onClick={submit} disabled={busy}>
-          เข้าสู่ระบบเดโม
+        <Button type="submit" size="sm" className="h-10" variant="outline" disabled={busy || name.trim().length < 2}>
+          เข้าสู่ระบบทดสอบ
         </Button>
-      </div>
+      </form>
     </div>
   );
 }

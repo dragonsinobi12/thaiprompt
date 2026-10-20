@@ -1,69 +1,71 @@
-# ThaiPrompt (Next.js 14 · Tailwind · TypeScript · shadcn structure)
+# ThaiPrompt v1.0
 
-คลังแบ่งปันและเรียนรู้การเขียน Prompt ภาษาไทย — ปรับปรุง UX/UI จากเดโม HTML เดิม พร้อม Social Login (Google / Facebook / LINE) และพร้อม Deploy บน Vercel
+คลังแบ่งปันและเรียนรู้การเขียน Prompt ภาษาไทย — Next.js 16 · React 19 · Tailwind · NextAuth · Drizzle ORM · PostgreSQL (Neon) · Deploy บน Vercel
 
-## เริ่มใช้งาน
-
+## เริ่มใช้งานในเครื่อง (ไม่ต้องตั้งฐานข้อมูล)
 ```bash
 npm install
-cp .env.example .env.local     # แล้วใส่ค่า (อย่างน้อย NEXTAUTH_SECRET)
+cp .env.example .env.local     # ใส่ ENABLE_DEMO_LOGIN=true เพื่อทดลองล็อกอินโดยไม่ต้องมี OAuth key
 npm run dev                    # http://localhost:3000
 ```
+ถ้าไม่ใส่ `DATABASE_URL` ระบบจะใช้ **PGlite** (PostgreSQL ที่รันในเครื่อง เก็บที่ `.pglite/`) พร้อมโพสต์ตั้งต้นอัตโนมัติ
 
-ยังไม่มี OAuth key ก็ทดลองได้ทันที: ปุ่ม **"เข้าสู่ระบบเดโม"** จะแสดงอัตโนมัติ (`ENABLE_DEMO_LOGIN=true`)
-
-## ตั้งค่า Social Login
-
-ตั้ง Redirect/Callback URL เป็น `{โดเมนของคุณ}/api/auth/callback/{provider}` เช่น `http://localhost:3000/api/auth/callback/google`
-
-| Provider | ที่สร้าง key | ตัวแปร env | callback |
-|---|---|---|---|
-| Google | console.cloud.google.com → APIs & Services → Credentials → OAuth client (Web) | `GOOGLE_CLIENT_ID/SECRET` | `/api/auth/callback/google` |
-| Facebook | developers.facebook.com → สร้างแอป → เพิ่มผลิตภัณฑ์ Facebook Login | `FACEBOOK_CLIENT_ID/SECRET` (App ID / App Secret) | `/api/auth/callback/facebook` |
-| LINE | developers.line.biz → Provider → สร้าง channel ประเภท **LINE Login** | `LINE_CLIENT_ID/SECRET` (Channel ID / Secret) | `/api/auth/callback/line` |
-
-- ปุ่มของ provider ที่ยังไม่ตั้ง key จะเป็นสีจางและมีป้าย "ยังไม่ตั้งค่า" (ไม่ทำให้แอปพัง)
-- LINE จะส่งอีเมลมาก็ต่อเมื่อขอสิทธิ์ Email address ในหน้า channel และได้รับอนุมัติก่อน
-- Facebook ต้องสลับแอปเป็นโหมด Live ก่อนผู้ใช้ทั่วไปจะล็อกอินได้
-
-## Deploy บน Vercel
-
-1. Push โปรเจ็คขึ้น GitHub → Vercel → **Add New Project** → เลือก repo (ตรวจพบ Next.js อัตโนมัติ)
-2. ใส่ Environment Variables: `NEXTAUTH_SECRET` (`openssl rand -base64 32`), `NEXTAUTH_URL` (เช่น `https://thaiprompt.vercel.app`) และ key ของแต่ละ provider
-3. ก่อนขึ้นใช้งานจริงตั้ง `ENABLE_DEMO_LOGIN=false`
-4. เพิ่ม callback URL ของโดเมน Vercel ในแต่ละ provider แล้ว Redeploy
-
-## สรุปผลวิเคราะห์ UX/UI และสิ่งที่ปรับ
-
-| ปัญหาในเดโมเดิม | สิ่งที่ปรับ |
+| คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| ไฟล์ HTML เดียว + `innerHTML` + state ทั่วทั้งแอป ขยายต่อยาก | แยกเป็น component/route ของ Next.js, state กลางใน `lib/store.tsx`, ข้อมูลจำลองใน `lib/data.ts` |
-| ธีมน้ำเงินทั่วไป ไม่เชื่อมกับ AnimatedGradient | ธีม **Obsidian × Magenta** (พื้น `#050505`, หลัก `#FF66B8`, รอง `#3B9BFF`) + Hero ใช้ `AnimatedGradient` (mist), หน้า Login ใช้ vortex |
-| Login จำลอง (กรอกอีเมล/รหัสผ่านที่ใส่ไว้ให้) | Google / Facebook / LINE คลิกเดียวด้วย NextAuth, จำ provider ล่าสุด, กล่องล็อกอินเด้งเฉพาะตอนที่จำเป็น (อ่าน/ค้น/คัดลอกยังไม่ต้องล็อกอิน) |
-| ไม่มีรูปเลย การ์ดเป็นตัวอักษรล้วน | รูปปกประจำหมวด, แผ่นเลือกหมวดแบบมีรูป, อวาตาร์ผู้เขียน — อยู่ที่ `lib/images.ts` และมี fallback ถ้ารูปโหลดไม่ได้ |
-| มีแต่ชื่อตัวอักษร ไม่มีโลโก้ | โลโก้ `public/logo.svg` + `components/logo.tsx` + favicon (`app/icon.svg`) |
-| ไอคอนเป็น emoji ขนาด/สไตล์ไม่สม่ำเสมอ | ใช้ lucide-react ทั้งระบบ |
-| มือถือใช้ rail แบบห่อบรรทัด | แถบเมนูล่าง (Bottom Nav) + ปุ่มสร้างโพสต์เด่น |
-| ปุ่มคัดลอกไม่มี feedback ที่ตัวปุ่ม | เปลี่ยนเป็น ✓ "คัดลอกแล้ว" ชั่วคราว + toast |
-| ไม่มีทางลัดค้นหา | ⌘/Ctrl+K โฟกัสช่องค้นหา, แสดงคำค้นยอดนิยมเมื่อช่องว่าง (ตรงกับที่ระบุในเอกสารวิจัย), คง Tab-to-tag |
-| Animation ไม่รองรับผู้ที่ลดการเคลื่อนไหว | Hero หยุดเคลื่อนไหวเมื่อ `prefers-reduced-motion` |
+| `npm test` | Unit + Integration test (44 กรณี) |
+| `npm run perf` | Performance test ด้วย autocannon (รัน `npm run build && npm start` ก่อน) |
+| `npm run db:generate` | สร้างไฟล์ migration หลังแก้ `lib/db/schema.ts` |
+| `npm run db:migrate` | ใช้ migration + ซิงก์โพสต์ทางการกับ `DATABASE_URL` (build รันให้อัตโนมัติ) |
+| `npm run db:seed:demo` | ใส่ผู้ใช้ทดสอบ + กิจกรรมจำลอง (เฉพาะฐานข้อมูลทดสอบ) |
+| `npm run make-admin -- <handle>` | ตั้งผู้ใช้เป็นผู้ดูแล |
+
+**Deploy:** ดู [`docs/DEPLOY_VERCEL_NEON.md`](docs/DEPLOY_VERCEL_NEON.md)
+
+## สิ่งที่ทำในรอบนี้ (ตามแผน 17 ข้อ)
+| # | รายการ | ที่อยู่ในโค้ด |
+|---|---|---|
+| 1 | รูปตรงกับ Prompt จริง — ยกเลิกรูปสต็อก ใช้รูปผลลัพธ์จริง (วางไฟล์แล้วผูกอัตโนมัติ) ถ้าไม่มีจะสร้างปกจากเนื้อหา Prompt | `components/post-cover.tsx`, `docs/IMAGE_PROMPTS.md` |
+| 2 | คัดกรองโพสต์ด้วย AI + คิวให้ Admin ตรวจ (อนุมัติ/ไม่อนุมัติพร้อมเหตุผล) | `/admin`, `lib/server/admin.ts` |
+| 3 | หน้าสร้างโพสต์แบบ 4 ขั้น: เทมเพลต, ปุ่มแทรกองค์ประกอบ, ตัวชี้วัดความครบของ Prompt, ตัวอย่างสด, บันทึกร่างอัตโนมัติ | `/create`, `components/create-wizard.tsx` |
+| 4 | โหมดกลางวัน/กลางคืน/ตามระบบ ปรับสีให้คอนทราสต์พอ และพื้นหลังแอนิเมชันเปลี่ยนตามธีม | `app/globals.css`, `components/theme-toggle.tsx` |
+| 5 | Popup เลือก Prompt ตามอาชีพ 15 อาชีพ ปัด/ลากไอคอนได้ + แถบอาชีพหน้าแรก | `components/profession-picker.tsx`, `lib/professions.ts` |
+| 6 | ล็อกอิน Google / Facebook / LINE แบบเก็บข้อมูลขั้นต่ำ (HMAC ของบัญชี ไม่เก็บอีเมล/token) | `lib/auth.ts`, `lib/server/users.ts` |
+| 7 | Back-end PostgreSQL (Neon) + RESTful API 30+ endpoints | `lib/db/schema.ts`, `app/api/**` |
+| 8 | Knowledge Base กฎหมายไทย + OpenAI Moderation (ข้อความและรูป) | `lib/moderation/*`, `/guidelines` |
+| 9 | จัดการ Workload: แคช, แบ่งหน้า, index, rate limit, ย่อรูป, หยุด WebGL นอกจอ | `docs/TESTING_AND_WORKLOAD.md` |
+| 10 | Unit / Integration / E2E / Performance test | `tests/`, `scripts/perf.ts`, `scripts/k6-load.js` |
+| 11 | โปรไฟล์โชว์ผลงานแบบแกลเลอรี (ติดตาม, สถิติ, ตัวกรอง, เรียงลำดับ, เหรียญตรา) | `/u/[handle]`, `components/profile-showcase.tsx` |
+| 12 | หน้า Trending แบบตารางภาพพร้อมอันดับ คำนวณแบบ time-decay | `/trending`, `components/trending-grid.tsx` |
+| 13 | ระบบ Reward: XP, 9 เลเวล, เหรียญตรา, อันดับ 7/30 วัน/ตลอดกาล, รางวัลฟรี + รางวัลผู้สนับสนุน | `/rewards`, `lib/rewards.ts` |
+| 14 | เงื่อนไขการใช้บริการ / นโยบายความเป็นส่วนตัว / แนวทางชุมชน + บังคับกดยอมรับ (มีเวอร์ชัน) | `/terms`, `/privacy`, `/guidelines`, `/welcome` |
+| 15 | แก้พื้นหลัง Hero ไม่ขยับบนคอม | `components/hero.tsx`, `components/ui/animated-gradient.tsx` |
+| 16 | ตรวจทานบัค/ช่องโหว่ | `docs/SECURITY_REVIEW.md` |
+| 17 | ใช้งานได้จริงครบวงจร: สมัคร→ยอมรับเงื่อนไข→โพสต์→คัดกรอง→ให้ดาว/บันทึก/คอมเมนต์/รายงาน→XP | ทั้งระบบ |
 
 ## โครงสร้าง
-
 ```
-app/            routes: / · /login · /post/[id] · /practice · /saved · /profile · /demo/animated-gradient
-components/ui/  animated-gradient.tsx (ตามต้นฉบับ) · button.tsx · modal.tsx
-components/     navbar, sidebar, hero, feed, post-card, social-buttons, auth-gate, ...
-lib/            auth.ts (NextAuth) · store.tsx · data.ts (mock) · images.ts (รูปจำลอง)
+app/                 หน้าเว็บ (App Router) และ app/api/** (RESTful API)
+components/          UI — ui/ (ปุ่ม, modal, carousel, animated-gradient)
+lib/db/              schema, ตัวเชื่อม Neon/PGlite, sync เนื้อหาทางการ
+lib/server/          บริการฝั่งเซิร์ฟเวอร์: posts, users, session, xp, admin, community, ratelimit, storage
+lib/moderation/      Knowledge Base (kb.ts), ตัวตรวจกฎ (rules.ts), OpenAI (openai.ts)
+lib/client/          fetch wrapper, hook ดึงโพสต์, ย่อรูป
+drizzle/             ไฟล์ SQL migration
+scripts/             migrate, seed, make-admin, perf, k6
+tests/               Vitest
+docs/                คู่มือ deploy, รายการรูป, การทดสอบ, ความปลอดภัย
 ```
 
-## เปลี่ยนรูป / โลโก้ภายหลัง
-
-- รูปทั้งหมด: แก้ที่ `lib/images.ts` (ใส่ URL หรือพาธใน `/public`)
-- โลโก้: แทนที่ `public/logo.svg` และ `app/icon.svg` แล้วปรับ `components/logo.tsx`
-
-## ขั้นต่อไป (ตามสถาปัตยกรรมในบทความ)
-
-ตอนนี้ข้อมูลโพสต์/คะแนน/บุ๊กมาร์กเป็นข้อมูลจำลองที่เก็บใน `localStorage` ของเบราว์เซอร์ เมื่อพร้อมให้เชื่อม Express + PostgreSQL แล้วแทนที่ฟังก์ชันใน `lib/store.tsx` ด้วยการเรียก API (ใช้ `session.user.id` เป็นตัวระบุผู้ใช้)
-
-> หมายเหตุ: ID รูป Unsplash ใน `lib/images.ts` เป็นรูปจำลองที่เลือกจากความจำ ผมตรวจจากแซนด์บ็อกซ์ไม่ได้ว่ารูปไหนยังอยู่ หากรูปใดไม่ขึ้น ระบบจะแสดงพื้นหลังไล่สีแทนโดยอัตโนมัติ
+## สถาปัตยกรรม (3-Tier บน Vercel)
+```
+Browser (Next.js/React, Tailwind)
+   │  HTTPS + JWT cookie (NextAuth)
+   ▼
+Vercel Functions — Next.js Route Handlers (RESTful API)
+   ├─ Auth (Google/Facebook/LINE)        ├─ Moderation: Knowledge Base → OpenAI → Admin queue
+   ├─ Posts/Ratings/Comments/Bookmarks   ├─ Rewards (XP/Level/Leaderboard)
+   └─ Rate limit                         └─ Vercel Blob (รูป)
+   │  SQL (Drizzle ORM, pooled)
+   ▼
+Neon Serverless PostgreSQL
+```

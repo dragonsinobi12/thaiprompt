@@ -2,34 +2,55 @@
 
 import { useState } from "react";
 import { Check, Minus, X } from "lucide-react";
-import { ETHICS, PRACTICE_TASKS, type RubricItem } from "@/lib/data";
+import { ETHICS, PRACTICE_TASKS } from "@/lib/data";
+import { evaluateRubric, type RubricResult } from "@/lib/practice";
+import { apiFetch } from "@/lib/client/api";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ModeTabs } from "@/components/mode-tabs";
 
-type Result = (RubricItem & { pass: boolean })[];
-const evaluate = (text: string, rubric: RubricItem[]): Result =>
-  rubric.map((r) => ({ ...r, pass: r.kws.some((k) => text.toLowerCase().includes(k.toLowerCase())) }));
+
 
 const card = "glass rounded-3xl p-5 sm:p-7 mb-5";
 
 export function Practice() {
-  const { incSolved, solved, toast } = useApp();
+  const { me, user, refreshMe, toast } = useApp();
+  const solved = me?.practice.filter((p) => p.passed).length ?? 0;
   const [taskIdx, setTaskIdx] = useState(0);
   const [answer, setAnswer] = useState("");
-  const [res, setRes] = useState<Result | null>(null);
+  const [res, setRes] = useState<RubricResult | null>(null);
   const [eIdx, setEIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
 
   const task = PRACTICE_TASKS[taskIdx];
   const e = ETHICS[eIdx];
 
-  const submit = () => {
+  const submit = async () => {
     if (answer.trim().length < 10) return toast("เขียน Prompt ให้ยาวกว่านี้อีกหน่อยก่อนตรวจ");
-    const r = evaluate(answer, task.rubric);
+    const r = evaluateRubric(answer, task.rubric);
     setRes(r);
-    if (r.every((x) => x.pass)) incSolved();
+    if (!user) {
+      if (r.every((x) => x.pass)) toast("ผ่านครบทุกองค์ประกอบ! เข้าสู่ระบบเพื่อเก็บความคืบหน้าและรับ XP");
+      return;
+    }
+    try {
+      const s = await apiFetch<{ passed: boolean; xp: number }>("/api/practice", { body: { kind: "task", taskId: task.id, answer } });
+      if (s.xp) toast(`ยอดเยี่ยม! ได้รับ ${s.xp} XP`);
+      void refreshMe();
+    } catch {}
+  };
+
+  const pickEthics = async (i: number) => {
+    setPicked(i);
+    if (!user) return;
+    try {
+      const r = await apiFetch<{ xp: number }>("/api/practice", { body: { kind: "ethics", index: eIdx, choice: i } });
+      if (r.xp) {
+        toast(`ตอบถูก ได้รับ ${r.xp} XP`);
+        void refreshMe();
+      }
+    } catch {}
   };
 
   return (
@@ -42,7 +63,7 @@ export function Practice() {
           ฝึกเขียน Prompt ด้วยตนเองทีละโจทย์ ระบบจะตรวจว่าครบองค์ประกอบสำคัญหรือยัง พร้อมแบบฝึกด้านการใช้ AI อย่างมีจริยธรรม
         </p>
         <p className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 text-xs">
-          ทำครบทุกองค์ประกอบแล้ว <b className="text-primary">{solved}</b> โจทย์
+          ทำครบทุกองค์ประกอบแล้ว <b className="text-primary">{solved}</b> จาก {PRACTICE_TASKS.length} โจทย์{!user && " · เข้าสู่ระบบเพื่อบันทึกความคืบหน้า"}
         </p>
       </div>
 
@@ -101,7 +122,7 @@ export function Practice() {
               <button
                 key={o.t}
                 disabled={done}
-                onClick={() => setPicked(i)}
+                onClick={() => void pickEthics(i)}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left text-[14.5px] transition-colors",
                   !done && "border-border hover:border-primary/60 hover:bg-primary/5",
