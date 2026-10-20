@@ -56,7 +56,7 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
           const meta = TYPE_META[p.type];
           return (
             <Link key={p.id} href={`/post/${p.id}`} className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-secondary ring-1 ring-border/50 transition-shadow hover:shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.55)]">
-              <PostCover post={p} className="transition-transform duration-500 group-hover:scale-105" />
+              <PostCover post={p} tall className="transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
               {sort === "trending" && i < 3 && (
                 <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 font-display text-sm font-bold text-black shadow">#{i + 1}</span>

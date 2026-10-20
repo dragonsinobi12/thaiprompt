@@ -148,6 +148,11 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-secondary sm:aspect-[16/7]">
           <PostCover post={p} priority showSnippet={false} />
           <div className="absolute inset-0 bg-gradient-to-t from-card/40 via-transparent to-transparent" />
+          {!p.image && (
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-medium text-white backdrop-blur">
+              ภาพประกอบหมวด {p.cat} · ผู้เขียนไม่ได้แนบรูปผลลัพธ์
+            </span>
+          )}
         </div>
         <div className="p-5 sm:p-7">
           <div className="relative mb-2 flex flex-wrap items-center gap-2">

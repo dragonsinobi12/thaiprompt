@@ -85,3 +85,29 @@ subtle top highlight, centered, front view, minimal, no text, high quality, 1024
 | `photographer.png` | a camera | slate gray |
 
 เมื่อวางไฟล์แล้ว เพิ่มรายการใน `lib/profession-images.ts` เช่น `student: "/images/professions/student.png",`
+
+---
+
+## E. (ไม่บังคับ) รูปประจำหมวด — ใช้อัตโนมัติเมื่อโพสต์ไม่มีรูปผลลัพธ์
+
+ตอนนี้ระบบมี **ภาพประกอบประจำหมวดที่วาดจากโค้ดอยู่แล้ว** (สีและไอคอนต่างกันตามหมวด) ใช้งานได้ทันทีโดยไม่ต้องมีไฟล์
+ถ้าต้องการภาพสวยกว่านี้ ให้สร้างรูปตาม Prompt ด้านล่าง (สไตล์เดียวกันทุกหมวด) วางที่ `public/images/categories/` แล้วเพิ่มบรรทัดใน `lib/category-art.ts` → `CATEGORY_IMAGES` เช่น `docs: "/images/categories/docs.webp",`
+
+ขนาด 1600 × 900 px (16:9) · วางวัตถุหลักไว้ **ครึ่งบน** ของภาพ เพราะการ์ดหน้า Trending จะมีชื่อโพสต์ทับครึ่งล่าง
+
+```
+Soft 3D illustration of [SCENE], glossy clay style, floating objects, [COLOR] gradient background,
+gentle studio lighting, minimal and clean, centered composition in the upper half, empty lower third,
+no text, no letters, 16:9
+```
+
+| ไฟล์ | หมวด | SCENE | COLOR |
+|---|---|---|---|
+| `docs.webp` | งาน/เอกสาร | a neat stack of documents, an envelope and a checklist clipboard | purple to blue |
+| `marketing.webp` | การตลาด | a megaphone with floating hearts, a hashtag symbol and a rising arrow | pink to orange |
+| `code.webp` | เขียนโค้ด | a laptop showing curly braces with a small bug and a terminal window | cyan to green |
+| `image.webp` | รูปภาพ | a picture frame with mountains, a paint palette and a brush | rose to violet |
+| `learning.webp` | การเรียน | an open book with a graduation cap and a glowing light bulb | blue to sky blue |
+| `translate.webp` | แปลภาษา | two speech bubbles facing each other with a small globe | violet to pink |
+| `video.webp` | วิดีโอ/คอนเทนต์ | a clapperboard, a play button and a microphone | orange to red |
+| `business.webp` | ธุรกิจ | a rising line chart with stacked coins and a target | gold to green |

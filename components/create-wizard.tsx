@@ -442,6 +442,9 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
                     <small className="text-xs text-muted-foreground">JPG, PNG หรือ WebP — ระบบย่อขนาดให้อัตโนมัติ · ห้ามมีข้อมูลส่วนตัวในภาพ</small>
                   </button>
                 )}
+                {!d.image && (
+                  <p className="mt-1.5 text-xs text-muted-foreground">ไม่แนบก็ได้ — ระบบจะใช้ภาพประกอบหมวด “{d.category || "ที่คุณเลือก"}” ให้อัตโนมัติ (ดูตัวอย่างทางขวา)</p>
+                )}
               </div>
             </>
           )}
@@ -454,7 +457,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
                 {[
                   [!!d.title && !!d.body, "มีชื่อและเนื้อหาครบ"],
                   [d.professions.length > 0 && !!d.category && !!d.aiTag, "เลือกอาชีพ หมวดหมู่ และ AI แล้ว"],
-                  [!!d.image, "มีรูปตัวอย่างผลลัพธ์ (ไม่บังคับ แต่แนะนำ)"],
+                  [!!d.image, d.image ? "มีรูปตัวอย่างผลลัพธ์" : "ไม่มีรูปผลลัพธ์ — ใช้ภาพประกอบหมวดอัตโนมัติ (แนบรูปจริงจะช่วยให้คนกดดูมากขึ้น)"],
                   ...(d.type === "prompt" ? [[score >= 3, `Prompt ครบองค์ประกอบ ${score}/4 (แนะนำ 3 ขึ้นไป)`] as [boolean, string]] : []),
                 ].map(([ok, l]) => (
                   <li key={l as string} className="flex items-center gap-2">
@@ -495,6 +498,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
             <p className="border-b border-border px-4 py-2 text-[11.5px] font-semibold text-muted-foreground">ตัวอย่างการแสดงบนการ์ด</p>
             <div className="relative aspect-[16/9] bg-secondary">
               <PostCover post={{ ...preview, image: d.image }} />
+              {!d.image && <span className="absolute bottom-2 right-2 rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] text-white">ภาพประกอบหมวดอัตโนมัติ</span>}
             </div>
             <div className="p-4">
               <span className={cn("mb-1.5 inline-flex items-center gap-1 text-[11.5px] font-bold", meta.text)}><meta.Icon className="h-3 w-3" /> {meta.label}</span>
