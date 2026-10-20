@@ -63,7 +63,7 @@ export const SEED_POSTS: SeedPost[] = [
     type: "prompt",
     title: "ภาพประกอบสไตล์วาดมือ โทนสีพาสเทล",
     category: "รูปภาพ",
-    aiTag: "Midjourney",
+    aiTag: "Gemini",
     professions: ["designer", "creator", "teacher"],
     body: `hand-drawn illustration of a small Thai village by a canal at morning, soft pastel color palette, gentle natural lighting, children's book style, warm and friendly atmosphere, subtle paper texture, clean composition with generous negative space --ar 3:2 --style raw`,
   },
@@ -93,7 +93,7 @@ export const SEED_POSTS: SeedPost[] = [
     type: "prompt",
     title: "ภาพสินค้าบนพื้นหลังมินิมอล พร้อมลงร้านออนไลน์",
     category: "รูปภาพ",
-    aiTag: "Midjourney",
+    aiTag: "Gemini",
     professions: ["seller", "photographer", "marketer"],
     body: `professional product photo of a [ชื่อสินค้า เช่น glass bottle of Thai herbal body lotion] standing on a smooth beige stone pedestal, soft diffused studio light from the left, subtle shadow, minimal pastel background, a few fresh [วัตถุดิบ เช่น lemongrass leaves] placed naturally, high detail, e-commerce hero shot --ar 1:1 --style raw
 
@@ -226,7 +226,7 @@ export const SEED_POSTS: SeedPost[] = [
     type: "prompt",
     title: "โลโก้มินิมอลสำหรับร้านกาแฟไทย",
     category: "รูปภาพ",
-    aiTag: "Midjourney",
+    aiTag: "Gemini",
     professions: ["designer", "seller", "founder"],
     body: `minimal flat vector logo for a small Thai coffee shop named "[ชื่อร้าน]", a simple coffee cup combined with a stylized Thai lotus line art, two colors only (deep green and cream), clean geometric shapes, centered on plain white background, no gradients, no mockup --ar 1:1 --style raw
 

@@ -29,7 +29,7 @@ Storage → Create → **Blob** → Connect → ได้ `BLOB_READ_WRITE_TOKEN
 | `GOOGLE_*`, `FACEBOOK_*`, `LINE_*` | ดูข้อ 5 |
 
 ## 5) ตั้งค่า Social Login
-ตั้ง Callback/Redirect URL เป็น `https://<โดเมน>/api/auth/callback/<provider>`
+ตั้ง Callback/Redirect URL เป็น `https://<โดเมน>/api/auth/callback/<provider>` https://thaiprompt.vercel.app/api/auth/callback/
 
 | Provider | ที่สร้าง key | ขอบเขตสิทธิ์ที่ใช้ (ข้อมูลขั้นต่ำ) |
 |---|---|---|
