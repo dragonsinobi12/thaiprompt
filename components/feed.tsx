@@ -1,45 +1,54 @@
 "use client";
 
-import { useMemo } from "react";
-import { useApp, type Tab } from "@/lib/store";
-import { PostCard } from "@/components/post-card";
+import { Loader2, X } from "lucide-react";
+import { useApp, type Sort, type Tab } from "@/lib/store";
+import { usePosts } from "@/lib/client/use-posts";
+import { professionById } from "@/lib/professions";
+import { PostCard, PostCardSkeleton } from "@/components/post-card";
 import { CategoryTiles } from "@/components/category-tiles";
 import { ModeTabs } from "@/components/mode-tabs";
+import { ProfessionIcon } from "@/components/profession-icon";
 import { Button } from "@/components/ui/button";
 
 const HEADS: Record<Tab, { h: string; s: string }> = {
-  all: { h: "แนะนำวันนี้", s: "เนื้อหาที่ชุมชนให้คะแนนสูงและถูกนำไปใช้บ่อย — ส่วนเสริมอยู่ในแท็บ Extension แยกต่างหาก" },
+  all: { h: "แนะนำวันนี้", s: "เนื้อหาที่ชุมชนใช้บ่อยและให้คะแนนสูง — ส่วนเสริมอยู่ในแท็บ Extension แยกต่างหาก" },
   prompt: { h: "Prompt", s: "ข้อความคำสั่งที่คัดลอกไปใช้กับ AI ได้ทันที" },
   extension: { h: "Extension", s: "ส่วนเสริมและเครื่องมือประกอบการใช้ AI พร้อมวิธีติดตั้งแบบย่อ" },
-  ai: { h: "AI Insight", s: "เทคนิคที่ระบบรวบรวมและปรับปรุงให้เป็นปัจจุบันทุกสัปดาห์ ผ่านการตรวจโดยผู้ดูแลก่อนเผยแพร่" },
+  ai: { h: "AI Insight", s: "เทคนิคที่ระบบรวบรวมและปรับปรุงให้เป็นปัจจุบัน ผ่านการตรวจโดยผู้ดูแลก่อนเผยแพร่" },
 };
 
+const SORTS: [Sort, string][] = [
+  ["popular", "ยอดนิยม"],
+  ["trending", "มาแรง"],
+  ["rating", "คะแนนสูง"],
+  ["new", "ล่าสุด"],
+];
+
 export function Feed() {
-  const { posts, tab, cat, sort, setSort, query, tags, clearSearch } = useApp();
-
-  const list = useMemo(() => {
-    let l = posts.slice();
-    // Extension เป็นเนื้อหาคนละลักษณะ จึงไม่ปนในฟีดรวม
-    if (tab === "all") l = l.filter((p) => p.type !== "extension");
-    else l = l.filter((p) => p.type === tab);
-    if (cat) l = l.filter((p) => p.cat === cat);
-    if (tags.length) l = l.filter((p) => tags.every((t) => p.cat === t || p.ai === t));
-    if (query) {
-      const q = query.toLowerCase();
-      l = l.filter((p) => `${p.title} ${p.body} ${p.cat} ${p.ai}`.toLowerCase().includes(q));
-    }
-    l.sort((a, b) => (sort === "popular" ? b.copies - a.copies : b.rating - a.rating));
-    return l;
-  }, [posts, tab, cat, tags, query, sort]);
-
+  const { tab, cat, profession, setProfession, sort, setSort, query, tags, clearSearch, openPicker } = useApp();
+  const { items, loading, error, hasMore, loadMore, reload } = usePosts({ tab, cat, profession, q: query, tags, sort });
   const head = HEADS[tab];
+  const prof = professionById(profession);
 
   return (
     <div id="feed" className="scroll-mt-24">
       <ModeTabs />
-      <div className="mb-4">
-        <h1 className="mb-1.5 font-display text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight">{head.h}</h1>
-        <p className="text-[15px] text-muted-foreground">{head.s}</p>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="mb-1.5 font-display text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight">{head.h}</h1>
+          <p className="text-[15px] text-muted-foreground">{head.s}</p>
+        </div>
+        {prof ? (
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1 pr-2 text-sm font-semibold">
+            <ProfessionIcon p={prof} size={26} />
+            {prof.label}
+            <button onClick={() => setProfession(null)} aria-label="ล้างตัวกรองอาชีพ" className="rounded-full p-0.5 hover:bg-primary/20">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </span>
+        ) : (
+          <Button size="sm" variant="outline" onClick={openPicker}>เลือกตามอาชีพ</Button>
+        )}
       </div>
 
       <CategoryTiles />
@@ -47,31 +56,57 @@ export function Feed() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         {(query || tags.length > 0) && (
           <p className="text-[13.5px] text-muted-foreground">
-            พบ {list.length} รายการ{query && ` สำหรับ “${query}”`}
+            {loading ? "กำลังค้นหา…" : `พบ ${items.length}${hasMore ? "+" : ""} รายการ`}
+            {query && ` สำหรับ “${query}”`}
             {tags.length > 0 && ` ในแท็ก ${tags.join(", ")}`} ·{" "}
             <button className="text-primary hover:underline" onClick={clearSearch}>ล้างเงื่อนไข</button>
           </p>
         )}
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as "popular" | "rating")}
-          aria-label="เรียงลำดับ"
-          className="glass ml-auto h-9 rounded-full bg-card px-3.5 text-[13px] text-muted-foreground outline-none focus:border-primary"
-        >
-          <option value="popular">เรียงตามความนิยม</option>
-          <option value="rating">เรียงตามคะแนน</option>
-        </select>
+        <div role="radiogroup" aria-label="เรียงลำดับ" className="glass ml-auto flex rounded-full p-1">
+          {SORTS.map(([k, l]) => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={sort === k}
+              onClick={() => setSort(k)}
+              className={sort === k ? "rounded-full bg-primary px-3 py-1 text-[12.5px] font-semibold text-primary-foreground" : "rounded-full px-3 py-1 text-[12.5px] text-muted-foreground hover:text-foreground"}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {list.length ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {list.map((p) => <PostCard key={p.id} post={p} />)}
+      {error ? (
+        <div className="py-14 text-center text-muted-foreground">
+          <b className="mb-1 block text-base text-foreground/80">โหลดข้อมูลไม่สำเร็จ</b>
+          {error}
+          <div className="mt-4"><Button size="sm" variant="outline" onClick={() => void reload()}>ลองใหม่</Button></div>
+        </div>
+      ) : items.length ? (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {items.map((p) => <PostCard key={p.id} post={p} />)}
+          </div>
+          {hasMore && (
+            <div className="mt-6 text-center">
+              <Button variant="outline" onClick={() => void loadMore()} disabled={loading}>
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />} โหลดเพิ่ม
+              </Button>
+            </div>
+          )}
+        </>
+      ) : loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => <PostCardSkeleton key={i} />)}
         </div>
       ) : (
         <div className="py-14 text-center text-muted-foreground">
           <b className="mb-1 block text-base text-foreground/80">ยังไม่มีเนื้อหาที่ตรงเงื่อนไข</b>
-          ลองลบแท็กบางตัว หรือค้นด้วยคำที่กว้างขึ้น
-          <div className="mt-4"><Button size="sm" variant="outline" onClick={clearSearch}>ล้างเงื่อนไขทั้งหมด</Button></div>
+          ลองลบแท็กบางตัว เปลี่ยนอาชีพ หรือค้นด้วยคำที่กว้างขึ้น
+          <div className="mt-4">
+            <Button size="sm" variant="outline" onClick={() => { clearSearch(); setProfession(null); }}>ล้างเงื่อนไขทั้งหมด</Button>
+          </div>
         </div>
       )}
     </div>

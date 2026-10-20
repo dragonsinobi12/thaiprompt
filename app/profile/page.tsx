@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
-import { Shell } from "@/components/shell";
-import { ProfileView } from "@/components/profile-view";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "โปรไฟล์" };
-
-export default function ProfilePage() {
-  return (
-    <Shell>
-      <ProfileView />
-    </Shell>
-  );
+/** /profile → โปรไฟล์ของฉัน */
+export default async function ProfileRedirect() {
+  const me = await getCurrentUser();
+  redirect(me ? `/u/${me.handle}` : "/login?callbackUrl=%2Fprofile");
 }

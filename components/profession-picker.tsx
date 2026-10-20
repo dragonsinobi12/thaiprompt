@@ -1,0 +1,122 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { Check, LayoutGrid, Sparkles } from "lucide-react";
+import { PROFESSIONS, professionById } from "@/lib/professions";
+import { useApp } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { Modal } from "@/components/ui/modal";
+import { Carousel } from "@/components/ui/carousel";
+import { ProfessionIcon } from "@/components/profession-icon";
+
+/** Popup เลือกหมวด Prompt ตามอาชีพ — จุดเด่นของ ThaiPrompt (ปัด/ลากเลื่อนไอคอนได้) */
+export function ProfessionPicker() {
+  const { pickerOpen, closePicker, profession, setProfession } = useApp();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const choose = (id: string | null) => {
+    setProfession(id);
+    closePicker();
+    if (pathname !== "/") router.push("/#feed");
+    else setTimeout(() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" }), 50);
+  };
+
+  // แบ่งเป็นหน้า หน้าละ 6 อาชีพ (2 แถว x 3) เพื่อให้ปัดทีละหน้าได้บนมือถือ
+  const pages: (typeof PROFESSIONS)[] = [];
+  for (let i = 0; i < PROFESSIONS.length; i += 6) pages.push(PROFESSIONS.slice(i, i + 6));
+  const current = professionById(profession);
+
+  return (
+    <Modal
+      open={pickerOpen}
+      onClose={closePicker}
+      title="คุณทำงานอะไร?"
+      description="เลือกอาชีพเพื่อดู Prompt ที่คัดมาให้ตรงกับงานของคุณ — ปัดหรือลากเพื่อดูอาชีพอื่น"
+      className="max-w-2xl"
+    >
+      <Carousel label="รายการอาชีพ" dots rowClassName="-mx-1 px-1 pb-1">
+        {pages.map((page, i) => (
+          <div key={i} className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {page.map((p) => {
+              const on = profession === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => choose(p.id)}
+                  aria-pressed={on}
+                  className={cn(
+                    "group relative flex flex-col items-center gap-2 rounded-2xl border p-3.5 text-center transition-all hover:-translate-y-0.5",
+                    on ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background/50 hover:border-primary/50",
+                  )}
+                >
+                  {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-primary" />}
+                  <ProfessionIcon p={p} size={58} className="transition-transform group-hover:scale-105" />
+                  <b className="text-[14px] leading-tight">{p.label}</b>
+                  <small className="line-clamp-1 text-[11.5px] text-muted-foreground">{p.desc}</small>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </Carousel>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          {current ? <>กำลังแสดง Prompt สำหรับ <b className="text-foreground">{current.label}</b></> : "ยังไม่ได้เลือกอาชีพ"}
+        </p>
+        <button type="button" onClick={() => choose(null)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm font-semibold hover:border-primary/60">
+          <LayoutGrid className="h-4 w-4" /> ดูทุกอาชีพ
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** แถบอาชีพแบบเลื่อนได้บนหน้าแรก */
+export function ProfessionStrip() {
+  const { profession, setProfession, openPicker } = useApp();
+  return (
+    <section aria-labelledby="prof-h" className="mb-6">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="prof-h" className="font-display text-xl font-bold tracking-tight">Prompt ตามอาชีพ</h2>
+          <p className="text-[13.5px] text-muted-foreground">เลือกงานที่คุณทำ แล้วเราจะคัด Prompt ที่ใช้ได้จริงให้</p>
+        </div>
+        <button type="button" onClick={openPicker} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+          ดูทั้งหมด
+        </button>
+      </div>
+      <Carousel label="เลือกอาชีพ" rowClassName="-mx-1 px-1 py-1">
+        <button
+          type="button"
+          onClick={() => setProfession(null)}
+          aria-pressed={!profession}
+          className={cn("flex w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-colors", !profession ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
+        >
+          <span className="grid h-14 w-14 place-items-center rounded-[28%] border border-dashed border-border bg-background/60">
+            <LayoutGrid className="h-6 w-6 text-muted-foreground" />
+          </span>
+          <span className="text-[12.5px] font-semibold leading-tight">ทั้งหมด</span>
+        </button>
+        {PROFESSIONS.map((p) => {
+          const on = profession === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setProfession(on ? null : p.id)}
+              aria-pressed={on}
+              className={cn("flex w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-colors", on ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
+            >
+              <ProfessionIcon p={p} size={56} />
+              <span className="line-clamp-2 text-[12.5px] font-semibold leading-tight">{p.short}</span>
+            </button>
+          );
+        })}
+      </Carousel>
+    </section>
+  );
+}

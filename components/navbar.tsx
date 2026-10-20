@@ -12,7 +12,10 @@ import { useApp } from "@/lib/store";
 export function Navbar() {
   const { openCompose, clearSearch } = useApp();
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/60 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/70 backdrop-blur-xl">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
+        ข้ามไปเนื้อหาหลัก
+      </a>
       <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
         <Link href="/" onClick={clearSearch} aria-label="ThaiPrompt — หน้าแรก" className="shrink-0">
           <Logo />

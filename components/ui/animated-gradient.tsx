@@ -31,6 +31,7 @@ const MIST_SHADER = `
   varying vec2 v_uv;
   uniform float u_time;
   uniform vec2 u_resolution;
+  uniform float u_dark;
 
   #define TWO_PI 6.28318530718
   #define PI 3.14159265358979323846
@@ -94,8 +95,9 @@ const MIST_SHADER = `
       float mixer = shape;
 
       // 30% Premium Upgrade: Highly classy Parallax Fog & Cinematic Sweeping God Rays with Focused Ribbon
-      vec3 bg = vec3(0.0196, 0.0196, 0.0196);          // Obsidian background (#050505)
-      vec3 tint = vec3(0.2314, 0.8941, 0.5804);        // Emerald core (#3BE494) — เปลี่ยนสีริบบิ้นที่บรรทัดนี้บรรทัดเดียว
+      // โหมดมืด: พื้น Obsidian + ริบบิ้นเขียวมรกตสว่าง | โหมดสว่าง: พื้นขาวอมเขียว + ริบบิ้นเขียวเข้ม
+      vec3 bg = mix(vec3(0.955, 0.975, 0.965), vec3(0.0196, 0.0196, 0.0196), u_dark);
+      vec3 tint = mix(vec3(0.05, 0.62, 0.40), vec3(0.2314, 0.8941, 0.5804), u_dark);
 
       // Exponent-sine bell curve to isolate mist into a beautiful center ribbon splaying dynamically
       float mistFocus = pow(sin(mixer * PI), 4.2);
@@ -124,12 +126,12 @@ const MIST_SHADER = `
 
       // Volumetric crepuscular light soft overlay, masked by fog density and center focus ribbon
       float rayGlow = rays * smoothstep(0.15, 0.9, combinedDensity) * (1.1 - v_uv.y) * mistFocus * 0.7;
-      col += tint * rayGlow * 0.38;
+      col += tint * rayGlow * mix(0.18, 0.38, u_dark);
 
       // Cinematic Haze: micro-fine glowing particulate dust in illuminated center areas
       float grain = random(gl_FragCoord.xy * 0.15 + t * 0.05);
       float particles = step(0.988, grain) * smoothstep(0.2, 0.9, combinedDensity);
-      col += tint * particles * 0.32;
+      col += tint * particles * mix(0.12, 0.32, u_dark);
 
       // Final contrast optimization
       col = pow(col, vec3(0.92));
@@ -354,6 +356,9 @@ export function AnimatedGradient({
 }: AnimatedGradientProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>(0);
+  // เก็บความเร็วใน ref: เปลี่ยนความเร็วได้โดยไม่ต้องสร้าง WebGL ใหม่ และเวลาไม่กระโดด
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -363,17 +368,26 @@ export function AnimatedGradient({
       antialias: false,
       alpha: false,
       preserveDrawingBuffer: false,
+      powerPreference: "low-power",
     });
     if (!gl) return;
 
+    // ลดความละเอียดการเรนเดอร์ (ภาพเบลออยู่แล้ว) เพื่อลดภาระ GPU บนจอใหญ่/จอ Retina
+    const RENDER_SCALE = 0.6;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = canvas.clientWidth * dpr;
-      canvas.height = canvas.clientHeight * dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2) * RENDER_SCALE;
+      const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
     resize();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
     window.addEventListener("resize", resize);
 
     const createShader = (type: number, source: string) => {
@@ -390,13 +404,7 @@ export function AnimatedGradient({
     };
 
     const vertexShader = createShader(gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fragmentShaderSource =
-      FRAGMENT_SHADERS[variant] || FRAGMENT_SHADERS.mist;
-    const fragmentShader = createShader(
-      gl.FRAGMENT_SHADER,
-      fragmentShaderSource,
-    );
-
+    const fragmentShader = createShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADERS[variant] || FRAGMENT_SHADERS.mist);
     if (!vertexShader || !fragmentShader) {
       if (vertexShader) gl.deleteShader(vertexShader);
       if (fragmentShader) gl.deleteShader(fragmentShader);
@@ -409,11 +417,9 @@ export function AnimatedGradient({
       gl.deleteShader(fragmentShader);
       return;
     }
-
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
-
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       console.error(gl.getProgramInfoLog(program));
       gl.deleteShader(vertexShader);
@@ -421,14 +427,12 @@ export function AnimatedGradient({
       gl.deleteProgram(program);
       return;
     }
-
     gl.useProgram(program);
 
     const positions = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-
     const positionLocation = gl.getAttribLocation(program, "a_position");
     gl.enableVertexAttribArray(positionLocation);
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
@@ -437,58 +441,80 @@ export function AnimatedGradient({
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
     const darkLocation = gl.getUniformLocation(program, "u_dark");
 
-    const startTime = Date.now();
+    const isDark = () => document.documentElement.classList.contains("dark");
 
-    const render = () => {
-      const elapsed = (Date.now() - startTime) / 1000;
-      gl.uniform1f(timeLocation, elapsed * speed);
+    // นาฬิกาของแอนิเมชันเอง: เดินเฉพาะตอนมองเห็น และคูณความเร็วทีละเฟรม
+    let simTime = 0;
+    let last = performance.now();
+    let visible = true;
+    let pageVisible = document.visibilityState !== "hidden";
+
+    const draw = () => {
+      gl.uniform1f(timeLocation, simTime);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-
-      if (darkLocation) {
-        const isDark =
-          document.documentElement.classList.contains("dark") ||
-          document.documentElement.getAttribute("data-theme") === "dark" ||
-          (!document.documentElement.classList.contains("light") &&
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches);
-        gl.uniform1f(darkLocation, isDark ? 1.0 : 0.0);
-      }
-
+      if (darkLocation) gl.uniform1f(darkLocation, isDark() ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      animationRef.current = requestAnimationFrame(render);
     };
 
-    render();
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      simTime += dt * speedRef.current;
+      draw();
+      animationRef.current = requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      if (animationRef.current || !visible || !pageVisible) return;
+      last = performance.now();
+      animationRef.current = requestAnimationFrame(loop);
+    };
+    const stop = () => {
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      animationRef.current = 0;
+    };
+
+    draw();
+    start();
+
+    // หยุดเรนเดอร์เมื่อเลื่อนพ้นจอ หรือสลับแท็บ (ประหยัด GPU/แบตเตอรี่)
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            if (visible) start();
+            else stop();
+          })
+        : null;
+    io?.observe(canvas);
+    const onVis = () => {
+      pageVisible = document.visibilityState !== "hidden";
+      if (pageVisible) start();
+      else stop();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    // วาดใหม่ทันทีเมื่อสลับธีม (กรณีหยุดอยู่)
+    const mo = new MutationObserver(() => draw());
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
+      stop();
+      io?.disconnect();
+      ro?.disconnect();
+      mo.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", resize);
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
       gl.deleteShader(vertexShader);
       gl.deleteShader(fragmentShader);
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);
     };
-  }, [variant, speed]);
+  }, [variant]);
 
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden bg-white dark:bg-black",
-        className,
-      )}
-    >
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full"
-        style={{ opacity }}
-      />
-      {children && (
-        <div className="relative z-10 w-full h-full">{children}</div>
-      )}
+    <div className={cn("relative overflow-hidden bg-white dark:bg-black", className)}>
+      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" style={{ opacity }} />
+      {children && <div className="relative z-10 h-full w-full">{children}</div>}
     </div>
   );
 }
-
-export default AnimatedGradient;

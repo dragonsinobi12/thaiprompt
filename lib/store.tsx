@@ -1,77 +1,38 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
-import { POSTS, type Post, type PostComment, type PostType } from "./data";
+import { usePathname, useRouter } from "next/navigation";
+import type { PostView } from "./data";
+import type { Me } from "./server/community";
+import { apiFetch, ClientApiError, onApiError } from "./client/api";
 
-export type Tab = "all" | PostType;
-export type Sort = "popular" | "rating";
-
-interface Persisted {
-  bookmarks: string[];
-  ratings: Record<string, number>;
-  copies: Record<string, number>;
-  comments: Record<string, PostComment[]>;
-  mine: Post[];
-  solved: number;
-  railOpen: boolean;
-}
-
-const EMPTY: Persisted = {
-  bookmarks: ["p2"],
-  ratings: {},
-  copies: {},
-  comments: {},
-  mine: [],
-  solved: 0,
-  railOpen: false,
-};
-const KEY = "tp_v2";
-
-export interface NewPost {
-  type: "prompt" | "extension";
-  title: string;
-  body: string;
-  cat: string;
-  ai: string;
-  pros?: string[];
-  steps?: string[];
-  difficulty?: number;
-}
+export type Tab = "all" | "prompt" | "extension" | "ai";
+export type Sort = "popular" | "rating" | "new" | "trending";
 
 interface Ctx {
   /* auth */
-  user: { id: string; name: string; email: string; image: string | null; provider: string } | null;
+  user: { id: string; name: string; image: string | null; handle: string; role: string; provider: string } | null;
+  me: Me | null;
+  refreshMe: () => Promise<void>;
   authLoading: boolean;
   requireLogin: (reason: string) => boolean;
   gate: { open: boolean; reason: string };
   openGate: (reason?: string) => void;
   closeGate: () => void;
-  /* data */
-  posts: Post[];
-  getPost: (id: string) => Post | undefined;
-  toggleBookmark: (id: string) => void;
-  rate: (id: string, n: number) => void;
-  myRating: (id: string) => number;
-  copyPrompt: (id: string) => void;
-  addComment: (id: string, text: string) => void;
-  createPost: (p: NewPost) => string | null;
-  solved: number;
-  incSolved: () => void;
+  /* interactions (optimistic) */
+  toggleBookmark: (p: Pick<PostView, "id" | "bookmarked">) => Promise<boolean | null>;
+  rate: (id: string, stars: number) => Promise<{ rating: number; votes: number; myRating: number } | null>;
+  copyPrompt: (p: Pick<PostView, "id" | "body">) => Promise<void>;
+  /** อัปเดตสถานะโพสต์ที่แสดงอยู่หลายที่พร้อมกัน (เช่น บุ๊กมาร์กในฟีดและหน้ารายละเอียด) */
+  patches: Record<string, Partial<PostView>>;
   /* feed filters */
   tab: Tab;
   setTab: (t: Tab) => void;
   cat: string | null;
   setCat: (c: string | null) => void;
+  profession: string | null;
+  setProfession: (p: string | null) => void;
   sort: Sort;
   setSort: (s: Sort) => void;
   query: string;
@@ -81,11 +42,10 @@ interface Ctx {
   removeTag: (t: string) => void;
   clearSearch: () => void;
   /* ui */
-  composeOpen: boolean;
+  pickerOpen: boolean;
+  openPicker: () => void;
+  closePicker: () => void;
   openCompose: () => void;
-  closeCompose: () => void;
-  railOpen: boolean;
-  toggleRail: () => void;
   toast: (msg: string) => void;
   toastMsg: string | null;
 }
@@ -98,53 +58,79 @@ export function useApp() {
   return c;
 }
 
+/** รวมค่าที่เพิ่งเปลี่ยน (optimistic) เข้ากับโพสต์ที่ได้จากเซิร์ฟเวอร์ */
+export function usePatched<T extends PostView>(p: T): T {
+  const { patches } = useApp();
+  const x = patches[p.id];
+  return x ? { ...p, ...x } : p;
+}
+
+const PROF_KEY = "tp_profession";
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
-  const [p, setP] = useState<Persisted>(EMPTY);
-  const hydrated = useRef(false);
-
+  const router = useRouter();
+  const pathname = usePathname() || "/";
+  const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>("all");
   const [cat, setCat] = useState<string | null>(null);
+  const [profession, setProfessionState] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("popular");
   const [query, setQuery] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [gate, setGate] = useState({ open: false, reason: "" });
-  const [composeOpen, setComposeOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [patches, setPatches] = useState<Record<string, Partial<PostView>>>({});
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
-
-  /* โหลด/บันทึก localStorage (ห่อ try/catch เสมอ) */
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setP({ ...EMPTY, ...JSON.parse(raw) });
-    } catch {}
-    hydrated.current = true;
-  }, []);
-  useEffect(() => {
-    if (!hydrated.current) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(p));
-    } catch {}
-  }, [p]);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastMsg(null), 2400);
+    toastTimer.current = setTimeout(() => setToastMsg(null), 2800);
   }, []);
 
   const user = useMemo(() => {
     const u = session?.user;
-    if (!u) return null;
-    return {
-      id: u.id,
-      name: u.name || u.email?.split("@")[0] || "ผู้ใช้",
-      email: u.email || "",
-      image: u.image ?? null,
-      provider: u.provider,
-    };
+    if (!u?.id) return null;
+    return { id: u.id, name: u.name, image: u.image ?? null, handle: u.handle, role: u.role, provider: u.provider };
   }, [session]);
+
+  const refreshMe = useCallback(async () => {
+    try {
+      setMe(await apiFetch<Me | null>("/api/me", { quiet: true }));
+    } catch {
+      setMe(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status === "authenticated") void refreshMe();
+    if (status === "unauthenticated") setMe(null);
+  }, [status, refreshMe]);
+
+  /* ผู้ใช้ใหม่/ยังไม่ยอมรับเงื่อนไขเวอร์ชันล่าสุด → พาไปหน้าต้อนรับ */
+  const needsOnboarding = !!session?.user?.needsOnboarding;
+  useEffect(() => {
+    if (!needsOnboarding) return;
+    if (["/welcome", "/terms", "/privacy", "/guidelines", "/login"].includes(pathname)) return;
+    router.replace(`/welcome?next=${encodeURIComponent(pathname)}`);
+  }, [needsOnboarding, pathname, router]);
+
+  /* อาชีพที่เลือกไว้ (จำในเครื่อง) */
+  useEffect(() => {
+    try {
+      const p = localStorage.getItem(PROF_KEY);
+      if (p) setProfessionState(p);
+    } catch {}
+  }, []);
+  const setProfession = useCallback((p: string | null) => {
+    setProfessionState(p);
+    try {
+      if (p) localStorage.setItem(PROF_KEY, p);
+      else localStorage.removeItem(PROF_KEY);
+    } catch {}
+  }, []);
 
   const openGate = useCallback((reason = "") => setGate({ open: true, reason }), []);
   const closeGate = useCallback(() => setGate((g) => ({ ...g, open: false })), []);
@@ -157,110 +143,77 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [user, openGate],
   );
 
-  /* รวมข้อมูลจำลอง + สิ่งที่ผู้ใช้ทำในเครื่อง */
-  const posts = useMemo<Post[]>(() => {
-    const decorate = (b: Post): Post => {
-      const my = p.ratings[b.id];
-      let rating = b.rating;
-      let votes = b.votes;
-      if (my) {
-        rating = (b.rating * b.votes + my) / (b.votes + 1);
-        votes = b.votes + 1;
-      }
-      return {
-        ...b,
-        rating,
-        votes,
-        copies: b.copies + (p.copies[b.id] ?? 0),
-        bookmarked: p.bookmarks.includes(b.id),
-        comments: [...(p.comments[b.id] ?? []), ...b.comments],
-      };
-    };
-    return [...p.mine, ...POSTS].map(decorate);
-  }, [p]);
+  /* error กลางจาก API */
+  useEffect(
+    () =>
+      onApiError((e: ClientApiError) => {
+        if (e.status === 401) openGate();
+        else if (e.code === "terms_required") router.push(`/welcome?next=${encodeURIComponent(pathname)}`);
+        else toast(e.message);
+      }),
+    [openGate, router, pathname, toast],
+  );
 
-  const getPost = useCallback((id: string) => posts.find((x) => x.id === id), [posts]);
+  const patch = useCallback((id: string, v: Partial<PostView>) => setPatches((s) => ({ ...s, [id]: { ...s[id], ...v } })), []);
 
   const toggleBookmark = useCallback(
-    (id: string) => {
-      if (!requireLogin("การบันทึกโพสต์")) return;
-      const has = p.bookmarks.includes(id);
-      setP((s) => ({
-        ...s,
-        bookmarks: has ? s.bookmarks.filter((x) => x !== id) : [...s.bookmarks, id],
-      }));
-      toast(has ? "นำออกจากรายการบันทึก" : "บันทึกไว้แล้ว");
+    async (p: Pick<PostView, "id" | "bookmarked">) => {
+      if (!requireLogin("การบันทึกโพสต์")) return null;
+      const cur = patches[p.id]?.bookmarked ?? p.bookmarked;
+      patch(p.id, { bookmarked: !cur });
+      try {
+        const r = await apiFetch<{ bookmarked: boolean }>(`/api/posts/${p.id}/bookmark`, { method: "POST" });
+        patch(p.id, { bookmarked: r.bookmarked });
+        toast(r.bookmarked ? "บันทึกไว้แล้ว" : "นำออกจากรายการบันทึก");
+        return r.bookmarked;
+      } catch {
+        patch(p.id, { bookmarked: cur });
+        return null;
+      }
     },
-    [p.bookmarks, requireLogin, toast],
+    [requireLogin, patches, patch, toast],
   );
 
   const rate = useCallback(
-    (id: string, n: number) => {
-      if (!requireLogin("การให้คะแนน")) return;
-      setP((s) => ({ ...s, ratings: { ...s.ratings, [id]: n } }));
-      toast(`ให้คะแนน ${n} ดาวแล้ว`);
+    async (id: string, stars: number) => {
+      if (!requireLogin("การให้คะแนน")) return null;
+      try {
+        const r = await apiFetch<{ rating: number; votes: number; myRating: number }>(`/api/posts/${id}/rate`, { body: { stars } });
+        patch(id, r);
+        toast(`ให้คะแนน ${stars} ดาวแล้ว`);
+        void refreshMe();
+        return r;
+      } catch {
+        return null;
+      }
     },
-    [requireLogin, toast],
+    [requireLogin, patch, toast, refreshMe],
   );
 
   const copyPrompt = useCallback(
-    (id: string) => {
-      const post = posts.find((x) => x.id === id);
-      if (!post) return;
+    async (p: Pick<PostView, "id" | "body">) => {
       try {
-        void navigator.clipboard?.writeText(post.body);
-      } catch {}
-      setP((s) => ({ ...s, copies: { ...s.copies, [id]: (s.copies[id] ?? 0) + 1 } }));
+        await navigator.clipboard?.writeText(p.body);
+      } catch {
+        // เบราว์เซอร์ไม่อนุญาต clipboard → ใช้วิธีสำรอง
+        const ta = document.createElement("textarea");
+        ta.value = p.body;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch {}
+        ta.remove();
+      }
       toast("คัดลอกแล้ว — วางในช่องแชตของ AI แล้วกด Enter ได้เลย");
+      try {
+        const r = await apiFetch<{ copies: number }>(`/api/posts/${p.id}/copy`, { method: "POST", quiet: true });
+        patch(p.id, { copies: r.copies });
+      } catch {}
     },
-    [posts, toast],
-  );
-
-  const addComment = useCallback(
-    (id: string, text: string) => {
-      if (!requireLogin("การแสดงความคิดเห็น")) return;
-      const t = text.trim();
-      if (!t || !user) return;
-      setP((s) => ({
-        ...s,
-        comments: {
-          ...s.comments,
-          [id]: [{ who: user.name, at: "เมื่อสักครู่", text: t }, ...(s.comments[id] ?? [])],
-        },
-      }));
-      toast("เพิ่มความคิดเห็นแล้ว");
-    },
-    [requireLogin, user, toast],
-  );
-
-  const createPost = useCallback(
-    (np: NewPost) => {
-      if (!user) return null;
-      const id = `n${Date.now()}`;
-      const post: Post = {
-        id,
-        type: np.type,
-        title: np.title,
-        body: np.body,
-        author: { name: user.name, handle: user.id, badge: null },
-        cat: np.cat,
-        ai: np.ai,
-        date: "เมื่อสักครู่",
-        rating: 0,
-        votes: 0,
-        copies: 0,
-        bookmarked: false,
-        comments: [],
-        mine: true,
-        ...(np.type === "extension"
-          ? { pros: np.pros ?? [], cons: [], steps: np.steps ?? [], difficulty: np.difficulty ?? 1, link: "#" }
-          : {}),
-      };
-      setP((s) => ({ ...s, mine: [post, ...s.mine] }));
-      toast("เผยแพร่โพสต์แล้ว");
-      return id;
-    },
-    [user, toast],
+    [toast, patch],
   );
 
   const addTag = useCallback((t: string) => setTags((x) => (x.includes(t) ? x : [...x, t])), []);
@@ -271,27 +224,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCat(null);
   }, []);
 
+  const openCompose = useCallback(() => {
+    if (requireLogin("การสร้างโพสต์")) router.push("/create");
+  }, [requireLogin, router]);
+
   const value: Ctx = {
     user,
+    me,
+    refreshMe,
     authLoading: status === "loading",
     requireLogin,
     gate,
     openGate,
     closeGate,
-    posts,
-    getPost,
     toggleBookmark,
     rate,
-    myRating: (id) => p.ratings[id] ?? 0,
     copyPrompt,
-    addComment,
-    createPost,
-    solved: p.solved,
-    incSolved: () => setP((s) => ({ ...s, solved: s.solved + 1 })),
+    patches,
     tab,
     setTab,
     cat,
     setCat,
+    profession,
+    setProfession,
     sort,
     setSort,
     query,
@@ -300,13 +255,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addTag,
     removeTag,
     clearSearch,
-    composeOpen,
-    openCompose: () => {
-      if (requireLogin("การสร้างโพสต์")) setComposeOpen(true);
-    },
-    closeCompose: () => setComposeOpen(false),
-    railOpen: p.railOpen,
-    toggleRail: () => setP((s) => ({ ...s, railOpen: !s.railOpen })),
+    pickerOpen,
+    openPicker: () => setPickerOpen(true),
+    closePicker: () => setPickerOpen(false),
+    openCompose,
     toast,
     toastMsg,
   };

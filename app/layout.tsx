@@ -1,40 +1,46 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan, IBM_Plex_Mono, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
 import { BottomNav } from "@/components/sidebar";
 import { AuthGate } from "@/components/auth-gate";
-import { ComposeDialog } from "@/components/compose-dialog";
+import { ProfessionPicker } from "@/components/profession-picker";
+import { Footer } from "@/components/footer";
 import { Toaster } from "@/components/toaster";
 
-const anuphan = Anuphan({ subsets: ["thai", "latin"], variable: "--font-anuphan", display: "swap" });
-const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")),
   title: { default: "ThaiPrompt — คลัง Prompt ภาษาไทย", template: "%s · ThaiPrompt" },
   description: "คลังแบ่งปันและเรียนรู้การเขียน Prompt สำหรับปัญญาประดิษฐ์เชิงสร้างสรรค์ ที่รองรับภาษาไทยเป็นหลัก",
   openGraph: { title: "ThaiPrompt", description: "คลัง Prompt ภาษาไทยที่ชุมชนช่วยคัดกรอง", locale: "th_TH", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#050505", colorScheme: "dark light" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#050505" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f8f6" },
+  ],
+  colorScheme: "light dark",
+};
 
-// กันหน้าจอกะพริบ: ตั้งธีมก่อน hydrate (ค่าเริ่มต้น = มืด)
-const themeScript = `try{var t=localStorage.getItem("tp-theme");if(t!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}`;
+// กันหน้าจอกะพริบ: ตั้งธีมก่อน hydrate — "system" (ค่าเริ่มต้น) ตามการตั้งค่าเครื่อง, หรือ "light" / "dark" ที่ผู้ใช้เลือก
+const themeScript = `(function(){var d=document.documentElement,t="system";try{t=localStorage.getItem("tp-theme")||"system"}catch(e){}var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;d.classList.toggle("dark",t==="dark"||(t==="system"&&m));d.dataset.theme=t})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" suppressHydrationWarning className={`${anuphan.variable} ${interTight.variable} ${plexMono.variable}`}>
+    <html lang="th" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/fonts/anuphan-thai-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
         <Providers>
           <Navbar />
           {children}
+          <Footer />
           <BottomNav />
           <AuthGate />
-          <ComposeDialog />
+          <ProfessionPicker />
           <Toaster />
         </Providers>
       </body>

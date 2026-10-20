@@ -4,29 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { Bookmark, LogOut, User } from "lucide-react";
+import { Bookmark, Gift, LogOut, Settings, Shield, User } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { buttonVariants } from "@/components/ui/button";
+import { levelFor } from "@/lib/rewards";
 import { useApp } from "@/lib/store";
 
-const PROVIDER_LABEL: Record<string, string> = {
-  google: "Google",
-  facebook: "Facebook",
-  line: "LINE",
-  demo: "เดโม",
-};
+const PROVIDER_LABEL: Record<string, string> = { google: "Google", facebook: "Facebook", line: "LINE", demo: "บัญชีทดสอบ" };
 
 export function UserMenu() {
-  const { user, authLoading } = useApp();
+  const { user, me, authLoading } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname() || "/";
 
   useEffect(() => {
     const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
+    document.addEventListener("keydown", k);
+    return () => {
+      document.removeEventListener("mousedown", h);
+      document.removeEventListener("keydown", k);
+    };
   }, []);
+  useEffect(() => setOpen(false), [pathname]);
 
   if (authLoading) return <div className="h-9 w-9 animate-pulse rounded-full bg-secondary" />;
   if (!user)
@@ -36,26 +38,28 @@ export function UserMenu() {
       </Link>
     );
 
+  const lvl = levelFor(me?.xp ?? 0);
+  const item = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-secondary";
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-label="เมนูบัญชี" aria-expanded={open} className="rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-primary/60">
+      <button onClick={() => setOpen((v) => !v)} aria-label="เมนูบัญชี" aria-expanded={open} aria-haspopup="menu" className="relative rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-primary/60">
         <Avatar name={user.name} src={user.image} />
+        <span className="absolute -bottom-1 -right-1 rounded-full border-2 border-background bg-primary px-1 text-[9px] font-bold leading-tight text-primary-foreground">{lvl.level}</span>
       </button>
       {open && (
-        <div className="glass absolute right-0 top-full z-[70] mt-2 w-60 rounded-2xl bg-popover/95 p-2">
+        <div role="menu" className="glass absolute right-0 top-full z-[70] mt-2 w-64 rounded-2xl bg-popover/95 p-2">
           <div className="px-3 py-2">
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email || "—"}</p>
-            <p className="mt-1 text-[11px] text-primary">เข้าสู่ระบบด้วย {PROVIDER_LABEL[user.provider] ?? user.provider}</p>
+            <p className="truncate text-xs text-muted-foreground">@{user.handle} · {PROVIDER_LABEL[user.provider] ?? user.provider}</p>
+            <p className="mt-1.5 text-[11.5px] font-semibold text-primary">Lv.{lvl.level} {lvl.name} · {me?.xp ?? 0} XP</p>
           </div>
           <div className="my-1 h-px bg-border" />
-          <Link onClick={() => setOpen(false)} href="/profile" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-secondary">
-            <User className="h-4 w-4" /> โปรไฟล์
-          </Link>
-          <Link onClick={() => setOpen(false)} href="/saved" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-secondary">
-            <Bookmark className="h-4 w-4" /> บันทึกไว้
-          </Link>
-          <button onClick={() => signOut({ callbackUrl: "/" })} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-secondary">
+          <Link role="menuitem" href={`/u/${user.handle}`} className={item}><User className="h-4 w-4" /> โปรไฟล์ของฉัน</Link>
+          <Link role="menuitem" href="/saved" className={item}><Bookmark className="h-4 w-4" /> บันทึกไว้</Link>
+          <Link role="menuitem" href="/rewards" className={item}><Gift className="h-4 w-4" /> รางวัล & อันดับ</Link>
+          <Link role="menuitem" href="/settings" className={item}><Settings className="h-4 w-4" /> ตั้งค่าบัญชี</Link>
+          {me?.isAdmin && <Link role="menuitem" href="/admin" className={item}><Shield className="h-4 w-4" /> ผู้ดูแลระบบ</Link>}
+          <button role="menuitem" onClick={() => signOut({ callbackUrl: "/" })} className={`${item} w-full text-destructive`}>
             <LogOut className="h-4 w-4" /> ออกจากระบบ
           </button>
         </div>

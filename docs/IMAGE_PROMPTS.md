@@ -1,0 +1,87 @@
+# รายการรูปที่ต้องสร้าง (ข้อ 1: รูปให้ตรงกับ Prompt จริง)
+
+**วิธีใช้:** สร้างรูปตามตาราง → ตั้งชื่อไฟล์ตามคอลัมน์ "ไฟล์" → วางไว้ที่ `public/images/posts/` → commit แล้ว deploy ใหม่
+ระบบจะผูกรูปกับโพสต์ให้อัตโนมัติตอน build (ดู `lib/db/sync.ts`) — ไม่ต้องแก้โค้ด
+
+- ขนาดแนะนำ: **1600 × 900 px (16:9)** · รองรับ `.webp` `.png` `.jpg` (แนะนำ `.webp` ไม่เกิน 400 KB)
+- โพสต์ที่ยังไม่มีรูป ระบบจะสร้าง "ปกตัวอักษร" จากเนื้อหา Prompt ให้เอง (ไม่ใช้รูปสต็อกที่ไม่เกี่ยวข้องอีกแล้ว)
+- **กติกาความถูกต้อง:** รูปต้องเป็นผลลัพธ์ที่ได้จาก Prompt นั้นจริง ๆ (ตรงกับชื่อ AI ที่ระบุ) ห้ามมีข้อมูลส่วนบุคคลจริง
+
+---
+
+## A. Prompt สร้างภาพ — ใช้ Prompt ในโพสต์ได้เลย (สำคัญที่สุด)
+
+| ไฟล์ | AI | Prompt ที่ใช้สร้าง (คัดลอกไปวาง) |
+|---|---|---|
+| `p3.webp` | Midjourney | `hand-drawn illustration of a small Thai village by a canal at morning, soft pastel color palette, gentle natural lighting, children's book style, warm and friendly atmosphere, subtle paper texture, clean composition with generous negative space --ar 16:9 --style raw` |
+| `p5.webp` | Midjourney | `professional product photo of a glass bottle of Thai herbal body lotion standing on a smooth beige stone pedestal, soft diffused studio light from the left, subtle shadow, minimal pastel background, a few fresh lemongrass leaves placed naturally, high detail, e-commerce hero shot --ar 16:9 --style raw` |
+| `p12.webp` | Midjourney | `minimal flat vector logo for a small Thai coffee shop named "Baan Kafae", a simple coffee cup combined with a stylized Thai lotus line art, two colors only (deep green and cream), clean geometric shapes, centered on plain white background, no gradients, no mockup --ar 16:9 --style raw` |
+| `p14.webp` | Gemini | `Create a bold YouTube thumbnail background about "เที่ยวเชียงใหม่ 3 วัน งบ 3,000": vibrant mountain viewpoint at sunrise in Northern Thailand, strong contrast, a clear empty area on the left third for large headline text, cinematic lighting, sharp focus, 16:9 aspect ratio, no text in the image` |
+
+> ถ้าไม่มี Midjourney ใช้ Gemini / ChatGPT (สร้างภาพ) แทนได้ แต่ต้องแก้แท็ก AI ของโพสต์ใน `scripts/seed-data.ts` ให้ตรงกับเครื่องมือที่ใช้จริง
+
+## B. Prompt ข้อความ — แคปหน้าจอผลลัพธ์จริงจาก AI
+
+ใช้ Prompt ในโพสต์ + ข้อมูลตัวอย่างด้านล่าง (ข้อมูลสมมติ ไม่มีข้อมูลส่วนบุคคล) แล้ว **แคปหน้าจอคำตอบของ AI** ตัดให้เป็น 16:9
+เคล็ดลับ: เปิดโหมดมืดในแอป AI จะเข้ากับธีมเว็บ และซูมหน้าจอ 125% ให้ตัวอักษรอ่านง่ายบนการ์ด
+
+| ไฟล์ | AI | ข้อมูลตัวอย่างที่ใส่แทน [ ... ] |
+|---|---|---|
+| `p1.webp` | ChatGPT | วางข่าวประชาสัมพันธ์สาธารณะ 1 ชิ้น (เช่น ข่าวจากเว็บหน่วยงานราชการ) |
+| `p2.webp` | Claude | "เรียนคุณลูกค้า ขอแจ้งว่าของจะส่งช้า 3 วันเพราะรถขนส่งเสีย ขอโทษด้วยนะคะ" |
+| `p4.webp` | Copilot | โค้ด Python 6-8 บรรทัด เช่น ฟังก์ชันหาค่าเฉลี่ยจากลิสต์ |
+| `p6.webp` | ChatGPT | สินค้า: ครีมกันแดดเนื้อบางเบา · จุดเด่น: SPF50, ไม่เหนียว, กันน้ำ · ลูกค้า: วัยทำงาน 25-35 ปี |
+| `p7.webp` | Gemini | วิทยาศาสตร์ เรื่องวัฏจักรน้ำ · ป.5 · 35 คน |
+| `p8.webp` | ChatGPT | ย่อหน้าเนื้อหาบทเรียนสั้น ๆ 1 ย่อหน้า (จำนวนข้อ 5) |
+| `p9.webp` | Claude | วิชา: ชีววิทยา · หัวข้อ: การสังเคราะห์ด้วยแสง (แคปช่วงที่ AI เริ่มถามคำถามแรก) |
+| `p10.webp` | ChatGPT | บันทึกการประชุมสมมติ 8-10 บรรทัด |
+| `p11.webp` | Claude | โค้ด Express สั้น ๆ ที่ต่อ SQL ด้วยการบวกสตริง (ตัวอย่างช่องโหว่ SQL injection) |
+| `p13.webp` | ChatGPT | หัวข้อ: 3 เมนูอาหารกล่องประหยัดสำหรับวัยทำงาน · ผู้ชม: พนักงานออฟฟิศ |
+| `p15.webp` | Claude | ตำแหน่ง: Junior Graphic Designer (ข้อมูลบริษัทสมมติ) |
+| `p16.webp` | ChatGPT | ตารางยอดขายสมมติ 6 เดือน × 4 สินค้า |
+| `p17.webp` | Claude | หัวข้อ: การป้องกันการหกล้มในผู้สูงอายุ |
+| `p18.webp` | Claude | หัวข้อ: การใช้ Generative AI ในการเรียนรู้ของนักศึกษาไทย |
+| `p19.webp` | Gemini | ร้านกาแฟเล็ก ๆ หน้ามหาวิทยาลัย · คู่แข่ง: ร้านกาแฟเครือข่ายใหญ่ |
+| `p20.webp` | Claude | เมนูร้านอาหารไทย 3 รายการพร้อมคำบรรยาย |
+| `p21.webp` | ChatGPT | สวนสาธารณะ 16:30-17:30 · กล้องมิเรอร์เลส + เลนส์ 50mm · ลุคธรรมชาติ |
+| `p22.webp` | ChatGPT | ตำแหน่ง: Customer Success · ทักษะ: การสื่อสาร การแก้ปัญหา |
+
+## C. Extension และ AI Insight
+
+| ไฟล์ | สิ่งที่ต้องแคป |
+|---|---|
+| `e1.webp` | หน้าจอ Claude in Chrome ขณะเปิดแผงด้านข้างสรุปหน้าเว็บ |
+| `e2.webp` | หน้าจอ Grammarly ขีดเส้นใต้คำผิดในช่องพิมพ์อีเมล |
+| `a1.webp` | (ไม่บังคับ) ภาพเปรียบเทียบคำตอบ 2 แบบ "ไม่ระบุรูปแบบ" vs "ระบุเป็นตาราง" |
+| `a2.webp` | (ไม่บังคับ) แคปหน้าจอที่ AI ถามกลับ 3 คำถามก่อนตอบ |
+
+---
+
+## D. (ไม่บังคับ) ไอคอนอาชีพแบบ 3D สำหรับ Popup เลือกอาชีพ
+
+ตอนนี้ไอคอนสร้างจากโค้ด (ไล่สี + ไอคอนเส้น) ใช้งานได้แล้ว ถ้าต้องการไอคอนแบบภาพ 3D ให้สร้างด้วย Prompt ชุดเดียวกันเพื่อให้สไตล์เหมือนกันทุกไฟล์:
+
+```
+3D glossy app icon of [OBJECT], soft clay render, rounded square tile with [COLOR] gradient background,
+subtle top highlight, centered, front view, minimal, no text, high quality, 1024x1024
+```
+
+| ไฟล์ (`public/images/professions/`) | OBJECT | COLOR |
+|---|---|---|
+| `student.png` | a graduation cap on a stack of books | blue |
+| `teacher.png` | a small school building with a flag | green |
+| `office.png` | a briefcase with a document | purple |
+| `marketer.png` | a megaphone with sparkles | pink |
+| `seller.png` | a small shop storefront with awning | amber |
+| `developer.png` | code brackets on a laptop | cyan |
+| `designer.png` | a painter palette with brush | rose |
+| `creator.png` | a clapperboard with play button | orange |
+| `writer.png` | a fountain pen nib | violet |
+| `hr.png` | three people avatars | green |
+| `finance.png` | a calculator with coins | teal |
+| `health.png` | a stethoscope with a heart | red |
+| `researcher.png` | a flask with bubbles | indigo |
+| `founder.png` | a rocket launching | yellow |
+| `photographer.png` | a camera | slate gray |
+
+เมื่อวางไฟล์แล้ว เพิ่มรายการใน `lib/profession-images.ts` เช่น `student: "/images/professions/student.png",`

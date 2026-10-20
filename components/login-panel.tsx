@@ -9,8 +9,6 @@ import { AnimatedGradient } from "@/components/ui/animated-gradient";
 import { Logo } from "@/components/logo";
 import { SocialButtons } from "@/components/social-buttons";
 import { DemoLogin } from "@/components/demo-login";
-import { SmartImage } from "@/components/smart-image";
-import { IMG } from "@/lib/images";
 
 const ERRORS: Record<string, string> = {
   OAuthSignin: "เริ่มเข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่",
@@ -20,7 +18,7 @@ const ERRORS: Record<string, string> = {
   Configuration: "ยังตั้งค่าผู้ให้บริการไม่ครบ (ตรวจ NEXTAUTH_SECRET / OAuth keys)",
 };
 
-const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "สร้างโพสต์ Prompt / Extension ของคุณเอง", "เก็บความคืบหน้าโหมดฝึกซ้อมและเหรียญตรา"];
+const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "สร้างโพสต์ Prompt / Extension ของคุณเอง", "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
 
 export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?: string }) {
   const { status } = useSession();
@@ -39,9 +37,6 @@ export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?
           opacity={0.35}
           className="absolute inset-0 h-full w-full [filter:hue-rotate(182deg)_saturate(1.1)_brightness(1.2)]"
         />
-        <div className="absolute inset-0 opacity-30 mix-blend-screen">
-          <SmartImage src={IMG.loginSide} alt="" sizes="600px" priority />
-        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
         <div className="relative flex h-full flex-col justify-between p-9 text-white">
           <Logo textClassName="text-white" />
@@ -65,9 +60,9 @@ export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?
       <section className="flex items-center justify-center">
         <div className="glass w-full max-w-md rounded-[2rem] bg-card/80 p-7 sm:p-9">
           <div className="mb-6 lg:hidden"><Logo /></div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">เข้าสู่ระบบ</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">เข้าสู่ระบบ / สมัครสมาชิก</h1>
           <p className="mb-6 mt-1.5 text-sm text-muted-foreground">
-            เลือกบัญชีที่คุณใช้อยู่แล้ว ไม่ต้องจำรหัสผ่านเพิ่ม — การอ่านและคัดลอก Prompt ไม่ต้องล็อกอิน
+            เลือกบัญชีที่คุณใช้อยู่แล้ว ครั้งแรกระบบจะสร้างบัญชีให้อัตโนมัติ — การอ่านและคัดลอก Prompt ไม่ต้องล็อกอิน
           </p>
           {error && (
             <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
@@ -76,6 +71,10 @@ export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?
           )}
           <SocialButtons callbackUrl={callbackUrl} />
           <DemoLogin callbackUrl={callbackUrl} />
+          <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
+            เมื่อเข้าสู่ระบบครั้งแรก คุณจะได้อ่านและยอมรับ <Link href="/terms" className="text-primary hover:underline">เงื่อนไขการใช้บริการ</Link> และ{" "}
+            <Link href="/privacy" className="text-primary hover:underline">นโยบายความเป็นส่วนตัว</Link> ก่อนเริ่มใช้งาน
+          </p>
           <p className="mt-6 text-center text-sm text-muted-foreground">
             <Link href="/" className="font-medium text-primary hover:underline">← กลับสู่หน้าหลัก</Link>
           </p>

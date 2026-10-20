@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Puzzle, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Puzzle, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { AnimatedGradient } from "@/components/ui/animated-gradient";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { useApp } from "@/lib/store";
 
 function useReducedMotion() {
   const [r, setR] = useState(false);
@@ -19,47 +19,53 @@ function useReducedMotion() {
 }
 
 const FEATURES = [
-  { Icon: Sparkles, t: "Prompt พร้อมใช้", d: "คัดลอกแล้ววางได้ทันที" },
+  { Icon: BriefcaseBusiness, t: "Prompt ตามอาชีพ", d: "เลือกงานของคุณ เจอ Prompt ที่ใช่" },
   { Icon: Puzzle, t: "Extension แนะนำ", d: "พร้อมวิธีติดตั้งแบบย่อ" },
   { Icon: Target, t: "ฝึกเขียน + จริยธรรม", d: "ตรวจองค์ประกอบ Prompt" },
-  { Icon: ShieldCheck, t: "ชุมชนคัดกรอง", d: "ให้คะแนนดาว ไม่มีโฆษณา" },
+  { Icon: ShieldCheck, t: "คัดกรองด้วย AI + คน", d: "ปลอดภัย ไม่มีโฆษณา" },
 ];
 
-/** ส่วนหัวหน้าแรก — พื้นหลัง AnimatedGradient (mist) โทน Obsidian × Emerald
- *  สีริบบิ้นกำหนดใน components/ui/animated-gradient.tsx (ตัวแปร tint ของ MIST_SHADER) */
+/**
+ * ส่วนหัวหน้าแรก — พื้นหลัง AnimatedGradient (mist)
+ * แก้บั๊กเดิม: เดิมตั้ง speed = 0 เมื่อเครื่องเปิด "ลดการเคลื่อนไหว" (Windows ที่ปิด Animation effects จะส่งค่านี้)
+ * ทำให้ภาพนิ่งบนคอมพิวเตอร์ — ตอนนี้ยังขยับแต่ช้าลงมากแทนการหยุดสนิท
+ */
 export function Hero() {
   const reduced = useReducedMotion();
+  const { openPicker } = useApp();
 
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60">
-      <AnimatedGradient variant="mist" speed={reduced ? 0 : 0.6} opacity={0.8} className="absolute inset-0 -z-10 h-full w-full" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/40 via-transparent to-background" />
+      <AnimatedGradient variant="mist" speed={reduced ? 0.12 : 0.6} opacity={0.9} className="absolute inset-0 -z-10 h-full w-full" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/30 via-transparent to-background dark:from-black/40" />
 
-      <div className="mx-auto max-w-[1180px] px-4 pb-16 pt-14 md:pt-20">
-        <div className="max-w-[820px] text-white">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 font-mono text-xs backdrop-blur">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3BE494]" />
+      <div className="mx-auto max-w-[1180px] px-4 pb-14 pt-12 md:pt-20">
+        <div className="max-w-[820px] text-foreground dark:text-white">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-background/50 px-3.5 py-1 font-mono text-xs backdrop-blur dark:border-white/20 dark:bg-white/10">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
             ใช้ฟรี · ภาษาไทยเป็นหลัก · ไม่ต้องล็อกอินก็ใช้ได้
           </span>
           <h1 className="font-display text-[clamp(34px,6vw,64px)] font-bold leading-[1.08] tracking-tight">
             คลัง Prompt ภาษาไทย
             <br />
-            <span className="bg-gradient-to-r from-[#3BE494] to-[#67E8F9] bg-clip-text text-transparent">สั่ง AI ให้ตรงใจ</span> ใน 1 คลิก
+            <span className="text-gradient">สั่ง AI ให้ตรงใจ</span> ใน 1 คลิก
           </h1>
-          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/75">
-            ค้นหา คัดลอก และแบ่งปัน Prompt ที่ชุมชนช่วยคัดกรอง พร้อมโหมดฝึกซ้อมที่สอนให้คุณเขียน Prompt เองเป็น และใช้ AI อย่างมีจริยธรรม
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-foreground/75 dark:text-white/75">
+            ค้นหา คัดลอก และแบ่งปัน Prompt ที่ชุมชนช่วยคัดกรอง เลือกตามอาชีพของคุณ พร้อมโหมดฝึกซ้อมที่สอนให้เขียน Prompt เองเป็นอย่างมีจริยธรรม
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button size="lg" onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}>
-              สำรวจ Prompt <ArrowRight className="h-5 w-5" />
+            <Button size="lg" onClick={openPicker}>
+              <Sparkles className="h-5 w-5" /> เลือก Prompt ตามอาชีพ
             </Button>
-            <Link
-              href="/practice"
-              className={buttonVariants({ size: "lg", variant: "outline", className: "border-white/25 bg-white/10 text-white hover:text-white" })}
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}
+              className="dark:border-white/25 dark:bg-white/10 dark:text-white"
             >
-              ฝึกเขียน Prompt
-            </Link>
+              สำรวจทั้งหมด <ArrowRight className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </div>
@@ -67,9 +73,9 @@ export function Hero() {
       <div className="mx-auto max-w-[1180px] px-4 pb-8">
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {FEATURES.map(({ Icon, t, d }) => (
-            <li key={t} className="glass flex items-center gap-3 rounded-2xl bg-black/35 p-3.5 text-white">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#3BE494]/15 text-[#3BE494]"><Icon className="h-[18px] w-[18px]" /></span>
-              <span className="min-w-0"><b className="block truncate text-sm">{t}</b><span className="block truncate text-xs text-white/60">{d}</span></span>
+            <li key={t} className="glass flex items-center gap-3 rounded-2xl p-3.5 dark:bg-black/35 dark:text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary"><Icon className="h-[18px] w-[18px]" /></span>
+              <span className="min-w-0"><b className="block truncate text-sm">{t}</b><span className="block truncate text-xs text-muted-foreground dark:text-white/60">{d}</span></span>
             </li>
           ))}
         </ul>

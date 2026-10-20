@@ -1,0 +1,475 @@
+import "server-only";
+import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { getDb, type DB } from "@/lib/db";
+import {
+  bookmarks,
+  comments,
+  moderationLogs,
+  postDailyStats,
+  posts,
+  ratings,
+  reports,
+  uploads,
+  users,
+  type ModerationResult,
+  type Post,
+  type User,
+} from "@/lib/db/schema";
+import type { PostComment, PostView } from "@/lib/data";
+import { levelFor } from "@/lib/rewards";
+import { moderate, summarize } from "@/lib/moderation";
+import type { ListQuery, PostInput } from "@/lib/validation";
+import { randomId } from "./crypto";
+import { ApiError, bad, forbidden, notFound } from "./http";
+import { hit } from "./ratelimit";
+import { awardXp } from "./xp";
+
+type Viewer = Pick<User, "id"> & { isAdmin?: boolean };
+
+const authorCols = {
+  aId: users.id,
+  aName: users.name,
+  aHandle: users.handle,
+  aImage: users.image,
+  aXp: users.xp,
+  aProvider: users.provider,
+};
+
+type Row = Post & { aId: string | null; aName: string | null; aHandle: string | null; aImage: string | null; aXp: number | null; aProvider: string | null };
+
+export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number; viewer?: Viewer | null } = {}): PostView {
+  const mine = !!extra.viewer && r.authorId === extra.viewer.id;
+  const privileged = mine || !!extra.viewer?.isAdmin;
+  return {
+    id: r.id,
+    type: r.type,
+    title: r.title,
+    body: r.body,
+    cat: r.category,
+    ai: r.aiTag,
+    professions: r.professions ?? [],
+    image: r.imageUrl,
+    link: r.link,
+    pros: r.pros ?? [],
+    cons: r.cons ?? [],
+    steps: r.steps ?? [],
+    difficulty: r.difficulty,
+    author: {
+      id: r.aId,
+      name: r.aName ?? "ผู้ใช้ที่ลบบัญชีแล้ว",
+      handle: r.aHandle ?? "",
+      image: r.aImage,
+      level: levelFor(r.aXp ?? 0).level,
+      official: r.aProvider === "system",
+    },
+    status: r.status,
+    rating: r.ratingCount ? r.ratingSum / r.ratingCount : 0,
+    votes: r.ratingCount,
+    copies: r.copyCount,
+    bookmarks: r.bookmarkCount,
+    commentCount: r.commentCount,
+    createdAt: (r.publishedAt ?? r.createdAt).toISOString(),
+    bookmarked: !!extra.bookmarked,
+    myRating: extra.myRating ?? 0,
+    mine,
+    ...(privileged ? { moderation: r.moderation, rejectReason: r.rejectReason } : {}),
+  };
+}
+
+const escapeLike = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
+
+export const TREND_SQL = sql<number>`coalesce((
+  select sum((s.copies * 1 + s.bookmarks * 3 + s.ratings * 2 + s.views * 0.05) * power(0.8, ((now() at time zone 'Asia/Bangkok')::date - s.day)))
+  from post_daily_stats s
+  where s.post_id = ${posts.id} and s.day > (now() at time zone 'Asia/Bangkok')::date - 14
+), 0)`;
+
+const BAYES_SQL = sql<number>`((${posts.ratingSum} + 3 * 3.5) / (${posts.ratingCount} + 3.0))`;
+
+async function decorate(db: DB, rows: Row[], viewer?: Viewer | null): Promise<PostView[]> {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  let bm = new Set<string>();
+  let my = new Map<string, number>();
+  if (viewer) {
+    const [b, r] = await Promise.all([
+      db.select({ postId: bookmarks.postId }).from(bookmarks).where(and(eq(bookmarks.userId, viewer.id), inArray(bookmarks.postId, ids))),
+      db.select({ postId: ratings.postId, stars: ratings.stars }).from(ratings).where(and(eq(ratings.userId, viewer.id), inArray(ratings.postId, ids))),
+    ]);
+    bm = new Set(b.map((x) => x.postId));
+    my = new Map(r.map((x) => [x.postId, x.stars]));
+  }
+  return rows.map((r) => toView(r, { bookmarked: bm.has(r.id), myRating: my.get(r.id) ?? 0, viewer }));
+}
+
+export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{ items: PostView[]; nextCursor: number | null }> {
+  const db = await getDb();
+  const where: SQL[] = [];
+  let ownView = false;
+
+  if (q.author) {
+    const [a] = await db.select({ id: users.id }).from(users).where(eq(users.handle, q.author.toLowerCase())).limit(1);
+    if (!a) return { items: [], nextCursor: null };
+    where.push(eq(posts.authorId, a.id));
+    ownView = !!viewer && viewer.id === a.id;
+  }
+  // เจ้าของโปรไฟล์เห็นโพสต์ที่รอตรวจ/ถูกปฏิเสธของตัวเองด้วย คนอื่นเห็นเฉพาะที่เผยแพร่
+  where.push(ownView ? ne(posts.status, "removed") : eq(posts.status, "published"));
+
+  if (q.tab === "all") {
+    if (!q.author && !q.saved) where.push(ne(posts.type, "extension"));
+  } else where.push(eq(posts.type, q.tab));
+
+  if (q.cat) where.push(eq(posts.category, q.cat));
+  if (q.profession) where.push(sql`${q.profession} = any(${posts.professions})`);
+  if (q.tags) {
+    for (const t of q.tags.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5)) {
+      where.push(or(eq(posts.category, t), eq(posts.aiTag, t), sql`${t} = any(${posts.professions})`)!);
+    }
+  }
+  if (q.q) {
+    const like = `%${escapeLike(q.q.trim())}%`;
+    where.push(or(ilike(posts.title, like), ilike(posts.body, like), ilike(posts.category, like), ilike(posts.aiTag, like))!);
+  }
+  if (q.saved) {
+    if (!viewer) return { items: [], nextCursor: null };
+    where.push(sql`exists (select 1 from bookmarks b where b.post_id = ${posts.id} and b.user_id = ${viewer.id})`);
+  }
+
+  const order =
+    q.sort === "new"
+      ? [desc(sql`coalesce(${posts.publishedAt}, ${posts.createdAt})`)]
+      : q.sort === "rating"
+        ? [desc(BAYES_SQL), desc(posts.ratingCount)]
+        : q.sort === "trending"
+          ? [desc(TREND_SQL), desc(posts.copyCount)]
+          : [desc(posts.copyCount), desc(posts.ratingCount)];
+
+  const rows = (await db
+    .select({ ...pickPostColumns(), ...authorCols })
+    .from(posts)
+    .leftJoin(users, eq(users.id, posts.authorId))
+    .where(and(...where))
+    .orderBy(...order, desc(posts.id))
+    .limit(q.limit + 1)
+    .offset(q.cursor)) as Row[];
+
+  const more = rows.length > q.limit;
+  const page = rows.slice(0, q.limit);
+  return { items: await decorate(db, page, viewer), nextCursor: more ? q.cursor + q.limit : null };
+}
+
+function pickPostColumns() {
+  return {
+    id: posts.id,
+    authorId: posts.authorId,
+    type: posts.type,
+    title: posts.title,
+    body: posts.body,
+    category: posts.category,
+    aiTag: posts.aiTag,
+    professions: posts.professions,
+    imageUrl: posts.imageUrl,
+    link: posts.link,
+    pros: posts.pros,
+    cons: posts.cons,
+    steps: posts.steps,
+    difficulty: posts.difficulty,
+    status: posts.status,
+    moderation: posts.moderation,
+    rejectReason: posts.rejectReason,
+    reviewedBy: posts.reviewedBy,
+    reviewedAt: posts.reviewedAt,
+    copyCount: posts.copyCount,
+    viewCount: posts.viewCount,
+    ratingSum: posts.ratingSum,
+    ratingCount: posts.ratingCount,
+    bookmarkCount: posts.bookmarkCount,
+    commentCount: posts.commentCount,
+    createdAt: posts.createdAt,
+    updatedAt: posts.updatedAt,
+    publishedAt: posts.publishedAt,
+  };
+}
+
+async function loadRow(db: DB, id: string): Promise<Row | null> {
+  const [r] = (await db
+    .select({ ...pickPostColumns(), ...authorCols })
+    .from(posts)
+    .leftJoin(users, eq(users.id, posts.authorId))
+    .where(eq(posts.id, id))
+    .limit(1)) as Row[];
+  return r ?? null;
+}
+
+const canSee = (r: Row, viewer?: Viewer | null) =>
+  r.status === "published" || (!!viewer && (viewer.isAdmin || (r.authorId === viewer.id && r.status !== "removed")));
+
+export async function getPost(id: string, viewer?: Viewer | null): Promise<PostView | null> {
+  if (!/^[a-z0-9]{1,24}$/.test(id)) return null;
+  const db = await getDb();
+  const r = await loadRow(db, id);
+  if (!r || !canSee(r, viewer)) return null;
+  const [v] = await decorate(db, [r], viewer);
+  return v;
+}
+
+export async function getPublishedRow(db: DB, id: string) {
+  const [p] = await db.select().from(posts).where(and(eq(posts.id, id), eq(posts.status, "published"))).limit(1);
+  if (!p) throw notFound("ไม่พบโพสต์ หรือโพสต์ยังไม่เผยแพร่");
+  return p;
+}
+
+const today = () => sql`(now() at time zone 'Asia/Bangkok')::date`;
+
+async function bumpStat(db: DB, postId: string, field: "copies" | "views" | "bookmarks" | "ratings", by = 1) {
+  const col = { copies: postDailyStats.copies, views: postDailyStats.views, bookmarks: postDailyStats.bookmarks, ratings: postDailyStats.ratings }[field];
+  await db
+    .insert(postDailyStats)
+    .values({ postId, day: sql`${today()}` as unknown as string, [field]: Math.max(0, by) })
+    .onConflictDoUpdate({
+      target: [postDailyStats.postId, postDailyStats.day],
+      set: { [field]: sql`greatest(0, ${col} + ${by})` },
+    });
+}
+
+/* ---------------- สร้าง / แก้ไข ---------------- */
+
+async function resolveUpload(db: DB, ownerId: string, uploadId?: string | null) {
+  if (!uploadId) return null;
+  const [u] = await db.select({ url: uploads.url, ownerId: uploads.ownerId, moderation: uploads.moderation }).from(uploads).where(eq(uploads.id, uploadId)).limit(1);
+  if (!u || u.ownerId !== ownerId) throw bad("ไม่พบรูปที่อัปโหลด กรุณาอัปโหลดใหม่");
+  return u;
+}
+
+function moderationText(input: PostInput) {
+  const parts = [input.title, input.body];
+  if (input.type === "extension") parts.push(...input.pros, ...(input.cons ?? []), ...input.steps);
+  return parts.join("\n");
+}
+
+export async function createPost(author: User & { isAdmin: boolean }, input: PostInput) {
+  if (input.type === "ai" && !author.isAdmin) throw forbidden("AI Insight สร้างได้เฉพาะผู้ดูแล");
+  const db = await getDb();
+  const upload = await resolveUpload(db, author.id, input.uploadId);
+
+  const mod = await moderate({
+    text: moderationText(input),
+    link: input.type === "extension" ? input.link : null,
+    priorReasons: upload?.moderation?.reasons.filter((r) => r.severity !== "info"),
+  });
+  if (mod.decision === "block") {
+    throw new ApiError(422, "blocked", "โพสต์นี้ไม่ผ่านการคัดกรองเนื้อหา: " + summarize(mod), { moderation: mod });
+  }
+
+  const id = randomId(10);
+  const status = mod.decision === "allow" ? "published" : "pending";
+  await db.transaction(async (tx) => {
+    await tx.insert(posts).values({
+      id,
+      authorId: author.id,
+      type: input.type,
+      title: input.title,
+      body: input.body,
+      category: input.category,
+      aiTag: input.aiTag,
+      professions: input.professions,
+      imageUrl: upload?.url ?? null,
+      link: input.type === "extension" ? input.link : null,
+      pros: input.type === "extension" ? input.pros : null,
+      cons: input.type === "extension" ? input.cons : null,
+      steps: input.type === "extension" ? input.steps : null,
+      difficulty: input.type === "extension" ? input.difficulty : null,
+      status,
+      moderation: mod,
+      publishedAt: status === "published" ? new Date() : null,
+    });
+    await tx.insert(moderationLogs).values({ postId: id, actor: mod.ai ? "ai" : "system", action: `auto_${mod.decision}`, detail: mod });
+    if (status === "published") await awardXp(author.id, "post_published", id, tx as unknown as DB);
+  });
+  return { id, status, moderation: mod };
+}
+
+export async function updatePost(user: User & { isAdmin: boolean }, id: string, input: PostInput) {
+  const db = await getDb();
+  const [p] = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
+  if (!p || p.status === "removed") throw notFound();
+  if (p.authorId !== user.id && !user.isAdmin) throw forbidden();
+  if (input.type !== p.type) throw bad("เปลี่ยนประเภทโพสต์ไม่ได้");
+  const upload = input.uploadId ? await resolveUpload(db, user.id, input.uploadId) : null;
+  const mod = await moderate({
+    text: moderationText(input),
+    link: input.type === "extension" ? input.link : null,
+    priorReasons: upload?.moderation?.reasons.filter((r) => r.severity !== "info"),
+  });
+  if (mod.decision === "block") {
+    throw new ApiError(422, "blocked", "การแก้ไขนี้ไม่ผ่านการคัดกรองเนื้อหา: " + summarize(mod), { moderation: mod });
+  }
+  const status = mod.decision === "allow" ? "published" : "pending";
+  await db.transaction(async (tx) => {
+    await tx
+      .update(posts)
+      .set({
+        title: input.title,
+        body: input.body,
+        category: input.category,
+        aiTag: input.aiTag,
+        professions: input.professions,
+        ...(upload ? { imageUrl: upload.url } : {}),
+        link: input.type === "extension" ? input.link : null,
+        pros: input.type === "extension" ? input.pros : null,
+        cons: input.type === "extension" ? input.cons : null,
+        steps: input.type === "extension" ? input.steps : null,
+        difficulty: input.type === "extension" ? input.difficulty : null,
+        status,
+        moderation: mod,
+        rejectReason: null,
+        updatedAt: new Date(),
+        publishedAt: status === "published" ? (p.publishedAt ?? new Date()) : p.publishedAt,
+      })
+      .where(eq(posts.id, id));
+    await tx.insert(moderationLogs).values({ postId: id, actor: user.id, action: `edit_${mod.decision}`, detail: mod });
+    if (status === "published") await awardXp(p.authorId, "post_published", id, tx as unknown as DB);
+  });
+  return { id, status, moderation: mod };
+}
+
+export async function deletePost(user: User & { isAdmin: boolean }, id: string) {
+  const db = await getDb();
+  const [p] = await db.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, id)).limit(1);
+  if (!p) throw notFound();
+  if (p.authorId !== user.id && !user.isAdmin) throw forbidden();
+  await db.update(posts).set({ status: "removed", updatedAt: new Date() }).where(eq(posts.id, id));
+  await db.insert(moderationLogs).values({ postId: id, actor: user.id, action: "removed_by_" + (p.authorId === user.id ? "author" : "admin") });
+}
+
+/* ---------------- การโต้ตอบ ---------------- */
+
+export async function ratePost(user: User, id: string, stars: number) {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as DB;
+    const p = await getPublishedRow(t, id);
+    if (p.type === "ai") throw bad("เนื้อหาประเภท AI Insight ไม่เปิดให้ให้คะแนน");
+    if (p.authorId === user.id) throw bad("ให้คะแนนโพสต์ของตัวเองไม่ได้");
+    const [prev] = await t.select({ stars: ratings.stars }).from(ratings).where(and(eq(ratings.userId, user.id), eq(ratings.postId, id))).limit(1);
+    await t
+      .insert(ratings)
+      .values({ userId: user.id, postId: id, stars })
+      .onConflictDoUpdate({ target: [ratings.userId, ratings.postId], set: { stars, createdAt: new Date() } });
+    const diff = stars - (prev?.stars ?? 0);
+    const [u] = await t
+      .update(posts)
+      .set({ ratingSum: sql`${posts.ratingSum} + ${diff}`, ratingCount: sql`${posts.ratingCount} + ${prev ? 0 : 1}` })
+      .where(eq(posts.id, id))
+      .returning({ sum: posts.ratingSum, count: posts.ratingCount });
+    if (!prev) await bumpStat(t, id, "ratings");
+    if (stars >= 4) await awardXp(p.authorId, "rating_received", `${id}:${user.id}`, t);
+    return { rating: u.count ? u.sum / u.count : 0, votes: u.count, myRating: stars };
+  });
+}
+
+export async function toggleBookmark(user: User, id: string) {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as DB;
+    await getPublishedRow(t, id);
+    const del = await t.delete(bookmarks).where(and(eq(bookmarks.userId, user.id), eq(bookmarks.postId, id))).returning({ p: bookmarks.postId });
+    if (del.length) {
+      await t.update(posts).set({ bookmarkCount: sql`greatest(0, ${posts.bookmarkCount} - 1)` }).where(eq(posts.id, id));
+      await bumpStat(t, id, "bookmarks", -1);
+      return { bookmarked: false };
+    }
+    await t.insert(bookmarks).values({ userId: user.id, postId: id }).onConflictDoNothing();
+    await t.update(posts).set({ bookmarkCount: sql`${posts.bookmarkCount} + 1` }).where(eq(posts.id, id));
+    await bumpStat(t, id, "bookmarks");
+    return { bookmarked: true };
+  });
+}
+
+/** นับการคัดลอก: 1 ครั้ง/ผู้ใช้(หรือ IP แบบ hash)/โพสต์/วัน เพื่อกันการปั๊มยอด */
+export async function recordCopy(id: string, actorKey: string) {
+  const db = await getDb();
+  const p = await getPublishedRow(db, id);
+  const first = await hit(`copy:${id}:${actorKey}`, 1, 86400);
+  if (!first.ok) return { counted: false, copies: p.copyCount };
+  const [u] = await db.update(posts).set({ copyCount: sql`${posts.copyCount} + 1` }).where(eq(posts.id, id)).returning({ c: posts.copyCount });
+  await bumpStat(db, id, "copies");
+  // เจ้าของโพสต์คัดลอกเองไม่ได้ XP (กันปั๊มแต้ม)
+  if (actorKey !== `u:${p.authorId}`) await awardXp(p.authorId, "copy_received", `${id}:${actorKey}:${new Date().toISOString().slice(0, 10)}`);
+  return { counted: true, copies: u.c };
+}
+
+export async function recordView(id: string, actorKey: string) {
+  const db = await getDb();
+  const first = await hit(`view:${id}:${actorKey}`, 1, 21600);
+  if (!first.ok) return;
+  const r = await db.update(posts).set({ viewCount: sql`${posts.viewCount} + 1` }).where(and(eq(posts.id, id), eq(posts.status, "published"))).returning({ id: posts.id });
+  if (r.length) await bumpStat(db, id, "views");
+}
+
+/* ---------------- ความคิดเห็น ---------------- */
+
+const relTime = (d: Date) => {
+  const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if (s < 60) return "เมื่อสักครู่";
+  if (s < 3600) return `${Math.floor(s / 60)} นาทีที่แล้ว`;
+  if (s < 86400) return `${Math.floor(s / 3600)} ชั่วโมงที่แล้ว`;
+  if (s < 86400 * 30) return `${Math.floor(s / 86400)} วันที่แล้ว`;
+  return d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+};
+
+export async function listComments(postId: string, viewer?: Viewer | null): Promise<PostComment[]> {
+  const db = await getDb();
+  const rows = await db
+    .select({ id: comments.id, body: comments.body, status: comments.status, createdAt: comments.createdAt, userId: comments.userId, name: users.name, handle: users.handle, image: users.image })
+    .from(comments)
+    .innerJoin(users, eq(users.id, comments.userId))
+    .where(
+      and(
+        eq(comments.postId, postId),
+        viewer ? or(eq(comments.status, "published"), and(eq(comments.status, "pending"), eq(comments.userId, viewer.id))) : eq(comments.status, "published"),
+      ),
+    )
+    .orderBy(desc(comments.createdAt))
+    .limit(100);
+  return rows.map((c) => ({
+    id: c.id,
+    who: c.name,
+    handle: c.handle,
+    image: c.image,
+    at: relTime(c.createdAt) + (c.status === "pending" ? " · รอตรวจ" : ""),
+    text: c.body,
+    mine: !!viewer && viewer.id === c.userId,
+  }));
+}
+
+export async function addComment(user: User, postId: string, text: string) {
+  const db = await getDb();
+  await getPublishedRow(db, postId);
+  const mod: ModerationResult = await moderate({ text });
+  if (mod.decision === "block") throw new ApiError(422, "blocked", "ความคิดเห็นนี้ไม่ผ่านการคัดกรอง: " + summarize(mod));
+  const status = mod.decision === "allow" ? "published" : "pending";
+  const [c] = await db.insert(comments).values({ postId, userId: user.id, body: text, status, moderation: mod }).returning({ id: comments.id });
+  if (status === "published") {
+    await db.update(posts).set({ commentCount: sql`${posts.commentCount} + 1` }).where(eq(posts.id, postId));
+    await awardXp(user.id, "comment", c.id);
+  }
+  return { id: c.id, status };
+}
+
+export async function deleteComment(user: User & { isAdmin: boolean }, commentId: string) {
+  const db = await getDb();
+  const [c] = await db.select().from(comments).where(eq(comments.id, commentId)).limit(1);
+  if (!c) throw notFound();
+  if (c.userId !== user.id && !user.isAdmin) throw forbidden();
+  await db.delete(comments).where(eq(comments.id, commentId));
+  if (c.status === "published") await db.update(posts).set({ commentCount: sql`greatest(0, ${posts.commentCount} - 1)` }).where(eq(posts.id, c.postId));
+}
+
+export async function reportPost(user: User, postId: string, reason: string, detail?: string) {
+  const db = await getDb();
+  await getPublishedRow(db, postId);
+  const r = await db.insert(reports).values({ postId, reporterId: user.id, reason, detail }).onConflictDoNothing().returning({ id: reports.id });
+  return { created: r.length > 0 };
+}
