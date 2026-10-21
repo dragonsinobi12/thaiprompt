@@ -21,11 +21,14 @@ const ERRORS: Record<string, string> = {
 const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "สร้างโพสต์ Prompt / Extension ของคุณเอง", "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
 
 export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?: string }) {
-  const { status } = useSession();
+  const { data: session } = useSession();
   const router = useRouter();
+  // ไปต่อเฉพาะเมื่อมีบัญชีจริงในฐานข้อมูล (session.user) — ถ้า cookie ค้างจากบัญชีที่ไม่มีแล้ว
+  // (เช่น ย้าย/ล้างฐานข้อมูล) จะไม่วนกลับไปหน้าที่ต้องล็อกอินจนหน้ากะพริบ
+  const loggedIn = !!session?.user?.id;
   useEffect(() => {
-    if (status === "authenticated") router.replace(callbackUrl);
-  }, [status, router, callbackUrl]);
+    if (loggedIn) router.replace(callbackUrl);
+  }, [loggedIn, router, callbackUrl]);
 
   return (
     <div className="mx-auto grid min-h-[calc(100vh-64px)] max-w-[1180px] gap-6 p-4 lg:grid-cols-2 lg:py-8">

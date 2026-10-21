@@ -45,12 +45,12 @@ function WorkTile({ post }: { post: PostView }) {
         {p.status !== "published" ? (
           <StatusBadge status={p.status} className="absolute left-3 top-3 shadow" />
         ) : (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white backdrop-blur"><meta.Icon className="h-3 w-3" /> {meta.label}</span>
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white"><meta.Icon className="h-3 w-3" /> {meta.label}</span>
         )}
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-3 text-[12px] font-semibold text-white">
           <span className="inline-flex items-center gap-1"><Copy className="h-3.5 w-3.5" /> {nf(p.copies)}</span>
           {p.votes > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-current text-yellow-300" /> {p.rating.toFixed(1)}</span>}
-          <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 backdrop-blur">{p.ai}</span>
+          <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5">{p.ai}</span>
         </div>
       </div>
       <p className="mt-2 line-clamp-1 px-1 text-[14.5px] font-semibold group-hover:text-primary">{p.title}</p>
@@ -98,12 +98,13 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
     <div>
       {/* ---------- ส่วนหัวโปรไฟล์ ---------- */}
       <header className="mb-8 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-center sm:gap-6 sm:text-left">
-        <div className="relative mb-3 sm:mb-0">
+        <div className="relative mb-3 grid sm:mb-0">
           {profile.frame ? (
             <Avatar name={profile.name} src={profile.image} frame={profile.frame} className="h-28 w-28 text-3xl [--frame-width:4px]" />
           ) : (
-            <div className="rounded-full p-[3px]" title={`ความคืบหน้าสู่เลเวลถัดไป ${Math.round(profile.level.progress * 100)}%`} style={{ background: `conic-gradient(hsl(var(--primary)) ${profile.level.progress * 360}deg, hsl(var(--border)) 0)` }}>
-              <div className="rounded-full bg-background p-1">
+            // ใช้ grid (ไม่ใช่ block) กันช่องว่างใต้บรรทัด ที่ทำให้วงเลเวลเป็นวงรีและรูปเยื้องบน iPhone
+            <div className="grid rounded-full p-[3px]" title={`ความคืบหน้าสู่เลเวลถัดไป ${Math.round(profile.level.progress * 100)}%`} style={{ background: `conic-gradient(hsl(var(--primary)) ${profile.level.progress * 360}deg, hsl(var(--border)) 0)` }}>
+              <div className="grid rounded-full bg-background p-1">
                 <Avatar name={profile.name} src={profile.image} className="h-24 w-24 text-3xl" />
               </div>
             </div>

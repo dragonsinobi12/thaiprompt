@@ -96,6 +96,11 @@
     @apply bg-card/60;
     box-shadow: 0 10px 30px -12px hsl(0 0% 0% / 0.45);
   }
+  /* iPhone/iPad (WebKit): backdrop-filter ซ้อนกันทำให้บางส่วนของหน้าไม่ถูกวาด (เป็นแผ่นขาว) และเลื่อนหน้าช้า
+     → บนอุปกรณ์ iOS ใช้พื้นทึบแทนการเบลอ (ดูแทบไม่ต่างเพราะพื้นหลังเป็นสีเรียบ) */
+  @supports (-webkit-touch-callout: none) {
+    .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: hsl(var(--card) / 0.94); }
+  }
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--accent)));

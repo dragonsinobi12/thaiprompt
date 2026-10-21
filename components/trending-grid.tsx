@@ -61,7 +61,7 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
               {sort === "trending" && i < 3 && (
                 <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 font-display text-sm font-bold text-black shadow">#{i + 1}</span>
               )}
-              <span className={cn("absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white backdrop-blur")}>
+              <span className={cn("absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white")}>
                 <meta.Icon className="h-3 w-3" /> {meta.label}
               </span>
               <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">

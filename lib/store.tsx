@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import type { PostView } from "./data";
 import type { Me } from "./server/community";
@@ -107,10 +107,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // cookie ยังอยู่แต่ไม่มีบัญชีนี้ในฐานข้อมูลแล้ว (ถูกลบ/ย้ายฐานข้อมูล/ถูกระงับ) → ล้าง cookie ให้กลายเป็นผู้เยี่ยมชม
+  const staleSession = status === "authenticated" && !session?.user?.id;
   useEffect(() => {
-    if (status === "authenticated") void refreshMe();
-    if (status === "unauthenticated") setMe(null);
-  }, [status, refreshMe]);
+    if (staleSession) void signOut({ redirect: false });
+  }, [staleSession]);
+
+  useEffect(() => {
+    if (status === "authenticated" && !staleSession) void refreshMe();
+    if (status === "unauthenticated" || staleSession) setMe(null);
+  }, [status, staleSession, refreshMe]);
 
   /* ผู้ใช้ใหม่/ยังไม่ยอมรับเงื่อนไขเวอร์ชันล่าสุด → พาไปหน้าต้อนรับ */
   const needsOnboarding = !!session?.user?.needsOnboarding;

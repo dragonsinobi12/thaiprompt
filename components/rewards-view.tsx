@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Award, Crown, Gift, Loader2, Lock, Medal, Sparkles, Sprout, Trophy } from "lucide-react";
 import { LEVELS, levelFor, XP_RULES } from "@/lib/rewards";
@@ -17,22 +17,31 @@ type Reward = { id: string; title: string; description: string; kind: string; ic
 const ICON = { sprout: Sprout, award: Award, sparkles: Sparkles, crown: Crown, gift: Gift } as const;
 const CLAIM_LABEL: Record<string, string> = { pending: "รอผู้ดูแลอนุมัติ", approved: "ได้รับแล้ว", fulfilled: "ส่งมอบแล้ว", rejected: "ไม่ได้รับอนุมัติ" };
 
-export function RewardsView() {
+/** initial* = ข้อมูลที่เซิร์ฟเวอร์เตรียมมาพร้อมหน้า (แสดงได้ทันที ไม่ต้องรอโหลดหลังเปิดหน้า) */
+export function RewardsView({ initialRows, initialRewards, initialUserId }: { initialRows?: Row[]; initialRewards?: Reward[]; initialUserId?: string | null } = {}) {
   const { me, user, refreshMe, toast, requireLogin } = useApp();
   const [period, setPeriod] = useState<"week" | "month" | "all">("week");
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [rewards, setRewards] = useState<Reward[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(initialRows ?? null);
+  const [rewards, setRewards] = useState<Reward[] | null>(initialRewards ?? null);
+  const skipRows = useRef(!!initialRows);
   const [claiming, setClaiming] = useState<Reward | null>(null);
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (skipRows.current) {
+      skipRows.current = false; // อันดับรายสัปดาห์มากับหน้าแล้ว
+      return;
+    }
     setRows(null);
     apiFetch<Row[]>(`/api/leaderboard?period=${period}`, { quiet: true }).then(setRows).catch(() => setRows([]));
   }, [period]);
   const loadRewards = () => apiFetch<Reward[]>("/api/rewards", { quiet: true }).then(setRewards).catch(() => setRewards([]));
   useEffect(() => {
+    // โหลดใหม่เฉพาะเมื่อผู้ใช้ต่างจากตอนที่เซิร์ฟเวอร์เตรียมข้อมูล (เช่น เพิ่งล็อกอิน/ออกจากระบบ)
+    if (initialRewards && (user?.id ?? null) === (initialUserId ?? null)) return;
     void loadRewards();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   const lvl = levelFor(me?.xp ?? 0);

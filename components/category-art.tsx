@@ -76,9 +76,9 @@ export function CategoryArtwork({ cat, seed = "", className, compact, tall }: { 
       })}
 
       {/* ไอคอนหลักกลางภาพ */}
-      <div className={cn("absolute left-1/2 grid aspect-square max-w-[180px] place-items-center rounded-[28%] border border-white/50 bg-white/25 text-white shadow-[0_20px_50px_-12px_rgba(0,0,0,.45)]", tall ? "w-[44%]" : "w-[30%]")} style={{ top: `${cy}%`, transform: `translate(-50%,-50%) rotate(${tilt}deg)` }}>
+      <div className={cn("absolute left-1/2 grid aspect-square max-w-[180px] place-items-center rounded-[28%] border border-white/50 bg-white/25 text-white shadow-[0_12px_24px_-10px_rgba(0,0,0,.35)]", tall ? "w-[44%]" : "w-[30%]")} style={{ top: `${cy}%`, transform: `translate(-50%,-50%) rotate(${tilt}deg)` }}>
         <span className="absolute inset-x-[12%] top-[6%] h-[34%] rounded-full" style={{ background: "radial-gradient(ellipse at center, rgba(255,255,255,.35), transparent 70%)" }} />
-        <Main className="relative h-[48%] w-[48%] drop-shadow-[0_4px_6px_rgba(0,0,0,.25)]" strokeWidth={1.8} />
+        <Main className="relative h-[48%] w-[48%]" strokeWidth={1.8} />
       </div>
     </div>
   );
