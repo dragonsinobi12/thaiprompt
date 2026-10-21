@@ -9,6 +9,23 @@
 
 ---
 
+## ⚡ สร้างอัตโนมัติด้วย API (แนะนำ)
+สคริปต์ `scripts/ai-results.ts` ส่ง Prompt ของแต่ละโพสต์ (ใส่ข้อมูลตัวอย่างในตาราง B แล้ว) ไปยัง AI ตัวเดียวกับแท็กของโพสต์ผ่าน API แบบ OpenAI-compatible แล้วบันทึกผลลัพธ์จริง
+1. ใส่คีย์ใน `.env.local` (ไฟล์นี้ไม่ถูก commit):
+   ```
+   AI_BASE_URL=https://gen.ai.kku.ac.th/api/v1
+   AI_API_KEY=sk_...
+   ```
+2. `npm run ai:results -- models` — ดูโมเดลที่ใช้ได้ และโมเดลที่สคริปต์จะเลือกให้แต่ละแท็ก (ChatGPT / Claude / Gemini / สร้างภาพ)
+3. `npm run ai:results -- run` — โพสต์สร้างภาพได้ไฟล์ `public/images/posts/<id>.png` ทันที · โพสต์ข้อความได้คำตอบจริงที่ `scripts/ai-results/<id>.json`
+4. `npm run ai:results -- render` — แปลงคำตอบข้อความเป็นภาพ 1600×900 (ใช้ Edge/Chrome ในเครื่อง) ระบุชื่อโมเดลและ Prompt ที่ส่งไว้ในภาพ
+5. เปิดดูรูปทุกไฟล์ก่อน แล้ว commit ทั้ง `public/images/posts/` และ `scripts/ai-results/*.json` (เก็บไว้เป็นหลักฐานว่าได้จาก AI ตัวไหน เมื่อไร)
+
+ทำซ้ำเฉพาะบางโพสต์: `npm run ai:results -- run p9 p11` แล้ว `npm run ai:results -- render p9 p11`
+โพสต์ที่แท็กเป็นเครื่องมือที่ API ไม่มี (เช่น Copilot, Extension) สคริปต์จะข้ามให้ ต้องแคปจากเครื่องมือจริง หรือเปลี่ยนแท็กใน `scripts/seed-data.ts` ให้ตรงกับ AI ที่ใช้จริง
+
+---
+
 ## A. Prompt สร้างภาพ — ใช้ Prompt ในโพสต์ได้เลย (สำคัญที่สุด)
 
 | ไฟล์ | AI | Prompt ที่ใช้สร้าง (คัดลอกไปวาง) |

@@ -15,7 +15,8 @@
     "make-admin": "tsx scripts/make-admin.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "perf": "tsx scripts/perf.ts"
+    "perf": "tsx scripts/perf.ts",
+    "ai:results": "tsx scripts/ai-results.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",

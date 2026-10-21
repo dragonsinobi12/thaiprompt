@@ -12,3 +12,4 @@ next-env.d.ts
 perf-results.json
 perf/jmeter/results/
 jmeter.log
+scripts/ai-results/.render/
