@@ -41,6 +41,9 @@ interface Ctx {
   addTag: (t: string) => void;
   removeTag: (t: string) => void;
   clearSearch: () => void;
+  /** กดโลโก้/เมนูหน้าแรก: ล้างตัวกรอง เลื่อนขึ้นบนสุด และโหลดฟีดใหม่ */
+  goHome: () => void;
+  homeNonce: number;
   /* ui */
   pickerOpen: boolean;
   openPicker: () => void;
@@ -224,6 +227,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setCat(null);
   }, []);
 
+  const [homeNonce, setHomeNonce] = useState(0);
+  const goHome = useCallback(() => {
+    setQuery("");
+    setTags([]);
+    setCat(null);
+    setTab("all");
+    setSort("popular");
+    setPickerOpen(false);
+    setHomeNonce((n) => n + 1);
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      router.refresh();
+    }
+  }, [pathname, router]);
+
   const openCompose = useCallback(() => {
     if (requireLogin("การสร้างโพสต์")) router.push("/create");
   }, [requireLogin, router]);
@@ -255,6 +273,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addTag,
     removeTag,
     clearSearch,
+    goHome,
+    homeNonce,
     pickerOpen,
     openPicker: () => setPickerOpen(true),
     closePicker: () => setPickerOpen(false),

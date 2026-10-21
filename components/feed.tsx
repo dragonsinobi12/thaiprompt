@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Loader2, X } from "lucide-react";
 import { useApp, type Sort, type Tab } from "@/lib/store";
 import { usePosts } from "@/lib/client/use-posts";
@@ -25,8 +26,16 @@ const SORTS: [Sort, string][] = [
 ];
 
 export function Feed() {
-  const { tab, cat, profession, setProfession, sort, setSort, query, tags, clearSearch, openPicker } = useApp();
+  const { tab, cat, profession, setProfession, sort, setSort, query, tags, clearSearch, openPicker, homeNonce } = useApp();
   const { items, loading, error, hasMore, loadMore, reload } = usePosts({ tab, cat, profession, q: query, tags, sort });
+  // กดโลโก้/หน้าแรกซ้ำ → โหลดโพสต์ล่าสุดใหม่
+  const lastNonce = useRef(homeNonce);
+  useEffect(() => {
+    if (lastNonce.current === homeNonce) return;
+    lastNonce.current = homeNonce;
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeNonce]);
   const head = HEADS[tab];
   const prof = professionById(profession);
 

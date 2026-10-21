@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** แถบเมนูด้านซ้าย (เดสก์ท็อป) */
 export function Sidebar() {
-  const { me, user, openCompose, openPicker } = useApp();
+  const { me, user, openCompose, openPicker, goHome } = useApp();
   const pathname = usePathname();
   const profileHref = user ? `/u/${user.handle}` : "/profile";
 
@@ -25,7 +25,7 @@ export function Sidebar() {
       </>
     );
     return href ? (
-      <Link href={href} className={cls} aria-current={active ? "page" : undefined}>{inner}</Link>
+      <Link href={href} onClick={onClick} className={cls} aria-current={active ? "page" : undefined}>{inner}</Link>
     ) : (
       <button type="button" onClick={onClick} className={cls}>{inner}</button>
     );
@@ -36,7 +36,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-[74px] hidden self-start md:block">
       <nav aria-label="เมนูหลัก" className="glass flex w-60 flex-col gap-1 rounded-2xl p-2">
-        <Item icon={Home} label="หน้าแรก" href="/" active={pathname === "/"} />
+        <Item icon={Home} label="หน้าแรก" href="/" onClick={goHome} active={pathname === "/"} />
         <Item icon={Flame} label="มาแรง" href="/trending" active={pathname === "/trending"} />
         <Item icon={BriefcaseBusiness} label="Prompt ตามอาชีพ" onClick={openPicker} />
         <Item icon={Target} label="โหมดฝึกซ้อม" href="/practice" active={pathname === "/practice"} />
@@ -66,9 +66,9 @@ export function Sidebar() {
 /** แถบเมนูล่าง (มือถือ) */
 export function BottomNav() {
   const pathname = usePathname();
-  const { openCompose, user } = useApp();
+  const { openCompose, user, goHome } = useApp();
   const link = (href: string, Icon: LucideIcon, label: string, active = pathname === href) => (
-    <Link href={href} aria-current={active ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", active ? "text-primary" : "text-muted-foreground")}>
+    <Link href={href} onClick={href === "/" ? goHome : undefined} aria-current={active ? "page" : undefined} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", active ? "text-primary" : "text-muted-foreground")}>
       <Icon className="h-5 w-5" />
       {label}
     </Link>
