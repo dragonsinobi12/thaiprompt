@@ -100,7 +100,7 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
       <header className="mb-8 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-center sm:gap-6 sm:text-left">
         <div className="relative mb-3 sm:mb-0">
           {profile.frame ? (
-            <Avatar name={profile.name} src={profile.image} frame={profile.frame} className="h-28 w-28 p-[5px] text-3xl" />
+            <Avatar name={profile.name} src={profile.image} frame={profile.frame} className="h-28 w-28 text-3xl [--frame-width:4px]" />
           ) : (
             <div className="rounded-full p-[3px]" title={`ความคืบหน้าสู่เลเวลถัดไป ${Math.round(profile.level.progress * 100)}%`} style={{ background: `conic-gradient(hsl(var(--primary)) ${profile.level.progress * 360}deg, hsl(var(--border)) 0)` }}>
               <div className="rounded-full bg-background p-1">

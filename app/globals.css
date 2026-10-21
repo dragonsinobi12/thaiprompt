@@ -103,6 +103,15 @@
   .btn-glow {
     box-shadow: 0 6px 24px -6px hsl(var(--primary) / 0.55);
   }
+  .avatar-frame {
+    --fw: var(--frame-width, 2px);
+    border: var(--fw) solid transparent;
+    padding: var(--fw);
+    background: linear-gradient(hsl(var(--background)) 0 0) padding-box, var(--frame-ring) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
   .snap-row { scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; }
   .snap-row > * { scroll-snap-align: start; }
   .icon-tile {
