@@ -10,6 +10,7 @@ import { professionById } from "@/lib/professions";
 import { apiFetch } from "@/lib/client/api";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { FEATURES } from "@/lib/features";
 import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { CopyButton } from "@/components/copy-button";
@@ -316,7 +317,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
                 <div className="min-w-0 flex-1">
                   <Link href={`/u/${c.handle}`} className="text-sm font-bold hover:underline">{c.who}</Link> {c.demo && <DemoBadge className="align-middle" />} <time className="ml-1.5 text-xs text-muted-foreground">{c.at}</time>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[14.5px] text-foreground/85">{c.text}</p>
-                  {!c.at.includes("รอตรวจ") && (
+                  {FEATURES.commentLikes && !c.at.includes("รอตรวจ") && (
                     <button
                       type="button"
                       onClick={() => void likeComment(c)}
