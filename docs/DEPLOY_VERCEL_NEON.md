@@ -56,3 +56,22 @@ Storage → Create → **Blob** → Connect → ได้ `BLOB_READ_WRITE_TOKEN
 | ล็อกอินแล้วเด้งกลับหน้า login พร้อม error Configuration | ยังไม่ตั้ง `NEXTAUTH_SECRET` หรือ `NEXTAUTH_URL` ไม่ตรงโดเมน |
 | ผู้ใช้เดิมกลายเป็นบัญชีใหม่ | มีการเปลี่ยน `ACCOUNT_HASH_SECRET`/`NEXTAUTH_SECRET` — ตั้งค่าเดิมกลับ |
 | อัปโหลดรูปแล้วรูปไม่ขึ้น | ตั้ง Blob แล้วหรือยัง / ไฟล์ต้องเป็น JPG/PNG/WebP |
+
+## ย้ายฐานข้อมูล Neon ไป Singapore (กรณีเลือก Region ผิด)
+Neon เปลี่ยน Region ของฐานข้อมูลเดิมไม่ได้ ต้องสร้างใหม่แล้วย้ายข้อมูล
+
+**แบบ A — เริ่มฐานข้อมูลใหม่ (ง่ายสุด เหมาะถ้ายังเป็นช่วงทดสอบ):** โพสต์ทางการ 26 โพสต์และรางวัลถูกสร้างใหม่อัตโนมัติตอน build แต่บัญชีผู้ใช้ โพสต์ของผู้ใช้ XP และคอมเมนต์เดิมจะไม่ตามมา
+1. Vercel → Storage → Create Database → Neon → Region **Singapore (ap-southeast-1)** → สร้าง (ยังไม่ต้อง Connect)
+2. Vercel → Storage → เลือกฐานข้อมูลเก่า (US) → **Projects** → Disconnect จากโปรเจ็ค thaiprompt
+3. เลือกฐานข้อมูลใหม่ → **Connect Project** → thaiprompt → ทุก environment (ไม่ต้องใส่ prefix) → Vercel จะตั้ง `DATABASE_URL` ชุดใหม่ให้
+4. Deployments → Redeploy ล่าสุด (ต้อง redeploy ค่า environment ใหม่จึงมีผล) → build จะสร้างตารางและโพสต์ทางการให้เอง
+5. ทดสอบแล้วค่อยลบฐานข้อมูลเก่า และสั่ง `npm run make-admin -- <handle>` / bootstrap ผู้ดูแลใหม่
+
+**แบบ B — ย้ายข้อมูลเดิมไปด้วย:** ทำข้อ 1 แล้ว
+1. ฐานข้อมูลเก่า → Open in Neon → Dashboard → Connect → ปิด *Connection pooling* → คัดลอก connection string (แบบ unpooled)
+2. ฐานข้อมูลใหม่ → Open in Neon → ใช้ **Import Data Assistant** แล้ววาง connection string ของฐานข้อมูลเก่า (หรือใช้ `pg_dump -Fc` แล้ว `pg_restore --no-owner` ด้วย connection string แบบ unpooled ทั้งสองฝั่ง)
+3. ทำข้อ 2–4 ของแบบ A
+4. ตรวจว่าล็อกอินแล้วเห็นโพสต์/XP เดิม แล้วค่อยลบฐานข้อมูลเก่า
+
+ตรวจผล: เปิด `https://<โดเมน>/api/health` ค่า `ms` ควรเหลือหลักหน่วย–สิบ ms (ก่อนย้ายจะเป็นหลักร้อย)
+

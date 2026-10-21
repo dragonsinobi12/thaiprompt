@@ -1,13 +1,14 @@
 import { api, json, readJson } from "@/lib/server/http";
 import { getCurrentUser, requireUser } from "@/lib/server/session";
-import { createPost, listPosts } from "@/lib/server/posts";
+import { createPost } from "@/lib/server/posts";
+import { listPostsCached } from "@/lib/server/feed-cache";
 import { limitOrThrow } from "@/lib/server/ratelimit";
 import { listQuery, postInput } from "@/lib/validation";
 
 export const GET = api(async (req) => {
   const q = listQuery.parse(Object.fromEntries(req.nextUrl.searchParams));
   const viewer = await getCurrentUser();
-  return json(await listPosts(q, viewer));
+  return json(await listPostsCached(q, viewer));
 });
 
 export const POST = api(async (req) => {

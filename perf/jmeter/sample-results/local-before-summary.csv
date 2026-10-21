@@ -1,0 +1,66 @@
+﻿level,transaction,samples,avg_ms,median_ms,p90_ms,p95_ms,p99_ms,max_ms,rps,error_pct,pass
+smoke,M1 Me,25,11,8,19,33,38,38.0,0.95,0.0,PASS
+smoke,M3 Post detail (member),25,18,18,22,24,25,25.0,0.96,0.0,PASS
+smoke,03 Trending,6,27,25,37,37,37,37.0,0.26,0.0,PASS
+smoke,07 Rewards & leaderboard,4,12,12,15,15,15,15.0,0.33,0.0,PASS
+smoke,01 Home,6,66,42,213,213,213,213.0,0.26,0.0,PASS
+smoke,M4 Saved,25,13,12,19,21,22,22.0,0.97,0.0,PASS
+smoke,06 Search,5,85,100,114,114,114,114.0,0.24,0.0,PASS
+smoke,02 Feed - next page,6,38,14,157,157,157,157.0,0.27,0.0,PASS
+smoke,M5 Settings,21,17,14,22,55,59,59.0,0.9,0.0,PASS
+smoke,05 Profile,6,25,24,32,32,32,32.0,0.26,0.0,PASS
+smoke,M2 Home (member),25,50,19,155,158,159,159.0,0.95,0.0,PASS
+smoke,Total,211,20,12,31,84,159,207.0,7.14,0.0,-
+smoke,04 Post detail,6,23,22,31,31,31,31.0,0.26,0.0,PASS
+low,M1 Me,47,15,9,31,69,102,102.0,0.82,0.0,PASS
+low,M3 Post detail (member),47,31,23,50,103,134,134.0,0.82,0.0,PASS
+low,03 Trending,54,35,26,58,90,132,132.0,0.96,0.0,PASS
+low,07 Rewards & leaderboard,47,17,14,30,35,41,41.0,0.97,0.0,PASS
+low,01 Home,57,64,23,184,272,305,305.0,0.96,0.0,PASS
+low,M4 Saved,46,13,12,22,30,35,35.0,0.83,0.0,PASS
+low,06 Search,50,84,98,133,142,157,157.0,0.98,0.0,PASS
+low,02 Feed - next page,55,57,17,195,243,256,256.0,0.96,0.0,PASS
+low,M5 Settings,45,18,17,25,29,36,36.0,0.83,0.0,PASS
+low,05 Profile,51,34,27,59,71,142,142.0,0.96,0.0,PASS
+low,M2 Home (member),47,49,19,180,221,383,383.0,0.81,0.0,PASS
+low,Total,900,25,13,57,118,217,383.0,15.04,0.0,-
+low,04 Post detail,53,28,22,48,67,104,104.0,0.97,0.0,PASS
+medium,M1 Me,94,15,10,30,50,120,120.0,0.79,0.0,PASS
+medium,M3 Post detail (member),92,37,23,65,114,329,329.0,0.79,0.0,PASS
+medium,03 Trending,311,31,24,57,75,100,129.0,2.68,0.0,PASS
+medium,07 Rewards & leaderboard,291,18,12,31,45,108,200.0,2.64,0.0,PASS
+medium,01 Home,316,71,26,193,232,304,331.0,2.65,0.0,PASS
+medium,M4 Saved,91,17,10,34,42,139,139.0,0.79,0.0,PASS
+medium,06 Search,297,98,103,150,171,232,312.0,2.66,0.0,PASS
+medium,02 Feed - next page,314,63,18,186,217,283,324.0,2.66,0.0,PASS
+medium,M5 Settings,91,23,18,42,59,123,123.0,0.79,0.0,PASS
+medium,05 Profile,303,39,25,68,110,335,423.0,2.67,0.0,PASS
+medium,M2 Home (member),94,50,17,182,198,360,360.0,0.79,0.0,PASS
+medium,Total,4200,28,12,89,148,226,360.0,35.0,0.0,-
+medium,04 Post detail,307,29,22,47,75,200,211.0,2.67,0.0,PASS
+high,M1 Me,134,64,15,187,329,640,641.0,0.75,0.0,PASS
+high,M3 Post detail (member),133,77,30,206,409,870,977.0,0.75,0.0,PASS
+high,03 Trending,919,42,32,76,106,182,245.0,5.21,0.0,PASS
+high,07 Rewards & leaderboard,881,46,17,118,184,410,773.0,5.16,0.0,PASS
+high,01 Home,933,83,32,239,308,455,686.0,5.18,0.0,PASS
+high,M4 Saved,132,44,18,102,155,511,527.0,0.75,0.0,PASS
+high,06 Search,891,123,115,206,250,381,632.0,5.16,0.0,PASS
+high,02 Feed - next page,927,72,23,223,270,442,542.0,5.21,0.0,PASS
+high,M5 Settings,129,56,23,134,228,658,736.0,0.75,0.0,PASS
+high,05 Profile,899,79,36,185,266,647,1021.0,5.18,0.0,PASS
+high,M2 Home (member),134,85,29,243,318,743,915.0,0.75,0.0,PASS
+high,Total,11655,44,16,129,190,336,977.0,64.72,0.0,-
+high,04 Post detail,908,67,33,162,240,461,788.0,5.2,0.0,PASS
+stress,M1 Me,106,1224,1460,2346,2682,2863,2865.0,0.44,0.0,FAIL
+stress,M3 Post detail (member),104,1438,1623,2300,2443,2689,2691.0,0.44,0.0,FAIL
+stress,03 Trending,1737,89,66,186,234,352,404.0,7.36,0.0,PASS
+stress,07 Rewards & leaderboard,1658,475,314,1244,1481,1879,2147.0,7.18,0.0,PASS
+stress,01 Home,1766,619,640,1127,1273,1543,1768.0,7.34,0.0,PASS
+stress,M4 Saved,103,871,884,1786,1898,2231,2239.0,0.44,0.0,FAIL
+stress,06 Search,1683,613,603,1132,1257,1533,1709.0,7.26,0.0,PASS
+stress,02 Feed - next page,1757,296,202,763,909,1285,1563.0,7.37,0.0,PASS
+stress,M5 Settings,102,676,547,1696,1928,2236,2242.0,0.44,0.0,FAIL
+stress,05 Profile,1701,1612,1880,2550,2740,3080,3189.0,7.29,0.0,FAIL
+stress,M2 Home (member),104,263,112,640,1302,2246,2255.0,0.44,0.0,PASS
+stress,Total,21188,367,191,1076,1406,1926,2865.0,88.08,0.0,-
+stress,04 Post detail,1726,553,434,1339,1549,1960,2194.0,7.34,0.0,FAIL

@@ -44,7 +44,8 @@ export async function createPglite(dataDir: string): Promise<DB> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
-  const client = new PGlite(dataDir === "memory://" ? undefined : dataDir);
+  const { pg_trgm } = await import("@electric-sql/pglite/contrib/pg_trgm");
+  const client = new PGlite({ ...(dataDir === "memory://" ? {} : { dataDir }), extensions: { pg_trgm } });
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: migrationsDir() });
   const { syncOfficialContent } = await import("./sync");

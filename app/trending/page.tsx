@@ -10,8 +10,10 @@ const SORTS = { trending: "trending", new: "new", rating: "rating" } as const;
 
 /** แคชผลลัพธ์ 60 วินาที — หน้า Trending ถูกเปิดบ่อย ไม่จำเป็นต้อง query ทุกครั้ง (ลด workload ฐานข้อมูล) */
 const getTrending = unstable_cache(
-  async (sort: "trending" | "new" | "rating") => (await listPosts({ tab: "all", sort, cursor: 0, limit: 23 }, null)).items,
-  ["trending-v1"],
+  async (sort: "trending" | "new" | "rating") =>
+    // ส่งเฉพาะข้อมูลที่การ์ดใช้ (ตัดเนื้อหา Prompt ยาว ๆ ออก) → หน้าเล็กลงและเปิดเร็วขึ้น
+    (await listPosts({ tab: "all", sort, cursor: 0, limit: 23 }, null)).items.map((p) => ({ ...p, body: p.body.slice(0, 240), pros: [], cons: [], steps: [] })),
+  ["trending-v2"],
   { revalidate: 60, tags: ["posts"] },
 );
 

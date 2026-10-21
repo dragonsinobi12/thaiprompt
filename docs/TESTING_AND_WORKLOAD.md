@@ -9,12 +9,16 @@
 | `tests/rewards.test.ts` | เลเวล/XP, เหรียญตรา, สูตร Trending (time decay), กติกาตรวจข้อมูล (zod) | 9 |
 | `tests/integration.test.ts` | ผู้ใช้เก็บแค่ HMAC · วงจรชีวิตโพสต์ (เผยแพร่/รอตรวจ/ถูกบล็อก/อนุมัติ) · สิทธิ์ AI Insight · คะแนน · บุ๊กมาร์ก · นับคัดลอกไม่ซ้ำ · คอมเมนต์ที่มี PII · ค้นหา/กรองอาชีพ/กัน SQL injection · XP รายวัน · โหมดฝึกซ้อม · รับรางวัลตามเลเวล · อันดับ · ติดตาม · rate limit · รายงานโพสต์ | 18 |
 
-ผลล่าสุด: **44/44 ผ่าน**
+ผลล่าสุด: **46/46 ผ่าน**
 
 ## 2. End-to-End (เบราว์เซอร์จริง) — Playwright
 ทดสอบระหว่างพัฒนาด้วย Chromium: หน้าแรก (ธีมมืด/สว่าง/มือถือ), แอนิเมชันพื้นหลังขยับ (รวมกรณี reduced-motion), Popup อาชีพ, Trending, ล็อกอิน → หน้าต้อนรับ/ยอมรับเงื่อนไข → สร้างโพสต์ 4 ขั้น + อัปโหลดรูป → ให้ดาว/บันทึก/คอมเมนต์ → โพสต์เสี่ยงเข้าคิว → โพสต์ผิดกฎถูกบล็อกพร้อมเหตุผล → โปรไฟล์ → รางวัล → ฝึกซ้อม → ตั้งผู้ดูแลและอนุมัติโพสต์ — **24/24 ขั้นผ่าน** ไม่มี error ใน console (ยกเว้น 422 ที่ตั้งใจให้เกิดจากโพสต์ผิดกฎ)
 
-## 3. Performance Test — `npm run perf`
+## 3. Performance Test
+
+**Load test แบบจำลองผู้ใช้จริงด้วย JMeter (หลัก):** ดู [`docs/PERFORMANCE_TEST.md`](PERFORMANCE_TEST.md) — test plan, สคริปต์รันอัตโนมัติ, ผลก่อน/หลังปรับปรุง
+
+### 3.1 ทดสอบรายรายการด้วย autocannon — `npm run perf`
 `scripts/perf.ts` ใช้ **autocannon** ยิงแต่ละ endpoint (ค่าเริ่มต้น 20 connections × 10 วินาที) และเทียบกับงบเวลา (latency budget) ที่ p97.5
 
 ผลบนเครื่องพัฒนา (production build + PGlite ใน process เดียว, 10 connections × 5 วินาที):
@@ -42,9 +46,9 @@ k6 run -e BASE=https://<โดเมน>.vercel.app scripts/k6-load.js
 ## 4. การจัดการ Workload (ข้อ 9)
 | ชั้น | สิ่งที่ทำ | ไฟล์ |
 |---|---|---|
-| หน้าเว็บ | หน้าแรก/เงื่อนไข/แนวทาง เป็น static (สร้างตอน build) · หน้า Trending แคชผลลัพธ์ 60 วินาที · อันดับแคชที่ CDN 60 วินาที | `app/trending/page.tsx`, `app/api/leaderboard` |
-| ฟีด | แบ่งหน้า (12 รายการ + โหลดเพิ่ม) · ยกเลิกคำขอเก่าเมื่อเปลี่ยนตัวกรอง (AbortController) · อัปเดตแบบ optimistic | `lib/client/use-posts.ts`, `lib/store.tsx` |
-| ฐานข้อมูล | Index ตามรูปแบบการค้น (สถานะ+เวลา, ประเภท, ผู้เขียน, หมวด, GIN สำหรับอาชีพ) · ตัวนับแบบ denormalized (ไม่ต้อง COUNT ทุกครั้ง) · สถิติรายวันสำหรับ Trending แทนการเก็บทุกเหตุการณ์ · connection pool เล็กเหมาะกับ serverless + pooler ของ Neon | `lib/db/schema.ts`, `lib/db/index.ts` |
+| หน้าเว็บ | โครงหน้าระหว่างโหลด (loading.tsx) ให้หน้าที่ดึงข้อมูลจากเซิร์ฟเวอร์ กดเมนูแล้วเปลี่ยนหน้าทันที · หน้าแรก/เงื่อนไข/แนวทาง เป็น static (สร้างตอน build) · หน้า Trending แคชผลลัพธ์ 60 วินาที · อันดับแคชที่ CDN 60 วินาที | `app/trending/page.tsx`, `app/api/leaderboard` |
+| ฟีด | แคชฟีดสาธารณะร่วมกัน 30 วินาที + ล้างทันทีเมื่อมีโพสต์ใหม่ (ข้อมูลเฉพาะตัวดึงสด) · แบ่งหน้า (12 รายการ + โหลดเพิ่ม) · ยกเลิกคำขอเก่าเมื่อเปลี่ยนตัวกรอง (AbortController) · อัปเดตแบบ optimistic | `lib/server/feed-cache.ts`, `lib/client/use-posts.ts`, `lib/store.tsx` |
+| ฐานข้อมูล | Index ตามรูปแบบการค้น (สถานะ+เวลา, ประเภท, ผู้เขียน, หมวด, GIN สำหรับอาชีพ) · ดัชนี trigram สำหรับค้นหา · ดัชนีเรียงยอดนิยม/ล่าสุด/คะแนนสูง · คะแนนมาแรงคำนวณครั้งเดียวต่อ query · อ่านข้อมูลครั้งเดียวต่อ request (React.cache) · ตัวนับแบบ denormalized (ไม่ต้อง COUNT ทุกครั้ง) · สถิติรายวันสำหรับ Trending แทนการเก็บทุกเหตุการณ์ · connection pool เล็กเหมาะกับ serverless + pooler ของ Neon | `lib/db/schema.ts`, `lib/db/index.ts` |
 | ป้องกันโหลดเกิน | Rate limit ที่เก็บในฐานข้อมูล (ทำงานถูกต้องข้าม instance) ทุก endpoint ที่เขียนข้อมูล · นับคัดลอก/ยอดวิวไม่ซ้ำต่อคนต่อวัน | `lib/server/ratelimit.ts` |
 | รูปภาพ | ย่อรูปในเบราว์เซอร์ก่อนอัปโหลด (≤1600px, WebP) · เก็บบน Vercel Blob/CDN · cache 1 ปี | `lib/client/image.ts`, `lib/server/storage.ts` |
 | AI Moderation | ตรวจด้วยกฎก่อน ถ้าผิดชัดเจนไม่เรียก AI (ประหยัดเวลา/โควตา) · timeout 8 วินาที ถ้า AI ล่มส่งเข้าคิวผู้ดูแลแทนการปล่อยผ่าน | `lib/moderation/index.ts` |

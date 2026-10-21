@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { decode } from "next-auth/jwt";
 import { authOptions } from "@/lib/auth";
 import type { User } from "@/lib/db/schema";
@@ -8,7 +9,7 @@ import { ApiError, forbidden, unauthorized } from "./http";
 import { findUserById, isAdminUser } from "./users";
 
 /** ผู้ใช้ปัจจุบันจากฐานข้อมูล (แหล่งความจริงของสิทธิ์ ไม่เชื่อค่าจาก cookie อย่างเดียว) */
-export async function getCurrentUser(): Promise<(User & { isAdmin: boolean }) | null> {
+export const getCurrentUser = cache(async function getCurrentUser(): Promise<(User & { isAdmin: boolean }) | null> {
   // ถอดรหัส JWT จาก cookie โดยตรง (เร็วกว่า getServerSession ที่ต้องรัน session callback อีกรอบ)
   const jar = await cookies();
   const raw = jar.get("__Secure-next-auth.session-token")?.value ?? jar.get("next-auth.session-token")?.value;
@@ -19,7 +20,7 @@ export async function getCurrentUser(): Promise<(User & { isAdmin: boolean }) | 
   const u = await findUserById(id);
   if (!u || u.status !== "active") return null;
   return { ...u, isAdmin: isAdminUser(u) };
-}
+});
 
 /** ต้องล็อกอิน และ (ค่าเริ่มต้น) ต้องยอมรับเงื่อนไขการใช้บริการแล้ว */
 export async function requireUser(opts: { terms?: boolean } = {}) {

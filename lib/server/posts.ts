@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { cache } from "react";
 import { getDb, type DB } from "@/lib/db";
 import {
   bookmarks,
@@ -23,6 +24,7 @@ import { randomId } from "./crypto";
 import { ApiError, bad, forbidden, notFound } from "./http";
 import { hit } from "./ratelimit";
 import { awardXp } from "./xp";
+import { invalidatePosts } from "./cache-tags";
 
 type Viewer = Pick<User, "id"> & { isAdmin?: boolean };
 
@@ -80,13 +82,25 @@ export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number;
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
 
-export const TREND_SQL = sql<number>`coalesce((
-  select sum((s.copies * 1 + s.bookmarks * 3 + s.ratings * 2 + s.views * 0.05) * power(0.8, ((now() at time zone 'Asia/Bangkok')::date - s.day)))
-  from post_daily_stats s
-  where s.post_id = ${posts.id} and s.day > (now() at time zone 'Asia/Bangkok')::date - 14
-), 0)`;
+/**
+ * คะแนนมาแรง = ผลรวมกิจกรรม 14 วันล่าสุดแบบลดน้ำหนักตามวัน (time-decay)
+ * คำนวณครั้งเดียวต่อ query (GROUP BY แล้ว join) แทนการคำนวณซ้ำทีละแถว — เร็วขึ้นมากเมื่อโพสต์เยอะ
+ */
+const trendScores = (db: DB) =>
+  db
+    .select({
+      postId: postDailyStats.postId,
+      // ใช้ float8 (เร็วกว่า numeric ราว 2 เท่าเมื่อรวมหลายหมื่นแถว)
+      score: sql<number>`sum((${postDailyStats.copies} * 1 + ${postDailyStats.bookmarks} * 3 + ${postDailyStats.ratings} * 2 + ${postDailyStats.views} * 0.05::float8) * power(0.8::float8, ((now() at time zone 'Asia/Bangkok')::date - ${postDailyStats.day})))`.as("score"),
+    })
+    .from(postDailyStats)
+    .where(sql`${postDailyStats.day} > (now() at time zone 'Asia/Bangkok')::date - 14`)
+    .groupBy(postDailyStats.postId)
+    .as("trend");
+export const TREND_SQL = sql<number>`coalesce("trend"."score", 0)`;
 
-const BAYES_SQL = sql<number>`((${posts.ratingSum} + 3 * 3.5) / (${posts.ratingCount} + 3.0))`;
+// ค่าเฉลี่ยแบบ Bayesian (prior 3 โหวต × 3.5 ดาว = 10.5) — เขียนเป็นค่าคงที่ให้ตรงกับดัชนี posts_rating_idx
+const BAYES_SQL = sql<number>`((${posts.ratingSum} + 10.5) / (${posts.ratingCount} + 3.0))`;
 
 async function decorate(db: DB, rows: Row[], viewer?: Viewer | null): Promise<PostView[]> {
   if (!rows.length) return [];
@@ -104,7 +118,7 @@ async function decorate(db: DB, rows: Row[], viewer?: Viewer | null): Promise<Po
   return rows.map((r) => toView(r, { bookmarked: bm.has(r.id), myRating: my.get(r.id) ?? 0, viewer }));
 }
 
-export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{ items: PostView[]; nextCursor: number | null }> {
+export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{ items: PostView[]; nextCursor: number | null; authorIds?: (string | null)[] }> {
   const db = await getDb();
   const where: SQL[] = [];
   let ownView = false;
@@ -131,7 +145,8 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{
   }
   if (q.q) {
     const like = `%${escapeLike(q.q.trim())}%`;
-    where.push(or(ilike(posts.title, like), ilike(posts.body, like), ilike(posts.category, like), ilike(posts.aiTag, like))!);
+    // นิพจน์เดียวกับดัชนี posts_search_trgm → ใช้ดัชนี trigram ได้
+    where.push(sql`(${posts.title} || ' ' || ${posts.body} || ' ' || ${posts.category} || ' ' || ${posts.aiTag}) ilike ${like}`);
   }
   if (q.saved) {
     if (!viewer) return { items: [], nextCursor: null };
@@ -147,10 +162,12 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{
           ? [desc(TREND_SQL), desc(posts.copyCount)]
           : [desc(posts.copyCount), desc(posts.ratingCount)];
 
-  const rows = (await db
-    .select({ ...pickPostColumns(), ...authorCols })
-    .from(posts)
-    .leftJoin(users, eq(users.id, posts.authorId))
+  let base = db.select({ ...pickPostColumns(), ...authorCols }).from(posts).leftJoin(users, eq(users.id, posts.authorId)).$dynamic();
+  if (q.sort === "trending") {
+    const trend = trendScores(db);
+    base = base.leftJoin(trend, eq(trend.postId, posts.id));
+  }
+  const rows = (await base
     .where(and(...where))
     .orderBy(...order, desc(posts.id))
     .limit(q.limit + 1)
@@ -158,7 +175,21 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{
 
   const more = rows.length > q.limit;
   const page = rows.slice(0, q.limit);
-  return { items: await decorate(db, page, viewer), nextCursor: more ? q.cursor + q.limit : null };
+  return { items: await decorate(db, page, viewer), nextCursor: more ? q.cursor + q.limit : null, authorIds: page.map((r) => r.authorId) };
+}
+
+/** เติมข้อมูลเฉพาะผู้ชม (บันทึกไว้/ดาวที่ให้/เป็นโพสต์ของฉัน) ให้รายการโพสต์ที่ดึงจากแคชสาธารณะ */
+export async function personalize(items: PostView[], authorIds: (string | null)[], viewer: Viewer): Promise<PostView[]> {
+  if (!items.length) return items;
+  const db = await getDb();
+  const ids = items.map((p) => p.id);
+  const [b, r] = await Promise.all([
+    db.select({ postId: bookmarks.postId }).from(bookmarks).where(and(eq(bookmarks.userId, viewer.id), inArray(bookmarks.postId, ids))),
+    db.select({ postId: ratings.postId, stars: ratings.stars }).from(ratings).where(and(eq(ratings.userId, viewer.id), inArray(ratings.postId, ids))),
+  ]);
+  const bm = new Set(b.map((x) => x.postId));
+  const my = new Map(r.map((x) => [x.postId, x.stars]));
+  return items.map((p, i) => ({ ...p, bookmarked: bm.has(p.id), myRating: my.get(p.id) ?? 0, mine: authorIds[i] === viewer.id }));
 }
 
 function pickPostColumns() {
@@ -207,10 +238,13 @@ async function loadRow(db: DB, id: string): Promise<Row | null> {
 const canSee = (r: Row, viewer?: Viewer | null) =>
   r.status === "published" || (!!viewer && (viewer.isAdmin || (r.authorId === viewer.id && r.status !== "removed")));
 
+/** อ่านโพสต์ครั้งเดียวต่อ 1 request (generateMetadata กับตัวหน้าใช้ร่วมกัน) */
+const loadRowOnce = cache(async (id: string) => loadRow(await getDb(), id));
+
 export async function getPost(id: string, viewer?: Viewer | null): Promise<PostView | null> {
   if (!/^[a-z0-9]{1,24}$/.test(id)) return null;
   const db = await getDb();
-  const r = await loadRow(db, id);
+  const r = await loadRowOnce(id);
   if (!r || !canSee(r, viewer)) return null;
   const [v] = await decorate(db, [r], viewer);
   return v;
@@ -306,6 +340,7 @@ export async function createPost(author: User & { isAdmin: boolean }, input: Pos
     await tx.insert(moderationLogs).values({ postId: id, actor: mod.ai ? "ai" : "system", action: `auto_${mod.decision}`, detail: mod });
     if (status === "published") await awardXp(author.id, "post_published", id, tx as unknown as DB);
   });
+  if (status === "published") invalidatePosts();
   return { id, status, moderation: mod };
 }
 
@@ -350,6 +385,7 @@ export async function updatePost(user: User & { isAdmin: boolean }, id: string, 
     await tx.insert(moderationLogs).values({ postId: id, actor: user.id, action: `edit_${mod.decision}`, detail: mod });
     if (status === "published") await awardXp(p.authorId, "post_published", id, tx as unknown as DB);
   });
+  invalidatePosts();
   return { id, status, moderation: mod };
 }
 
@@ -360,6 +396,7 @@ export async function deletePost(user: User & { isAdmin: boolean }, id: string) 
   if (p.authorId !== user.id && !user.isAdmin) throw forbidden();
   await db.update(posts).set({ status: "removed", updatedAt: new Date() }).where(eq(posts.id, id));
   await db.insert(moderationLogs).values({ postId: id, actor: user.id, action: "removed_by_" + (p.authorId === user.id ? "author" : "admin") });
+  invalidatePosts();
 }
 
 /* ---------------- การโต้ตอบ ---------------- */

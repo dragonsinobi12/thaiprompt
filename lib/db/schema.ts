@@ -118,6 +118,13 @@ export const posts = pgTable(
     index("posts_author_idx").on(t.authorId, t.createdAt),
     index("posts_category_idx").on(t.category),
     index("posts_professions_gin").using("gin", t.professions),
+    /* ---- ดัชนีเพื่อประสิทธิภาพ (ดู docs/PERFORMANCE_TEST.md) ---- */
+    // ค้นหาข้อความภาษาไทย/อังกฤษแบบ "มีคำนี้อยู่ตรงไหนก็ได้" (ILIKE '%คำ%') ด้วย trigram แทนการอ่านทุกแถว
+    index("posts_search_trgm").using("gin", sql`(${t.title} || ' ' || ${t.body} || ' ' || ${t.category} || ' ' || ${t.aiTag}) gin_trgm_ops`),
+    // เรียงฟีด: ยอดนิยม / ล่าสุด / คะแนนสูง — อ่านตามลำดับดัชนีแล้วหยุดที่ 12 แถว ไม่ต้องเรียงทั้งตาราง
+    index("posts_popular_idx").on(t.copyCount.desc().nullsFirst(), t.ratingCount.desc().nullsFirst(), t.id.desc().nullsFirst()).where(sql`${t.status} = 'published'`),
+    index("posts_new_idx").on(sql`coalesce(${t.publishedAt}, ${t.createdAt}) desc`, t.id.desc().nullsFirst()).where(sql`${t.status} = 'published'`),
+    index("posts_rating_idx").on(sql`((${t.ratingSum} + 10.5) / (${t.ratingCount} + 3.0)) desc`, t.ratingCount.desc().nullsFirst(), t.id.desc().nullsFirst()).where(sql`${t.status} = 'published'`),
   ],
 );
 

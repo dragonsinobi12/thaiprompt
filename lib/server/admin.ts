@@ -1,4 +1,5 @@
 import "server-only";
+import { invalidatePosts } from "./cache-tags";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDb, type DB } from "@/lib/db";
 import { comments, moderationLogs, posts, reports, rewardClaims, rewards, users, type User } from "@/lib/db/schema";
@@ -97,6 +98,7 @@ export async function decidePost(admin: User, id: string, action: "approve" | "r
     }
     await log(t, admin, `admin_${action}`, { postId: id }, { reason });
   });
+  invalidatePosts();
 }
 
 export async function decideComment(admin: User, id: string, action: "approve" | "hide") {
@@ -149,6 +151,7 @@ export async function setUserStatus(admin: User, handle: string, status: "active
   if (!u) throw notFound("ไม่พบผู้ใช้");
   if (status === "banned") await db.update(posts).set({ status: "removed" }).where(and(eq(posts.authorId, u.id), eq(posts.status, "pending")));
   await log(db, admin, `user_${status}`, {}, { handle });
+  invalidatePosts();
 }
 
 export async function recentLogs(limit = 30) {

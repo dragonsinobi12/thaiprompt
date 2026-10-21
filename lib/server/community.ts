@@ -5,10 +5,12 @@ import { comments, follows, posts, practiceProgress, rewardClaims, rewards, user
 import { PRACTICE_TASKS } from "@/lib/data";
 import { badgesFor, levelFor } from "@/lib/rewards";
 import { TERMS_VERSION } from "@/lib/terms";
+import { cache } from "react";
 import type { z } from "zod";
 import type { profileInput } from "@/lib/validation";
 import { ApiError, bad, notFound } from "./http";
 import { awardXp } from "./xp";
+import { invalidatePosts } from "./cache-tags";
 
 /* ---------------- โปรไฟล์ ---------------- */
 
@@ -47,9 +49,16 @@ export async function profileStats(db: DB, userId: string) {
   };
 }
 
-export async function getProfile(handle: string, viewerId?: string | null) {
+/** ผู้ใช้จาก handle — อ่านครั้งเดียวต่อ 1 request (generateMetadata กับตัวหน้าใช้ร่วมกัน) */
+export const userByHandle = cache(async (handle: string) => {
   const db = await getDb();
   const [u] = await db.select().from(users).where(eq(users.handle, handle.toLowerCase())).limit(1);
+  return u && u.status === "active" ? u : null;
+});
+
+export async function getProfile(handle: string, viewerId?: string | null) {
+  const db = await getDb();
+  const u = await userByHandle(handle);
   if (!u || u.status !== "active") return null;
   const [stats, followRow, claimed] = await Promise.all([
     profileStats(db, u.id),
@@ -126,6 +135,8 @@ export async function updateMe(user: User, input: z.infer<typeof profileInput>) 
   }
   if (!Object.keys(set).length) return user;
   const [u] = await db.update(users).set(set).where(eq(users.id, user.id)).returning();
+  // ชื่อ/รูป/กรอบที่แสดงบนการ์ดโพสต์เปลี่ยน → ล้างแคชรายการโพสต์
+  if ("name" in set || "image" in set || "frame" in set) invalidatePosts();
   return u;
 }
 
@@ -136,16 +147,27 @@ export async function deleteMe(user: User) {
     await tx.update(posts).set({ status: "removed", authorId: null }).where(eq(posts.authorId, user.id));
     await tx.delete(users).where(eq(users.id, user.id));
   });
+  invalidatePosts();
 }
 
 /** ข้อมูลของผู้ใช้ปัจจุบันสำหรับหน้าเว็บ + ให้ XP เข้าใช้งานรายวัน */
 export async function meSummary(user: User & { isAdmin: boolean }) {
   const bkk = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-  if (user.termsAcceptedAt) await awardXp(user.id, "daily_visit", bkk);
   const db = await getDb();
-  const [fresh] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
+  if (user.termsAcceptedAt) {
+    // ส่วนใหญ่ได้ XP รายวันไปแล้ว → เช็กด้วย query เดียว (ใช้ดัชนี xp_events_once_uq) ก่อนเปิด transaction
+    const [done] = await db
+      .select({ id: xpEvents.id })
+      .from(xpEvents)
+      .where(and(eq(xpEvents.userId, user.id), eq(xpEvents.kind, "daily_visit"), eq(xpEvents.refKey, bkk)))
+      .limit(1);
+    if (!done) await awardXp(user.id, "daily_visit", bkk);
+  }
+  const [[fresh], practice] = await Promise.all([
+    db.select().from(users).where(eq(users.id, user.id)).limit(1),
+    db.select().from(practiceProgress).where(eq(practiceProgress.userId, user.id)),
+  ]);
   const lvl = levelFor(fresh.xp);
-  const practice = await db.select().from(practiceProgress).where(eq(practiceProgress.userId, user.id));
   return {
     id: fresh.id,
     name: fresh.name,

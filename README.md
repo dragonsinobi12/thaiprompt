@@ -12,8 +12,9 @@ npm run dev                    # http://localhost:3000
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `npm test` | Unit + Integration test (44 กรณี) |
-| `npm run perf` | Performance test ด้วย autocannon (รัน `npm run build && npm start` ก่อน) |
+| `npm test` | Unit + Integration test (46 กรณี) |
+| `.\perf\jmeter\run-all.ps1` | Load test อัตโนมัติด้วย JMeter (ดู [`docs/PERFORMANCE_TEST.md`](docs/PERFORMANCE_TEST.md)) |
+| `npm run perf` | Performance test รายรายการด้วย autocannon (รัน `npm run build && npm start` ก่อน) |
 | `npm run db:generate` | สร้างไฟล์ migration หลังแก้ `lib/db/schema.ts` |
 | `npm run db:migrate` | ใช้ migration + ซิงก์โพสต์ทางการกับ `DATABASE_URL` (build รันให้อัตโนมัติ) |
 | `npm run db:seed:demo` | ใส่ผู้ใช้ทดสอบ + กิจกรรมจำลอง (เฉพาะฐานข้อมูลทดสอบ) |
@@ -32,8 +33,8 @@ npm run dev                    # http://localhost:3000
 | 6 | ล็อกอิน Google / Facebook / LINE แบบเก็บข้อมูลขั้นต่ำ (HMAC ของบัญชี ไม่เก็บอีเมล/token) | `lib/auth.ts`, `lib/server/users.ts` |
 | 7 | Back-end PostgreSQL (Neon) + RESTful API 30+ endpoints | `lib/db/schema.ts`, `app/api/**` |
 | 8 | Knowledge Base กฎหมายไทย + OpenAI Moderation (ข้อความและรูป) | `lib/moderation/*`, `/guidelines` |
-| 9 | จัดการ Workload: แคช, แบ่งหน้า, index, rate limit, ย่อรูป, หยุด WebGL นอกจอ | `docs/TESTING_AND_WORKLOAD.md` |
-| 10 | Unit / Integration / E2E / Performance test | `tests/`, `scripts/perf.ts`, `scripts/k6-load.js` |
+| 9 | จัดการ Workload: แคชฟีดร่วม, โครงหน้าระหว่างโหลด, ดัชนีค้นหา/เรียง, แบ่งหน้า, rate limit, ย่อรูป, หยุด WebGL นอกจอ | `docs/TESTING_AND_WORKLOAD.md`, `docs/PERFORMANCE_TEST.md` |
+| 10 | Unit / Integration / E2E / Performance test (JMeter) | `tests/`, `perf/jmeter/`, `scripts/perf.ts` |
 | 11 | โปรไฟล์โชว์ผลงานแบบแกลเลอรี (ติดตาม, สถิติ, ตัวกรอง, เรียงลำดับ, เหรียญตรา) | `/u/[handle]`, `components/profile-showcase.tsx` |
 | 12 | หน้า Trending แบบตารางภาพพร้อมอันดับ คำนวณแบบ time-decay | `/trending`, `components/trending-grid.tsx` |
 | 13 | ระบบ Reward: XP, 9 เลเวล, เหรียญตรา, อันดับ 7/30 วัน/ตลอดกาล, รางวัลฟรี + รางวัลผู้สนับสนุน | `/rewards`, `lib/rewards.ts` |
@@ -52,6 +53,7 @@ lib/moderation/      Knowledge Base (kb.ts), ตัวตรวจกฎ (rules.
 lib/client/          fetch wrapper, hook ดึงโพสต์, ย่อรูป
 drizzle/             ไฟล์ SQL migration
 scripts/             migrate, seed, make-admin, perf, k6
+perf/                JMeter test plan + สคริปต์รันอัตโนมัติ + ข้อมูลจำลองสำหรับทดสอบโหลด
 tests/               Vitest
 docs/                คู่มือ deploy, รายการรูป, การทดสอบ, ความปลอดภัย
 ```

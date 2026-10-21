@@ -1,0 +1,66 @@
+﻿level,transaction,samples,avg_ms,median_ms,p90_ms,p95_ms,p99_ms,max_ms,rps,error_pct,pass
+smoke,M1 Me,25,11,8,23,37,40,40.0,0.87,0.0,PASS
+smoke,M3 Post detail (member),25,37,28,82,97,101,101.0,0.9,0.0,PASS
+smoke,03 Trending,6,52,48,89,89,89,89.0,0.25,0.0,PASS
+smoke,07 Rewards & leaderboard,4,22,20,38,38,38,38.0,0.31,0.0,PASS
+smoke,01 Home,6,32,14,77,77,77,77.0,0.24,0.0,PASS
+smoke,M4 Saved,24,17,14,20,70,86,86.0,0.93,0.0,PASS
+smoke,06 Search,5,34,11,120,120,120,120.0,0.24,0.0,PASS
+smoke,02 Feed - next page,6,24,7,109,109,109,109.0,0.25,0.0,PASS
+smoke,M5 Settings,21,19,17,29,30,30,30.0,0.86,0.0,PASS
+smoke,05 Profile,5,32,29,37,37,37,37.0,0.24,0.0,PASS
+smoke,M2 Home (member),25,26,9,97,115,122,122.0,0.88,0.0,PASS
+smoke,Total,207,19,10,40,79,119,122.0,6.91,0.0,-
+smoke,04 Post detail,6,30,27,43,43,43,43.0,0.25,0.0,PASS
+low,M1 Me,50,10,8,16,28,45,45.0,0.84,0.0,PASS
+low,M3 Post detail (member),47,24,20,44,53,63,63.0,0.82,0.0,PASS
+low,03 Trending,53,26,24,34,47,82,82.0,0.95,0.0,PASS
+low,07 Rewards & leaderboard,50,16,13,24,33,36,36.0,0.98,0.0,PASS
+low,01 Home,57,11,9,16,18,43,43.0,0.95,0.0,PASS
+low,M4 Saved,46,14,12,25,32,34,34.0,0.83,0.0,PASS
+low,06 Search,51,4,4,6,12,12,12.0,0.99,0.0,PASS
+low,02 Feed - next page,55,5,4,7,9,11,11.0,0.95,0.0,PASS
+low,M5 Settings,45,20,16,36,56,58,58.0,0.86,0.0,PASS
+low,05 Profile,52,27,23,54,64,66,66.0,0.99,0.0,PASS
+low,M2 Home (member),50,9,7,16,22,48,48.0,0.84,0.0,PASS
+low,Total,915,10,6,21,29,57,82.0,15.28,0.0,-
+low,04 Post detail,52,25,22,40,47,75,75.0,1.0,0.0,PASS
+medium,M1 Me,97,11,8,26,31,51,51.0,0.81,0.0,PASS
+medium,M3 Post detail (member),96,27,20,49,77,105,105.0,0.82,0.0,PASS
+medium,03 Trending,317,29,24,49,61,75,84.0,2.74,0.0,PASS
+medium,07 Rewards & leaderboard,302,15,12,27,36,54,73.0,2.72,0.0,PASS
+medium,01 Home,326,10,8,16,24,45,71.0,2.73,0.0,PASS
+medium,M4 Saved,95,15,11,25,39,68,68.0,0.81,0.0,PASS
+medium,06 Search,306,4,3,7,10,17,33.0,2.73,0.0,PASS
+medium,02 Feed - next page,322,4,3,6,8,13,26.0,2.74,0.0,PASS
+medium,M5 Settings,93,18,15,32,38,59,59.0,0.81,0.0,PASS
+medium,05 Profile,309,26,20,45,64,92,112.0,2.72,0.0,PASS
+medium,M2 Home (member),97,9,6,20,29,65,65.0,0.81,0.0,PASS
+medium,Total,4322,10,5,24,33,62,105.0,36.03,0.0,-
+medium,04 Post detail,313,25,21,39,58,86,96.0,2.73,0.0,PASS
+high,M1 Me,140,12,7,31,40,64,65.0,0.78,0.0,PASS
+high,M3 Post detail (member),138,26,21,43,65,116,116.0,0.78,0.0,PASS
+high,03 Trending,950,30,24,53,64,106,242.0,5.39,0.0,PASS
+high,07 Rewards & leaderboard,912,15,10,27,35,70,141.0,5.34,0.0,PASS
+high,01 Home,962,9,7,17,23,39,69.0,5.35,0.0,PASS
+high,M4 Saved,137,16,9,33,42,164,207.0,0.78,0.0,PASS
+high,06 Search,919,3,2,7,9,16,63.0,5.34,0.0,PASS
+high,02 Feed - next page,956,3,2,7,9,18,32.0,5.37,0.0,PASS
+high,M5 Settings,135,26,17,49,74,200,236.0,0.78,0.0,PASS
+high,05 Profile,930,28,21,53,68,117,181.0,5.36,0.0,PASS
+high,M2 Home (member),140,8,5,18,29,41,43.0,0.78,0.0,PASS
+high,Total,12052,10,4,25,36,68,243.0,66.96,0.0,-
+high,04 Post detail,940,28,21,47,65,161,273.0,5.38,0.0,PASS
+stress,M1 Me,176,38,13,66,145,599,749.0,0.74,0.0,PASS
+stress,M3 Post detail (member),173,53,31,94,176,513,723.0,0.73,0.0,PASS
+stress,03 Trending,2386,49,35,91,123,261,604.0,10.08,0.0,PASS
+stress,07 Rewards & leaderboard,2310,30,16,58,90,315,681.0,10.01,0.0,PASS
+stress,01 Home,2419,14,8,28,40,78,263.0,10.08,0.0,PASS
+stress,M4 Saved,171,30,13,58,104,314,544.0,0.74,0.0,PASS
+stress,06 Search,2324,4,2,9,13,27,114.0,10.0,0.0,PASS
+stress,02 Feed - next page,2405,4,2,9,13,29,106.0,10.1,0.0,PASS
+stress,05 Profile,2345,51,28,100,155,376,840.0,10.02,0.0,PASS
+stress,M5 Settings,171,43,28,82,118,382,521.0,0.74,0.0,PASS
+stress,M2 Home (member),176,23,7,36,90,328,378.0,0.74,0.0,PASS
+stress,Total,29327,18,6,45,74,178,835.0,122.11,0.0,-
+stress,04 Post detail,2358,52,29,98,145,422,963.0,10.02,0.0,PASS
