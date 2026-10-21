@@ -10,6 +10,7 @@ export interface PostComment {
   who: string;
   handle: string;
   image: string | null;
+  frame: string | null;
   at: string;
   text: string;
   mine?: boolean;
@@ -22,6 +23,7 @@ export interface Author {
   image: string | null;
   level: number;
   official: boolean;
+  frame: string | null;
 }
 
 /** โพสต์ในรูปแบบที่ส่งให้หน้าเว็บ (ไม่มีข้อมูลภายในอย่างผลการคัดกรองแบบเต็ม เว้นแต่เป็นเจ้าของ/ผู้ดูแล) */

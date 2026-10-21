@@ -101,6 +101,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
   const [step, setStep] = useState(existing ? 1 : 0);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [published, setPublished] = useState(false);
   const [imgBusy, setImgBusy] = useState(false);
   const [blocked, setBlocked] = useState<ModerationResult | null>(null);
   const [done, setDone] = useState<{ id: string; status: string; moderation: ModerationResult } | null>(null);
@@ -184,9 +185,13 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const submitting = useRef(false);
   const submit = async () => {
+    // กันกดซ้ำ: ref ทำงานทันทีแม้ state ยังไม่อัปเดต (กันการกดรัว ๆ ก่อนปุ่มถูกปิด)
+    if (submitting.current) return;
     const e = stepError(3, d);
     if (e) return setErr(e);
+    submitting.current = true;
     setBusy(true);
     setBlocked(null);
     try {
@@ -199,11 +204,19 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
         localStorage.removeItem(DRAFT_KEY);
       } catch {}
       if (r.status === "published") {
+        // สำเร็จแล้ว: ล็อกปุ่มไว้ตลอดระหว่างเปลี่ยนหน้า (ไม่ปลด busy) เพื่อไม่ให้กดเผยแพร่ซ้ำ
+        setPublished(true);
         toast(editing ? "บันทึกการแก้ไขแล้ว" : "เผยแพร่โพสต์แล้ว 🎉 ได้รับ XP");
-        router.push(`/post/${r.id}`);
+        router.replace(`/post/${r.id}`);
         router.refresh();
-      } else setDone(r);
+        return;
+      }
+      setDone(r);
+      submitting.current = false;
+      setBusy(false);
     } catch (e) {
+      submitting.current = false;
+      setBusy(false);
       if (e instanceof ClientApiError && e.code === "blocked") {
         setBlocked((e.data?.moderation as ModerationResult) ?? null);
         setErr(e.message);
@@ -211,8 +224,6 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
       } else if (e instanceof ClientApiError && e.status === 401) {
         router.push("/login?callbackUrl=/create");
       } else setErr(e instanceof Error ? e.message : "บันทึกไม่สำเร็จ");
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -486,7 +497,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
               <Button onClick={next} disabled={imgBusy}>ถัดไป <ArrowRight className="h-4 w-4" /></Button>
             ) : (
               <Button onClick={submit} disabled={busy} size="lg">
-                {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> กำลังคัดกรอง…</> : editing ? "บันทึกการแก้ไข" : "เผยแพร่"}
+                {published ? <><Check className="h-4 w-4" /> เผยแพร่แล้ว กำลังเปิดโพสต์…</> : busy ? <><Loader2 className="h-4 w-4 animate-spin" /> กำลังคัดกรอง…</> : editing ? "บันทึกการแก้ไข" : "เผยแพร่"}
               </Button>
             )}
           </div>

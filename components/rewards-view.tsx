@@ -11,7 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 
-type Row = { id: string; name: string; handle: string; image: string | null; points: number; level: number };
+type Row = { id: string; name: string; handle: string; image: string | null; frame?: string | null; points: number; level: number };
 type Reward = { id: string; title: string; description: string; kind: string; icon: string; minLevel: number; available: boolean; claim: string | null; sponsor: string | null };
 
 const ICON = { sprout: Sprout, award: Award, sparkles: Sparkles, crown: Crown, gift: Gift } as const;
@@ -42,7 +42,13 @@ export function RewardsView() {
     setBusy(true);
     try {
       const res = await apiFetch<{ status: string }>(`/api/rewards/${r.id}/claim`, { body: { contact: c } });
-      toast(res.status === "approved" ? `ได้รับ "${r.title}" แล้ว 🎉` : "ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ");
+      toast(
+        res.status !== "approved"
+          ? "ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ"
+          : r.id.startsWith("frame-")
+            ? `ได้รับ "${r.title}" และสวมให้แล้ว 🎉 เปลี่ยน/ถอดได้ที่หน้าตั้งค่า`
+            : `ได้รับ "${r.title}" แล้ว 🎉`,
+      );
       setClaiming(null);
       setContact("");
       await loadRewards();
@@ -120,7 +126,7 @@ export function RewardsView() {
                     {i < 3 ? <Medal className="h-4 w-4" /> : i + 1}
                   </span>
                   <Link href={`/u/${r.handle}`} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
-                    <Avatar name={r.name} src={r.image} className="h-9 w-9" />
+                    <Avatar name={r.name} src={r.image} frame={r.frame} className="h-9 w-9" />
                     <span className="min-w-0"><b className="block truncate text-sm">{r.name}</b><small className="text-xs text-muted-foreground">Lv.{r.level} · @{r.handle}</small></span>
                   </Link>
                   <b className="shrink-0 text-sm text-primary">{r.points.toLocaleString()} XP</b>

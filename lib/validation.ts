@@ -75,6 +75,7 @@ export const profileInput = z.object({
   bio: z.string().max(160, "แนะนำตัวได้ไม่เกิน 160 ตัวอักษร").transform(clean).optional(),
   profession: z.enum(PROFESSION_IDS as [string, ...string[]]).nullable().optional(),
   acceptTerms: z.literal(true).optional(),
+  frame: z.string().regex(/^frame-[a-z0-9-]{1,30}$/).nullable().optional(),
 });
 
 export const listQuery = z.object({

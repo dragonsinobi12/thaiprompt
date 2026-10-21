@@ -86,6 +86,25 @@ describe("posts lifecycle", () => {
     expect((await db.select().from(posts)).length).toBe(before);
   });
 
+  it("submitting the same post twice returns the first post instead of creating a duplicate", async () => {
+    const { createPost } = await import("@/lib/server/posts");
+    const a = await createPost(alice, prompt({ title: "โพสต์ที่กดซ้ำ" }));
+    const b = await createPost(alice, prompt({ title: "โพสต์ที่กดซ้ำ" }));
+    expect(b.id).toBe(a.id);
+    const rows = await db.select().from(posts).where(eq(posts.title, "โพสต์ที่กดซ้ำ"));
+    expect(rows.length).toBe(1);
+  });
+
+  it("frame rewards are equipped on claim and can be removed", async () => {
+    const { claimReward, updateMe, getProfile } = await import("@/lib/server/community");
+    await db.update(users).set({ xp: 100 }).where(eq(users.id, alice.id));
+    await claimReward(alice, "frame-sprout");
+    expect((await getProfile(alice.handle))?.frame).toBe("frame-sprout");
+    await updateMe(alice, { frame: null });
+    expect((await getProfile(alice.handle))?.frame).toBeNull();
+    await expect(updateMe(bob, { frame: "frame-sprout" })).rejects.toMatchObject({ status: 400 });
+  });
+
   it("only admins can create AI Insight", async () => {
     const { createPost } = await import("@/lib/server/posts");
     await expect(createPost(alice, prompt({ type: "ai" }))).rejects.toMatchObject({ status: 403 });

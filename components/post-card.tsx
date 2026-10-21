@@ -40,7 +40,7 @@ export function PostCard({ post }: { post: PostView }) {
               <meta.Icon className="h-3 w-3" /> {meta.label}
             </span>
             <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted-foreground">
-              <Avatar name={p.author.name} src={p.author.image} className="h-5 w-5 text-[10px]" />
+              <Avatar name={p.author.name} src={p.author.image} frame={p.author.frame} emblem={false} className="h-5 w-5 text-[10px]" />
               <span className="truncate">{p.author.name}</span>
               {p.author.official && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="บัญชีทางการ" />}
             </span>

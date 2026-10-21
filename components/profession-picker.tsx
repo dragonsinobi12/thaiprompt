@@ -35,9 +35,10 @@ export function ProfessionPicker() {
       description="เลือกอาชีพเพื่อดู Prompt ที่คัดมาให้ตรงกับงานของคุณ — ปัดหรือลากเพื่อดูอาชีพอื่น"
       className="max-w-2xl"
     >
-      <Carousel label="รายการอาชีพ" dots rowClassName="-mx-1 px-1 pb-1">
+      {/* หน้าสุดท้ายมีอาชีพน้อย: จัดชิดบนและให้ทุกการ์ดสูงเท่ากันทุกหน้า (ไม่ยืดตามความสูงของแถว) */}
+      <Carousel label="รายการอาชีพ" dots rowClassName="items-start gap-0 pb-1 [scroll-padding-inline:0]">
         {pages.map((page, i) => (
-          <div key={i} className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div key={i} className="grid w-full shrink-0 auto-rows-[9.5rem] grid-cols-2 content-start gap-2.5 px-0.5 sm:grid-cols-3">
             {page.map((p) => {
               const on = profession === p.id;
               return (
@@ -47,13 +48,13 @@ export function ProfessionPicker() {
                   onClick={() => choose(p.id)}
                   aria-pressed={on}
                   className={cn(
-                    "group relative flex flex-col items-center gap-2 rounded-2xl border p-3.5 text-center transition-all hover:-translate-y-0.5",
+                    "group relative flex h-full flex-col items-center gap-2 overflow-hidden rounded-2xl border p-3.5 text-center transition-all hover:-translate-y-0.5",
                     on ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background/50 hover:border-primary/50",
                   )}
                 >
                   {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-primary" />}
                   <ProfessionIcon p={p} size={58} className="transition-transform group-hover:scale-105" />
-                  <b className="text-[14px] leading-tight">{p.label}</b>
+                  <b className="line-clamp-2 text-[14px] leading-tight">{p.label}</b>
                   <small className="line-clamp-1 text-[11.5px] text-muted-foreground">{p.desc}</small>
                 </button>
               );

@@ -46,6 +46,8 @@ export const users = pgTable(
     role: text("role").$type<"user" | "admin">().notNull().default("user"),
     status: text("status").$type<"active" | "banned">().notNull().default("active"),
     xp: integer("xp").notNull().default(0),
+    /** กรอบรูปโปรไฟล์ที่สวมอยู่ (id ของรางวัล เช่น frame-sprout) */
+    frame: text("frame"),
     termsVersion: text("terms_version"),
     termsAcceptedAt: ts("terms_accepted_at"),
     createdAt: ts("created_at").notNull().defaultNow(),

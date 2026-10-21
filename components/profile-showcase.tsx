@@ -22,14 +22,14 @@ const nf = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)
 
 function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
-    <label className="glass relative inline-flex h-10 items-center rounded-full pl-4 pr-9 text-[13.5px] font-semibold">
+    <label className="glass relative inline-flex h-9 shrink-0 items-center rounded-full pl-3.5 pr-8 text-[13px] font-semibold sm:h-10 sm:pl-4 sm:pr-9 sm:text-[13.5px]">
       <span className="sr-only">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none bg-transparent outline-none">
         {options.map(([v, l]) => (
           <option key={v} value={v} className="bg-popover text-foreground">{l}</option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-muted-foreground" />
+      <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 text-muted-foreground sm:right-3" />
     </label>
   );
 }
@@ -99,11 +99,15 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
       {/* ---------- ส่วนหัวโปรไฟล์ ---------- */}
       <header className="mb-8 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-center sm:gap-6 sm:text-left">
         <div className="relative mb-3 sm:mb-0">
-          <div className="rounded-full p-[3px]" title={`ความคืบหน้าสู่เลเวลถัดไป ${Math.round(profile.level.progress * 100)}%`} style={{ background: `conic-gradient(hsl(var(--primary)) ${profile.level.progress * 360}deg, hsl(var(--border)) 0)` }}>
-            <div className="rounded-full bg-background p-1">
-              <Avatar name={profile.name} src={profile.image} className="h-24 w-24 text-3xl" />
+          {profile.frame ? (
+            <Avatar name={profile.name} src={profile.image} frame={profile.frame} className="h-28 w-28 p-[5px] text-3xl" />
+          ) : (
+            <div className="rounded-full p-[3px]" title={`ความคืบหน้าสู่เลเวลถัดไป ${Math.round(profile.level.progress * 100)}%`} style={{ background: `conic-gradient(hsl(var(--primary)) ${profile.level.progress * 360}deg, hsl(var(--border)) 0)` }}>
+              <div className="rounded-full bg-background p-1">
+                <Avatar name={profile.name} src={profile.image} className="h-24 w-24 text-3xl" />
+              </div>
             </div>
-          </div>
+          )}
           {!profile.official && (
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground shadow">Lv.{profile.level.level}</span>
           )}
@@ -166,11 +170,12 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
           </button>
         ))}
       </div>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      {/* มือถือ: ตัวกรองทั้งหมดอยู่แถวเดียว เลื่อนซ้าย-ขวาได้ | คอม: เรียงลำดับชิดขวา */}
+      <div className="no-scrollbar -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <Select label="ประเภท" value={type} onChange={setType} options={[["all", "ทุกประเภท"], ["prompt", "Prompt"], ["extension", "Extension"], ["ai", "AI Insight"]]} />
         <Select label="หมวดหมู่" value={cat} onChange={setCat} options={[["", "ทุกหมวดหมู่"], ...CATEGORIES.map((c) => [c, c] as [string, string])]} />
         <Select label="AI" value={ai} onChange={setAi} options={[["", "ทุก AI"], ...TAGS_AI.map((c) => [c, c] as [string, string])]} />
-        <div className="ml-auto">
+        <div className="shrink-0 sm:ml-auto">
           <Select label="เรียงลำดับ" value={sort} onChange={setSort} options={[["new", "ล่าสุด"], ["popular", "ยอดนิยม"], ["rating", "คะแนนสูง"], ["trending", "มาแรง"]]} />
         </div>
       </div>

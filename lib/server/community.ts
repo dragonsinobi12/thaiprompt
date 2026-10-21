@@ -12,36 +12,38 @@ import { awardXp } from "./xp";
 
 /* ---------------- โปรไฟล์ ---------------- */
 
+/** สถิติโปรไฟล์ทั้งหมดใน query เดียว (เดิมยิง 6 query ทีละตัว — ช้ามากเมื่อฐานข้อมูลอยู่ไกล) */
 export async function profileStats(db: DB, userId: string) {
-  const [agg] = rowsOf<{ published: number; copies: number; best_rating: number; best_votes: number; rating_sum: number; rating_count: number }>(
+  const [r] = rowsOf<{
+    published: number; copies: number; rating_sum: number; rating_count: number; best_r: number | null; best_v: number | null;
+    followers: number; following: number; passed: number; cmts: number;
+  }>(
     await db.execute(sql`
-      select count(*)::int as published,
-             coalesce(sum(copy_count),0)::int as copies,
-             coalesce(max(case when rating_count >= 1 then rating_sum::float / rating_count end), 0)::float as best_rating,
-             coalesce(max(rating_count),0)::int as best_votes,
-             coalesce(sum(rating_sum),0)::int as rating_sum,
-             coalesce(sum(rating_count),0)::int as rating_count
-      from posts where author_id = ${userId} and status = 'published'`),
+      with p as (select copy_count, rating_sum, rating_count from posts where author_id = ${userId} and status = 'published'),
+           best as (select (rating_sum::float / rating_count) as r, rating_count as v from p where rating_count >= 10 order by 1 desc limit 1)
+      select
+        (select count(*)::int from p) as published,
+        (select coalesce(sum(copy_count),0)::int from p) as copies,
+        (select coalesce(sum(rating_sum),0)::int from p) as rating_sum,
+        (select coalesce(sum(rating_count),0)::int from p) as rating_count,
+        (select r from best) as best_r,
+        (select v::int from best) as best_v,
+        (select count(*)::int from follows where following_id = ${userId}) as followers,
+        (select count(*)::int from follows where follower_id = ${userId}) as following,
+        (select count(*)::int from practice_progress where user_id = ${userId} and passed) as passed,
+        (select count(*)::int from comments where user_id = ${userId} and status = 'published') as cmts`),
   );
-  const [best] = rowsOf<{ r: number; v: number }>(
-    await db.execute(sql`select (rating_sum::float / rating_count) as r, rating_count::int as v from posts
-      where author_id = ${userId} and status = 'published' and rating_count >= 10 order by 1 desc limit 1`),
-  );
-  const [{ followers }] = await db.select({ followers: count() }).from(follows).where(eq(follows.followingId, userId));
-  const [{ following }] = await db.select({ following: count() }).from(follows).where(eq(follows.followerId, userId));
-  const [{ passed }] = await db.select({ passed: count() }).from(practiceProgress).where(and(eq(practiceProgress.userId, userId), eq(practiceProgress.passed, true)));
-  const [{ cmts }] = await db.select({ cmts: count() }).from(comments).where(and(eq(comments.userId, userId), eq(comments.status, "published")));
   return {
-    published: agg?.published ?? 0,
-    copies: agg?.copies ?? 0,
-    avgRating: agg?.rating_count ? agg.rating_sum / agg.rating_count : 0,
-    ratingCount: agg?.rating_count ?? 0,
-    bestPostRating: best?.r ?? 0,
-    bestPostVotes: best?.v ?? 0,
-    followers: Number(followers),
-    following: Number(following),
-    practicePassed: Number(passed),
-    comments: Number(cmts),
+    published: r?.published ?? 0,
+    copies: r?.copies ?? 0,
+    avgRating: r?.rating_count ? r.rating_sum / r.rating_count : 0,
+    ratingCount: r?.rating_count ?? 0,
+    bestPostRating: Number(r?.best_r ?? 0),
+    bestPostVotes: r?.best_v ?? 0,
+    followers: r?.followers ?? 0,
+    following: r?.following ?? 0,
+    practicePassed: r?.passed ?? 0,
+    comments: r?.cmts ?? 0,
   };
 }
 
@@ -49,18 +51,19 @@ export async function getProfile(handle: string, viewerId?: string | null) {
   const db = await getDb();
   const [u] = await db.select().from(users).where(eq(users.handle, handle.toLowerCase())).limit(1);
   if (!u || u.status !== "active") return null;
-  const stats = await profileStats(db, u.id);
-  let isFollowing = false;
-  if (viewerId && viewerId !== u.id) {
-    const [f] = await db.select().from(follows).where(and(eq(follows.followerId, viewerId), eq(follows.followingId, u.id))).limit(1);
-    isFollowing = !!f;
-  }
+  const [stats, followRow, claimed] = await Promise.all([
+    profileStats(db, u.id),
+    viewerId && viewerId !== u.id
+      ? db.select().from(follows).where(and(eq(follows.followerId, viewerId), eq(follows.followingId, u.id))).limit(1)
+      : Promise.resolve([]),
+    db
+      .select({ id: rewards.id, title: rewards.title, icon: rewards.icon, kind: rewards.kind })
+      .from(rewardClaims)
+      .innerJoin(rewards, eq(rewards.id, rewardClaims.rewardId))
+      .where(and(eq(rewardClaims.userId, u.id), sql`${rewardClaims.status} in ('approved','fulfilled')`)),
+  ]);
+  const isFollowing = followRow.length > 0;
   const lvl = levelFor(u.xp);
-  const claimed = await db
-    .select({ id: rewards.id, title: rewards.title, icon: rewards.icon, kind: rewards.kind })
-    .from(rewardClaims)
-    .innerJoin(rewards, eq(rewards.id, rewardClaims.rewardId))
-    .where(and(eq(rewardClaims.userId, u.id), sql`${rewardClaims.status} in ('approved','fulfilled')`));
   return {
     id: u.id,
     name: u.name,
@@ -69,6 +72,7 @@ export async function getProfile(handle: string, viewerId?: string | null) {
     bio: u.bio,
     profession: u.profession,
     official: u.provider === "system",
+    frame: u.frame,
     joinedAt: u.createdAt.toISOString(),
     xp: u.xp,
     level: { level: lvl.level, name: lvl.name, progress: lvl.progress, toNext: lvl.toNext, nextName: lvl.next?.name ?? null },
@@ -98,6 +102,17 @@ export async function updateMe(user: User, input: z.infer<typeof profileInput>) 
   if (input.name !== undefined) set.name = input.name;
   if (input.bio !== undefined) set.bio = input.bio || null;
   if (input.profession !== undefined) set.profession = input.profession;
+  if (input.frame !== undefined) {
+    if (input.frame !== null) {
+      const [own] = await db
+        .select({ id: rewardClaims.id })
+        .from(rewardClaims)
+        .where(and(eq(rewardClaims.userId, user.id), eq(rewardClaims.rewardId, input.frame), sql`${rewardClaims.status} in ('approved','fulfilled')`))
+        .limit(1);
+      if (!own) throw bad("คุณยังไม่ได้รับกรอบนี้");
+    }
+    set.frame = input.frame;
+  }
   if (input.acceptTerms) {
     set.termsAcceptedAt = new Date();
     set.termsVersion = TERMS_VERSION;
@@ -139,6 +154,7 @@ export async function meSummary(user: User & { isAdmin: boolean }) {
     bio: fresh.bio,
     profession: fresh.profession,
     provider: fresh.provider,
+    frame: fresh.frame,
     isAdmin: user.isAdmin,
     xp: fresh.xp,
     level: { level: lvl.level, name: lvl.name, progress: lvl.progress, toNext: lvl.toNext, nextName: lvl.next?.name ?? null },
@@ -154,7 +170,7 @@ export async function leaderboard(period: "week" | "month" | "all", limit = 20) 
   const db = await getDb();
   if (period === "all") {
     const rows = await db
-      .select({ id: users.id, name: users.name, handle: users.handle, image: users.image, xp: users.xp })
+      .select({ id: users.id, name: users.name, handle: users.handle, image: users.image, xp: users.xp, frame: users.frame })
       .from(users)
       .where(and(eq(users.status, "active"), sql`${users.provider} <> 'system'`, sql`${users.xp} > 0`))
       .orderBy(desc(users.xp))
@@ -162,9 +178,9 @@ export async function leaderboard(period: "week" | "month" | "all", limit = 20) 
     return rows.map((r) => ({ ...r, points: r.xp, level: levelFor(r.xp).level }));
   }
   const days = period === "week" ? 7 : 30;
-  const rows = rowsOf<{ id: string; name: string; handle: string; image: string | null; xp: number; points: number }>(
+  const rows = rowsOf<{ id: string; name: string; handle: string; image: string | null; frame: string | null; xp: number; points: number }>(
     await db.execute(sql`
-      select u.id, u.name, u.handle, u.image, u.xp, sum(e.points)::int as points
+      select u.id, u.name, u.handle, u.image, u.frame, u.xp, sum(e.points)::int as points
       from ${xpEvents} e join ${users} u on u.id = e.user_id
       where e.created_at > now() - make_interval(days => ${days}) and u.status = 'active' and u.provider <> 'system'
       group by u.id order by points desc, u.xp desc limit ${limit}`),
@@ -240,6 +256,20 @@ export async function claimReward(user: User, rewardId: string, contact?: string
     .onConflictDoNothing()
     .returning({ id: rewardClaims.id, status: rewardClaims.status });
   if (!ins.length) throw bad("คุณรับรางวัลนี้ไปแล้ว");
+  // รางวัลกรอบรูปโปรไฟล์: สวมให้อัตโนมัติทันที (ถอด/เปลี่ยนได้ที่หน้าตั้งค่า)
+  if (rewardId.startsWith("frame-") && ins[0].status === "approved") {
+    await db.update(users).set({ frame: rewardId }).where(eq(users.id, user.id));
+  }
   if (r.kind === "sponsored") await db.update(rewards).set({ stock: sql`${rewards.stock} - 1` }).where(eq(rewards.id, rewardId));
   return ins[0];
+}
+
+/** กรอบรูปโปรไฟล์ที่ผู้ใช้ได้รับแล้ว */
+export async function ownedFrames(userId: string) {
+  const db = await getDb();
+  const rows = await db
+    .select({ id: rewardClaims.rewardId })
+    .from(rewardClaims)
+    .where(and(eq(rewardClaims.userId, userId), sql`${rewardClaims.rewardId} like 'frame-%'`, sql`${rewardClaims.status} in ('approved','fulfilled')`));
+  return rows.map((r) => r.id);
 }

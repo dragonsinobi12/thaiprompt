@@ -62,7 +62,7 @@ export function Feed() {
             <button className="text-primary hover:underline" onClick={clearSearch}>ล้างเงื่อนไข</button>
           </p>
         )}
-        <div role="radiogroup" aria-label="เรียงลำดับ" className="glass ml-auto flex rounded-full p-1">
+        <div role="radiogroup" aria-label="เรียงลำดับ" className="glass flex rounded-full p-1 sm:ml-auto">
           {SORTS.map(([k, l]) => (
             <button
               key={k}

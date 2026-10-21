@@ -10,12 +10,20 @@ import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ProfessionIcon } from "@/components/profession-icon";
+import { Avatar } from "@/components/avatar";
+import { frameFor } from "@/lib/frames";
 import { BackLink } from "@/components/post-detail";
 
 const field = "w-full rounded-2xl border border-border bg-background/60 px-4 py-2.5 text-[15px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
 const PROVIDER: Record<string, string> = { google: "Google", facebook: "Facebook", line: "LINE", demo: "บัญชีทดสอบ" };
 
-export function SettingsForm({ initial }: { initial: { id: string; name: string; handle: string; bio: string; profession: string | null; provider: string } }) {
+export function SettingsForm({
+  initial,
+  frames,
+}: {
+  initial: { id: string; name: string; handle: string; bio: string; profession: string | null; provider: string; frame: string | null; image: string | null };
+  frames: string[];
+}) {
   const [f, setF] = useState(initial);
   const [busy, setBusy] = useState(false);
   const { toast, refreshMe } = useApp();
@@ -25,7 +33,7 @@ export function SettingsForm({ initial }: { initial: { id: string; name: string;
   const save = async () => {
     setBusy(true);
     try {
-      await apiFetch("/api/me", { method: "PATCH", body: { name: f.name, handle: f.handle, bio: f.bio, profession: f.profession } });
+      await apiFetch("/api/me", { method: "PATCH", body: { name: f.name, handle: f.handle, bio: f.bio, profession: f.profession, frame: f.frame } });
       toast("บันทึกแล้ว");
       await update();
       await refreshMe();
@@ -75,6 +83,29 @@ export function SettingsForm({ initial }: { initial: { id: string; name: string;
               </button>
             ))}
           </div>
+        </div>
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold">กรอบรูปโปรไฟล์</span>
+          {frames.length ? (
+            <div className="flex flex-wrap gap-3">
+              {[null, ...frames].map((id) => (
+                <button
+                  key={id ?? "none"}
+                  type="button"
+                  aria-pressed={f.frame === id}
+                  onClick={() => setF({ ...f, frame: id })}
+                  className={cn("flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-xs font-semibold", f.frame === id ? "border-primary bg-primary/10" : "border-border")}
+                >
+                  <Avatar name={f.name} src={initial.image} frame={id} className="h-14 w-14 text-lg" />
+                  {id ? frameFor(id)?.label ?? id : "ไม่ใส่กรอบ"}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              ยังไม่มีกรอบ — ปลดล็อกได้ที่หน้า <a href="/rewards" className="font-semibold text-primary hover:underline">รางวัล</a>
+            </p>
+          )}
         </div>
         <div className="flex justify-end"><Button onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} บันทึก</Button></div>
       </div>

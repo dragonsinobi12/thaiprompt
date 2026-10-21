@@ -43,7 +43,7 @@ export function UserMenu() {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen((v) => !v)} aria-label="เมนูบัญชี" aria-expanded={open} aria-haspopup="menu" className="relative rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-primary/60">
-        <Avatar name={user.name} src={user.image} />
+        <Avatar name={user.name} src={user.image} frame={me?.frame} emblem={false} />
         <span className="absolute -bottom-1 -right-1 rounded-full border-2 border-background bg-primary px-1 text-[9px] font-bold leading-tight text-primary-foreground">{lvl.level}</span>
       </button>
       {open && (

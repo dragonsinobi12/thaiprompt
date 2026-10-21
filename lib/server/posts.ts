@@ -33,9 +33,10 @@ const authorCols = {
   aImage: users.image,
   aXp: users.xp,
   aProvider: users.provider,
+  aFrame: users.frame,
 };
 
-type Row = Post & { aId: string | null; aName: string | null; aHandle: string | null; aImage: string | null; aXp: number | null; aProvider: string | null };
+type Row = Post & { aId: string | null; aName: string | null; aHandle: string | null; aImage: string | null; aXp: number | null; aProvider: string | null; aFrame: string | null };
 
 export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number; viewer?: Viewer | null } = {}): PostView {
   const mine = !!extra.viewer && r.authorId === extra.viewer.id;
@@ -61,6 +62,7 @@ export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number;
       image: r.aImage,
       level: levelFor(r.aXp ?? 0).level,
       official: r.aProvider === "system",
+      frame: r.aFrame,
     },
     status: r.status,
     rating: r.ratingCount ? r.ratingSum / r.ratingCount : 0,
@@ -251,6 +253,23 @@ function moderationText(input: PostInput) {
 export async function createPost(author: User & { isAdmin: boolean }, input: PostInput) {
   if (input.type === "ai" && !author.isAdmin) throw forbidden("AI Insight สร้างได้เฉพาะผู้ดูแล");
   const db = await getDb();
+
+  // กันโพสต์ซ้ำ: ชื่อ+เนื้อหาเดียวกันจากผู้ใช้คนเดิมภายใน 10 นาที → คืนโพสต์เดิมแทนการสร้างใหม่
+  const [dup] = await db
+    .select({ id: posts.id, status: posts.status, moderation: posts.moderation })
+    .from(posts)
+    .where(
+      and(
+        eq(posts.authorId, author.id),
+        eq(posts.title, input.title),
+        eq(posts.body, input.body),
+        ne(posts.status, "removed"),
+        sql`${posts.createdAt} > now() - interval '10 minutes'`,
+      ),
+    )
+    .limit(1);
+  if (dup) return { id: dup.id, status: dup.status, moderation: dup.moderation as ModerationResult, duplicate: true };
+
   const upload = await resolveUpload(db, author.id, input.uploadId);
 
   const mod = await moderate({
@@ -422,7 +441,7 @@ const relTime = (d: Date) => {
 export async function listComments(postId: string, viewer?: Viewer | null): Promise<PostComment[]> {
   const db = await getDb();
   const rows = await db
-    .select({ id: comments.id, body: comments.body, status: comments.status, createdAt: comments.createdAt, userId: comments.userId, name: users.name, handle: users.handle, image: users.image })
+    .select({ id: comments.id, body: comments.body, status: comments.status, createdAt: comments.createdAt, userId: comments.userId, name: users.name, handle: users.handle, image: users.image, frame: users.frame })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
     .where(
@@ -438,6 +457,7 @@ export async function listComments(postId: string, viewer?: Viewer | null): Prom
     who: c.name,
     handle: c.handle,
     image: c.image,
+    frame: c.frame,
     at: relTime(c.createdAt) + (c.status === "pending" ? " · รอตรวจ" : ""),
     text: c.body,
     mine: !!viewer && viewer.id === c.userId,

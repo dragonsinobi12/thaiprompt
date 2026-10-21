@@ -53,10 +53,11 @@ export function CategoryArtwork({ cat, seed = "", className, compact, tall }: { 
   const sy = (t: number) => (tall ? t * 0.62 + 4 : t);
 
   return (
-    <div role="img" aria-label={label} className={cn("absolute inset-0 overflow-hidden", className)} style={{ backgroundImage: `linear-gradient(${angle}deg, ${art.hue[0]}, ${art.hue[1]})` }}>
-      {/* แสงฟุ้งและลายจุด */}
-      <div className="absolute -left-[15%] -top-[30%] h-[90%] w-[60%] rounded-full bg-white/25 blur-3xl" />
-      <div className="absolute -bottom-[35%] -right-[10%] h-[90%] w-[55%] rounded-full bg-black/20 blur-3xl" />
+    <div role="img" aria-label={label} className={cn("absolute inset-0 overflow-hidden", className)} style={{
+        // ใช้ radial-gradient แทน filter: blur — Safari บน iPhone เรนเดอร์ blur ขนาดใหญ่ไม่ได้ (เกิดเป็นแผ่นสีขาว)
+        backgroundImage: `radial-gradient(circle at 12% 0%, rgba(255,255,255,.32), transparent 55%), radial-gradient(circle at 100% 100%, rgba(0,0,0,.25), transparent 55%), linear-gradient(${angle}deg, ${art.hue[0]}, ${art.hue[1]})`,
+      }}>
+      {/* ลายจุด */}
       <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:16px_16px]" />
 
       {/* ไอคอนรองลอยรอบ ๆ */}
@@ -66,7 +67,7 @@ export function CategoryArtwork({ cat, seed = "", className, compact, tall }: { 
         return (
           <span
             key={name}
-            className="absolute grid place-items-center rounded-2xl border border-white/35 bg-white/15 text-white shadow-lg backdrop-blur-sm"
+            className="absolute grid place-items-center rounded-2xl border border-white/35 bg-white/20 text-white shadow-lg"
             style={{ left: `${s.l}%`, top: `${sy(s.t)}%`, width: tall ? "20%" : compact ? "15%" : "13%", aspectRatio: "1", transform: `rotate(${(i - 1) * 8}deg)` }}
           >
             <Icon className="h-1/2 w-1/2" strokeWidth={2} />
@@ -75,8 +76,8 @@ export function CategoryArtwork({ cat, seed = "", className, compact, tall }: { 
       })}
 
       {/* ไอคอนหลักกลางภาพ */}
-      <div className={cn("absolute left-1/2 grid aspect-square max-w-[180px] place-items-center rounded-[28%] border border-white/50 bg-white/20 text-white shadow-[0_20px_50px_-12px_rgba(0,0,0,.45)] backdrop-blur-md", tall ? "w-[44%]" : "w-[30%]")} style={{ top: `${cy}%`, transform: `translate(-50%,-50%) rotate(${tilt}deg)` }}>
-        <span className="absolute inset-x-[12%] top-[8%] h-[30%] rounded-full bg-white/30 blur-md" />
+      <div className={cn("absolute left-1/2 grid aspect-square max-w-[180px] place-items-center rounded-[28%] border border-white/50 bg-white/25 text-white shadow-[0_20px_50px_-12px_rgba(0,0,0,.45)]", tall ? "w-[44%]" : "w-[30%]")} style={{ top: `${cy}%`, transform: `translate(-50%,-50%) rotate(${tilt}deg)` }}>
+        <span className="absolute inset-x-[12%] top-[6%] h-[34%] rounded-full" style={{ background: "radial-gradient(ellipse at center, rgba(255,255,255,.35), transparent 70%)" }} />
         <Main className="relative h-[48%] w-[48%] drop-shadow-[0_4px_6px_rgba(0,0,0,.25)]" strokeWidth={1.8} />
       </div>
     </div>

@@ -6,7 +6,7 @@ import { bad, notFound } from "./http";
 import { toView } from "./posts";
 import { awardXp } from "./xp";
 
-const authorCols = { aId: users.id, aName: users.name, aHandle: users.handle, aImage: users.image, aXp: users.xp, aProvider: users.provider };
+const authorCols = { aId: users.id, aName: users.name, aHandle: users.handle, aImage: users.image, aXp: users.xp, aProvider: users.provider, aFrame: users.frame };
 
 export async function adminOverview() {
   const db = await getDb();

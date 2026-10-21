@@ -182,7 +182,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
 
           <div className="my-5 flex items-center gap-3 border-y border-border py-4">
             <Link href={p.author.handle ? `/u/${p.author.handle}` : "#"} className="flex min-w-0 flex-1 items-center gap-3">
-              <Avatar name={p.author.name} src={p.author.image} className="h-11 w-11" />
+              <Avatar name={p.author.name} src={p.author.image} frame={p.author.frame} className="h-11 w-11" />
               <div className="min-w-0">
                 <b className="flex flex-wrap items-center gap-1.5 text-[15px]">
                   {p.author.name}
@@ -281,7 +281,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
           <div className="space-y-4">
             {comments.map((c) => (
               <div key={c.id} className="flex gap-3">
-                <Avatar name={c.who} src={c.image} />
+                <Avatar name={c.who} src={c.image} frame={c.frame} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/u/${c.handle}`} className="text-sm font-bold hover:underline">{c.who}</Link> <time className="ml-1.5 text-xs text-muted-foreground">{c.at}</time>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[14.5px] text-foreground/85">{c.text}</p>
