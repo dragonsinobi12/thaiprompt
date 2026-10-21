@@ -8,6 +8,7 @@ import { eq, sql } from "drizzle-orm";
 import type { DB } from "./index";
 import { posts, rewards, users } from "./schema";
 import { SEED_POSTS, SEED_REWARDS } from "../../scripts/seed-data";
+import { DEMO_POSTS } from "../demo/data";
 
 export const SYSTEM_KEY = "system:thaiprompt";
 
@@ -89,6 +90,15 @@ export async function syncOfficialContent(db: DB, opts: { log?: (s: string) => v
       .values({ ...rw, stock: "stock" in rw ? rw.stock : null })
       .onConflictDoUpdate({ target: rewards.id, set: { title: rw.title, description: rw.description, minLevel: rw.minLevel, sort: rw.sort } });
   }
+  // โพสต์ข้อมูลทดสอบ (สร้างจากหน้า /admin) — ผูกรูปที่เพิ่งเพิ่มใน public/images/posts ให้ทันทีที่ deploy
+  let demoImaged = 0;
+  for (const p of DEMO_POSTS) {
+    const image = findPostImage(p.id);
+    if (!image) continue;
+    const r = await db.update(posts).set({ imageUrl: image }).where(sql`${posts.id} = ${p.id} and ${posts.imageUrl} is distinct from ${image}`).returning({ id: posts.id });
+    demoImaged += r.length;
+  }
+  if (demoImaged) log(`demo posts: bound ${demoImaged} new image(s)`);
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(posts).where(eq(posts.authorId, sys.id));
   log(`official posts: ${n} (new ${created}, with image ${imaged}/${SEED_POSTS.length}) · rewards: ${SEED_REWARDS.length}`);
 }

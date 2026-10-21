@@ -11,6 +11,7 @@ import { usePosts } from "@/lib/client/use-posts";
 import { apiFetch } from "@/lib/client/api";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { PostCover } from "@/components/post-cover";
 import { StatusBadge } from "@/components/status-badge";
@@ -118,6 +119,11 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
             {profile.name}
             {profile.official && <BadgeCheck className="h-6 w-6 text-primary" aria-label="บัญชีทางการ" />}
           </h1>
+          {profile.demo && (
+            <p className="mx-auto my-1.5 flex w-fit items-center gap-1.5 rounded-xl border border-dashed border-gold/60 bg-gold/10 px-3 py-1 text-[12.5px] font-medium text-gold sm:mx-0">
+              <DemoBadge className="border-0 bg-transparent px-0" /> บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง ผลงานและตัวเลขในหน้านี้เป็นข้อมูลทดสอบ
+            </p>
+          )}
           <p className="text-[14px] text-muted-foreground">
             @{profile.handle}
             {prof && <> · {prof.label}</>}

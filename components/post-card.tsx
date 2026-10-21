@@ -7,6 +7,7 @@ import { oneLineSnippet, diffLabel } from "@/lib/format";
 import { professionById } from "@/lib/professions";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { Stars } from "@/components/stars";
 import { CopyButton } from "@/components/copy-button";
@@ -43,6 +44,7 @@ export function PostCard({ post }: { post: PostView }) {
               <Avatar name={p.author.name} src={p.author.image} frame={p.author.frame} emblem={false} className="h-5 w-5 text-[10px]" />
               <span className="truncate">{p.author.name}</span>
               {p.author.official && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="บัญชีทางการ" />}
+              {p.author.demo && <DemoBadge />}
             </span>
             {p.type === "ai" && (
               <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">สร้างโดยระบบ · ตรวจแล้ว</span>

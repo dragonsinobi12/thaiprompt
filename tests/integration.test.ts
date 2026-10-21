@@ -2,8 +2,8 @@
  * Integration test: บริการฝั่งเซิร์ฟเวอร์ทำงานกับ PostgreSQL จริง (PGlite ในหน่วยความจำ ใช้ migration เดียวกับ production)
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import { createPglite, setDbForTests, type DB } from "@/lib/db";
+import { eq, sql } from "drizzle-orm";
+import { createPglite, rowsOf, setDbForTests, type DB } from "@/lib/db";
 import { posts, users, xpEvents } from "@/lib/db/schema";
 import { SEED_POSTS } from "@/scripts/seed-data";
 
@@ -224,5 +224,66 @@ describe("rewards & community", () => {
     expect(p.status).toBe("removed");
     const ev = await db.select().from(xpEvents).where(eq(xpEvents.userId, bob.id));
     expect(ev.map((e) => e.kind)).toContain("report_confirmed");
+  });
+});
+
+describe("demo data (admin)", () => {
+  const snapshot = async () => {
+    const rows = await db
+      .select({ id: posts.id, c: posts.copyCount, v: posts.viewCount, rs: posts.ratingSum, rc: posts.ratingCount, b: posts.bookmarkCount, cm: posts.commentCount })
+      .from(posts);
+    const stats = await db.execute(sql`select coalesce(sum(copies),0)::int c, coalesce(sum(views),0)::int v, coalesce(sum(bookmarks),0)::int b, coalesce(sum(ratings),0)::int r from post_daily_stats`);
+    return { posts: rows.sort((a, b) => a.id.localeCompare(b.id)), stats: rowsOf(stats)[0] };
+  };
+
+  it("seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters", async () => {
+    const { ratePost, toggleBookmark, addComment, recordCopy, listPosts, getPost } = await import("@/lib/server/posts");
+    const { seedDemo, clearDemo, demoStatus } = await import("@/lib/server/demo");
+    // กิจกรรมของผู้ใช้จริงก่อนสร้างข้อมูลทดสอบ
+    await ratePost(bob, "p3", 4);
+    await toggleBookmark(bob, "p3");
+    await addComment(bob, "p3", "ภาพสวยมากครับ ขอบคุณที่แชร์");
+    await recordCopy("p3", "real-user-key");
+    const before = await snapshot();
+
+    const stats = await seedDemo(async (id) => (id === "p23" ? "/images/posts/p23.webp" : null));
+    expect(stats.users).toBe(30);
+    expect(stats.posts).toBe(18);
+    const st = await demoStatus();
+    expect(st).toMatchObject({ users: 30, posts: 18, withImage: 1 });
+
+    const p23 = await getPost("p23", null);
+    expect(p23?.author.demo).toBe(true);
+    expect(p23?.image).toBe("/images/posts/p23.webp");
+    // ฟีดยอดนิยม: Prompt สร้างภาพครองอันดับต้น ๆ
+    const top = (await listPosts({ tab: "all", sort: "popular", cursor: 0, limit: 10 }, null)).items;
+    const imagey = top.filter((p) => p.cat === "รูปภาพ" || p.author.demo).length;
+    expect(imagey).toBeGreaterThanOrEqual(8);
+
+    // กดซ้ำได้โดยตัวเลขไม่ซ้อน
+    await seedDemo(async () => null);
+    expect((await demoStatus()).users).toBe(30);
+
+    const r = await clearDemo();
+    expect(r.removedUsers).toBe(30);
+    expect(await demoStatus()).toMatchObject({ users: 0, posts: 0, ledger: 0 });
+    expect(await getPost("p23", null)).toBeNull();
+    expect(await snapshot()).toEqual(before); // ตัวเลขของโพสต์จริงกลับเป็นค่าเดิมทุกตัว
+  });
+});
+
+describe("comment likes", () => {
+  it("likes a comment once per user and unlikes on second press", async () => {
+    const { addComment, listComments, toggleCommentLike } = await import("@/lib/server/posts");
+    await addComment(alice, "p9", "ใช้ทบทวนก่อนสอบได้ดีมากค่ะ");
+    const [c] = await listComments("p9", bob);
+    expect(c.likes).toBe(0);
+    expect(await toggleCommentLike(bob, c.id)).toEqual({ liked: true, likes: 1 });
+    expect(await toggleCommentLike(admin, c.id)).toEqual({ liked: true, likes: 2 });
+    const [seen] = await listComments("p9", bob);
+    expect(seen).toMatchObject({ likes: 2, liked: true });
+    expect(await toggleCommentLike(bob, c.id)).toEqual({ liked: false, likes: 1 });
+    const [anon] = await listComments("p9", null);
+    expect(anon).toMatchObject({ likes: 1, liked: false });
   });
 });

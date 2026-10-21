@@ -81,6 +81,7 @@ export async function getProfile(handle: string, viewerId?: string | null) {
     bio: u.bio,
     profession: u.profession,
     official: u.provider === "system",
+    demo: u.provider === "seed",
     frame: u.frame,
     joinedAt: u.createdAt.toISOString(),
     xp: u.xp,
@@ -192,22 +193,22 @@ export async function leaderboard(period: "week" | "month" | "all", limit = 20) 
   const db = await getDb();
   if (period === "all") {
     const rows = await db
-      .select({ id: users.id, name: users.name, handle: users.handle, image: users.image, xp: users.xp, frame: users.frame })
+      .select({ id: users.id, name: users.name, handle: users.handle, image: users.image, xp: users.xp, frame: users.frame, provider: users.provider })
       .from(users)
       .where(and(eq(users.status, "active"), sql`${users.provider} <> 'system'`, sql`${users.xp} > 0`))
       .orderBy(desc(users.xp))
       .limit(limit);
-    return rows.map((r) => ({ ...r, points: r.xp, level: levelFor(r.xp).level }));
+    return rows.map(({ provider, ...r }) => ({ ...r, demo: provider === "seed", points: r.xp, level: levelFor(r.xp).level }));
   }
   const days = period === "week" ? 7 : 30;
-  const rows = rowsOf<{ id: string; name: string; handle: string; image: string | null; frame: string | null; xp: number; points: number }>(
+  const rows = rowsOf<{ id: string; name: string; handle: string; image: string | null; frame: string | null; provider: string; xp: number; points: number }>(
     await db.execute(sql`
-      select u.id, u.name, u.handle, u.image, u.frame, u.xp, sum(e.points)::int as points
+      select u.id, u.name, u.handle, u.image, u.frame, u.provider, u.xp, sum(e.points)::int as points
       from ${xpEvents} e join ${users} u on u.id = e.user_id
       where e.created_at > now() - make_interval(days => ${days}) and u.status = 'active' and u.provider <> 'system'
       group by u.id order by points desc, u.xp desc limit ${limit}`),
   );
-  return rows.map((r) => ({ ...r, level: levelFor(r.xp).level }));
+  return rows.map(({ provider, ...r }) => ({ ...r, demo: provider === "seed", level: levelFor(r.xp).level }));
 }
 
 /* ---------------- โหมดฝึกซ้อม ---------------- */

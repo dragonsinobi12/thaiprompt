@@ -11,9 +11,13 @@ export interface PostComment {
   handle: string;
   image: string | null;
   frame: string | null;
+  demo?: boolean;
   at: string;
   text: string;
   mine?: boolean;
+  /** จำนวนคนที่กดถูกใจ และผู้ชมกดถูกใจแล้วหรือยัง */
+  likes?: number;
+  liked?: boolean;
 }
 
 export interface Author {
@@ -23,6 +27,8 @@ export interface Author {
   image: string | null;
   level: number;
   official: boolean;
+  /** บัญชีจำลองจากข้อมูลทดสอบ */
+  demo?: boolean;
   frame: string | null;
 }
 

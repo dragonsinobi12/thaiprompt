@@ -163,6 +163,17 @@ export const comments = pgTable(
   (t) => [index("comments_post_idx").on(t.postId, t.createdAt), index("comments_user_idx").on(t.userId, t.createdAt)],
 );
 
+/** การกดถูกใจคอมเมนต์ (กดซ้ำ = ยกเลิก) */
+export const commentLikes = pgTable(
+  "comment_likes",
+  {
+    commentId: uuid("comment_id").notNull().references(() => comments.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId] })],
+);
+
 export const follows = pgTable(
   "follows",
   {
@@ -298,6 +309,23 @@ export const rateLimits = pgTable("rate_limits", {
   windowStart: ts("window_start").notNull(),
   count: integer("count").notNull(),
 });
+
+/**
+ * บัญชีกิจกรรมจำลอง (ข้อมูลทดสอบจากหน้า /admin): จำนวนคัดลอก/วิว/บันทึก/ดาวที่ "เพิ่มเข้าไป" ในแต่ละโพสต์ต่อวัน
+ * ใช้หักคืนให้ตัวเลขของโพสต์จริงกลับเป็นค่าเดิมเมื่อกด "ลบข้อมูลทดสอบ"
+ */
+export const demoLedger = pgTable(
+  "demo_ledger",
+  {
+    postId: text("post_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    copies: integer("copies").notNull().default(0),
+    views: integer("views").notNull().default(0),
+    bookmarks: integer("bookmarks").notNull().default(0),
+    ratings: integer("ratings").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.day] })],
+);
 
 export type User = typeof users.$inferSelect;
 export type Post = typeof posts.$inferSelect;

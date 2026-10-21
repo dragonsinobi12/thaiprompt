@@ -4,6 +4,7 @@ import { cache } from "react";
 import { getDb, type DB } from "@/lib/db";
 import {
   bookmarks,
+  commentLikes,
   comments,
   moderationLogs,
   postDailyStats,
@@ -64,6 +65,7 @@ export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number;
       image: r.aImage,
       level: levelFor(r.aXp ?? 0).level,
       official: r.aProvider === "system",
+      demo: r.aProvider === "seed",
       frame: r.aFrame,
     },
     status: r.status,
@@ -478,7 +480,22 @@ const relTime = (d: Date) => {
 export async function listComments(postId: string, viewer?: Viewer | null): Promise<PostComment[]> {
   const db = await getDb();
   const rows = await db
-    .select({ id: comments.id, body: comments.body, status: comments.status, createdAt: comments.createdAt, userId: comments.userId, name: users.name, handle: users.handle, image: users.image, frame: users.frame })
+    .select({
+      id: comments.id,
+      body: comments.body,
+      status: comments.status,
+      createdAt: comments.createdAt,
+      userId: comments.userId,
+      name: users.name,
+      handle: users.handle,
+      image: users.image,
+      frame: users.frame,
+      provider: users.provider,
+      likes: sql<number>`(select count(*)::int from ${commentLikes} l where l.comment_id = ${comments.id})`,
+      liked: viewer
+        ? sql<boolean>`exists (select 1 from ${commentLikes} l where l.comment_id = ${comments.id} and l.user_id = ${viewer.id})`
+        : sql<boolean>`false`,
+    })
     .from(comments)
     .innerJoin(users, eq(users.id, comments.userId))
     .where(
@@ -495,9 +512,12 @@ export async function listComments(postId: string, viewer?: Viewer | null): Prom
     handle: c.handle,
     image: c.image,
     frame: c.frame,
+    demo: c.provider === "seed",
     at: relTime(c.createdAt) + (c.status === "pending" ? " · รอตรวจ" : ""),
     text: c.body,
     mine: !!viewer && viewer.id === c.userId,
+    likes: Number(c.likes) || 0,
+    liked: !!c.liked,
   }));
 }
 
@@ -513,6 +533,20 @@ export async function addComment(user: User, postId: string, text: string) {
     await awardXp(user.id, "comment", c.id);
   }
   return { id: c.id, status };
+}
+
+/** กดถูกใจคอมเมนต์ / กดซ้ำเพื่อยกเลิก — คืนสถานะล่าสุดและจำนวนถูกใจ */
+export async function toggleCommentLike(user: User, commentId: string) {
+  const db = await getDb();
+  const [c] = await db.select({ id: comments.id, status: comments.status }).from(comments).where(eq(comments.id, commentId)).limit(1);
+  if (!c || c.status !== "published") throw notFound("ไม่พบความคิดเห็นนี้");
+  const removed = await db
+    .delete(commentLikes)
+    .where(and(eq(commentLikes.commentId, commentId), eq(commentLikes.userId, user.id)))
+    .returning({ id: commentLikes.commentId });
+  if (!removed.length) await db.insert(commentLikes).values({ commentId, userId: user.id }).onConflictDoNothing();
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(commentLikes).where(eq(commentLikes.commentId, commentId));
+  return { liked: !removed.length, likes: Number(n) };
 }
 
 export async function deleteComment(user: User & { isAdmin: boolean }, commentId: string) {

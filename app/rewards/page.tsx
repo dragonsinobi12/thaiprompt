@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/server/session";
 export const metadata: Metadata = { title: "รางวัล & อันดับ", description: "สะสม XP จากการแบ่งปันและฝึกเขียน Prompt เลื่อนเลเวล และรับรางวัล" };
 
 /** อันดับรายสัปดาห์ใช้ร่วมกันทุกคน แคช 60 วินาที (เท่ากับ /api/leaderboard) */
-const weekly = unstable_cache(() => leaderboard("week", 30), ["leaderboard-week-v1"], { revalidate: 60 });
+const weekly = unstable_cache(() => leaderboard("week", 30), ["leaderboard-week-v2"], { revalidate: 60 });
 
 /** เตรียมอันดับ + รายการรางวัลมาพร้อมหน้า → เปิดแล้วเห็นข้อมูลทันที ไม่ต้องรอโหลดอีกรอบบนมือถือ */
 export default async function RewardsPage() {

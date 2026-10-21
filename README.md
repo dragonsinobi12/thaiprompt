@@ -12,7 +12,7 @@ npm run dev                    # http://localhost:3000
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `npm test` | Unit + Integration test (46 กรณี) |
+| `npm test` | Unit + Integration test (47 กรณี) |
 | `.\perf\jmeter\run-all.ps1` | Load test อัตโนมัติด้วย JMeter (ดู [`docs/PERFORMANCE_TEST.md`](docs/PERFORMANCE_TEST.md)) |
 | `npm run perf` | Performance test รายรายการด้วย autocannon (รัน `npm run build && npm start` ก่อน) |
 | `npm run db:generate` | สร้างไฟล์ migration หลังแก้ `lib/db/schema.ts` |
@@ -20,7 +20,7 @@ npm run dev                    # http://localhost:3000
 | `npm run db:seed:demo` | ใส่ผู้ใช้ทดสอบ + กิจกรรมจำลอง (เฉพาะฐานข้อมูลทดสอบ) |
 | `npm run make-admin -- <handle>` | ตั้งผู้ใช้เป็นผู้ดูแล |
 
-**Deploy:** ดู [`docs/DEPLOY_VERCEL_NEON.md`](docs/DEPLOY_VERCEL_NEON.md)
+**Deploy:** ดู [`docs/DEPLOY_VERCEL_NEON.md`](docs/DEPLOY_VERCEL_NEON.md) · **ข้อมูลทดสอบ + วิธีเข้า Admin:** ดู [`docs/DEMO_DATA.md`](docs/DEMO_DATA.md)
 
 ## สิ่งที่ทำในรอบนี้ (ตามแผน 17 ข้อ)
 | # | รายการ | ที่อยู่ในโค้ด |

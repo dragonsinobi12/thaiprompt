@@ -3,16 +3,18 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, ExternalLink, Flag, Pencil, Share2, Sparkles, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, ExternalLink, Flag, Heart, Maximize2, Pencil, Share2, Sparkles, Star, Trash2 } from "lucide-react";
 import type { PostComment, PostView } from "@/lib/data";
 import { diffLabel } from "@/lib/format";
 import { professionById } from "@/lib/professions";
 import { apiFetch } from "@/lib/client/api";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { CopyButton } from "@/components/copy-button";
 import { PostCover } from "@/components/post-cover";
+import { ImageLightbox } from "@/components/image-lightbox";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -63,6 +65,22 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
   const [reason, setReason] = useState("illegal");
   const [detail, setDetail] = useState("");
   const [hover, setHover] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const realImage = p.image && !imgFailed ? p.image : null;
+
+  /** ถูกใจคอมเมนต์ / กดซ้ำเพื่อยกเลิก (อัปเดตทันที แล้วใช้ค่าจริงจากเซิร์ฟเวอร์) */
+  const likeComment = async (c: PostComment) => {
+    if (!requireLogin("การกดถูกใจความคิดเห็น")) return;
+    const flip = (list: PostComment[] | null, liked: boolean, likes: number) => list?.map((x) => (x.id === c.id ? { ...x, liked, likes } : x)) ?? list;
+    setComments((l) => flip(l, !c.liked, (c.likes ?? 0) + (c.liked ? -1 : 1)));
+    try {
+      const r = await apiFetch<{ liked: boolean; likes: number }>(`/api/comments/${c.id}/like`, { method: "POST", body: {} });
+      setComments((l) => flip(l, r.liked, r.likes));
+    } catch {
+      setComments((l) => flip(l, !!c.liked, c.likes ?? 0));
+    }
+  };
 
   const loadComments = () => apiFetch<PostComment[]>(`/api/posts/${p.id}/comments`, { quiet: true }).then(setComments).catch(() => setComments([]));
 
@@ -145,15 +163,27 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
       )}
 
       <article className={cn(panel, "w-full max-w-[860px] overflow-hidden !p-0")}>
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-secondary sm:aspect-[16/7]">
-          <PostCover post={p} priority showSnippet={false} />
-          <div className="absolute inset-0 bg-gradient-to-t from-card/40 via-transparent to-transparent" />
-          {!p.image && (
+        {realImage ? (
+          // รูปผลลัพธ์จริง: แสดงทั้งรูปตามสัดส่วนจริง (ไม่ครอป) กดเพื่อดูเต็มจอ
+          <figure className="relative bg-[#0c100f]">
+            <button type="button" onClick={() => setZoom(true)} className="group block w-full cursor-zoom-in" aria-label="ดูรูปผลลัพธ์แบบเต็มจอ">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={realImage} alt={`ตัวอย่างผลลัพธ์: ${p.title}`} onError={() => setImgFailed(true)} className="mx-auto block h-auto max-h-[78vh] w-auto max-w-full" />
+              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-full bg-black/60 p-2 text-[12px] font-medium text-white opacity-90 transition-opacity group-hover:opacity-100 sm:bottom-3 sm:right-3 sm:px-3 sm:py-1.5">
+                <Maximize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">ดูเต็มจอ</span>
+              </span>
+            </button>
+          </figure>
+        ) : (
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-secondary sm:aspect-[16/7]">
+            <PostCover post={{ ...p, image: null }} priority showSnippet={false} />
+            <div className="absolute inset-0 bg-gradient-to-t from-card/40 via-transparent to-transparent" />
             <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-medium text-white">
               ภาพประกอบหมวด {p.cat} · ผู้เขียนไม่ได้แนบรูปผลลัพธ์
             </span>
-          )}
-        </div>
+          </div>
+        )}
+        {zoom && realImage && <ImageLightbox src={realImage} alt={`ตัวอย่างผลลัพธ์: ${p.title}`} onClose={() => setZoom(false)} />}
         <div className="p-5 sm:p-7">
           <div className="relative mb-2 flex flex-wrap items-center gap-2">
             <span className={cn("inline-flex items-center gap-1 py-0.5 text-[11.5px] font-bold tracking-wide", meta.text)}>
@@ -187,6 +217,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
                 <b className="flex flex-wrap items-center gap-1.5 text-[15px]">
                   {p.author.name}
                   {p.author.official ? <BadgeCheck className="h-4 w-4 text-primary" aria-label="บัญชีทางการ" /> : <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-bold text-primary">Lv.{p.author.level}</span>}
+                  {p.author.demo && <DemoBadge long />}
                 </b>
                 <small className="text-xs text-muted-foreground">เผยแพร่ {new Date(p.createdAt).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })}</small>
               </div>
@@ -283,8 +314,23 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
               <div key={c.id} className="flex gap-3">
                 <Avatar name={c.who} src={c.image} frame={c.frame} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/u/${c.handle}`} className="text-sm font-bold hover:underline">{c.who}</Link> <time className="ml-1.5 text-xs text-muted-foreground">{c.at}</time>
+                  <Link href={`/u/${c.handle}`} className="text-sm font-bold hover:underline">{c.who}</Link> {c.demo && <DemoBadge className="align-middle" />} <time className="ml-1.5 text-xs text-muted-foreground">{c.at}</time>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[14.5px] text-foreground/85">{c.text}</p>
+                  {!c.at.includes("รอตรวจ") && (
+                    <button
+                      type="button"
+                      onClick={() => void likeComment(c)}
+                      aria-pressed={!!c.liked}
+                      aria-label={c.liked ? "ยกเลิกถูกใจความคิดเห็นนี้" : "ถูกใจความคิดเห็นนี้"}
+                      className={cn(
+                        "-ml-1.5 mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[12.5px] font-medium transition-colors",
+                        c.liked ? "text-rose-500" : "text-muted-foreground hover:text-rose-500",
+                      )}
+                    >
+                      <Heart className={cn("h-3.5 w-3.5 transition-transform", c.liked && "scale-110 fill-current")} />
+                      {c.likes ? c.likes : "ถูกใจ"}
+                    </button>
+                  )}
                 </div>
                 {(c.mine || isAdmin) && (
                   <button

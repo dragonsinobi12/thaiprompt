@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Ban, BookOpen, Check, ClipboardList, Flag, Gift, KeyRound, Loader2, MessageSquare, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, Ban, BookOpen, Check, ClipboardList, Flag, FlaskConical, Gift, KeyRound, Loader2, MessageSquare, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
 import type { PostView } from "@/lib/data";
 import type { ModerationResult } from "@/lib/db/schema";
 import { apiFetch } from "@/lib/client/api";
@@ -52,7 +52,7 @@ function Reasons({ m }: { m: ModerationResult | null | undefined }) {
 export function AdminDashboard() {
   const [q, setQ] = useState<Queue | null>(null);
   const [logs, setLogs] = useState<Log[]>([]);
-  const [tab, setTab] = useState<"posts" | "reports" | "comments" | "claims" | "logs" | "users">("posts");
+  const [tab, setTab] = useState<"posts" | "reports" | "comments" | "claims" | "logs" | "users" | "demo">("posts");
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [banHandle, setBanHandle] = useState("");
   const { toast } = useApp();
@@ -86,6 +86,7 @@ export function AdminDashboard() {
     ["claims", Gift, "รางวัล", q.claims.filter((c) => c.status === "pending").length],
     ["users", Ban, "ผู้ใช้", 0],
     ["logs", BookOpen, "บันทึก", 0],
+    ["demo", FlaskConical, "ข้อมูลทดสอบ", 0],
   ] as const;
 
   return (
@@ -217,6 +218,8 @@ export function AdminDashboard() {
         </div>
       )}
 
+      {tab === "demo" && <DemoPanel onChange={load} />}
+
       {tab === "logs" && (
         <div className="glass overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-[13px]">
@@ -234,6 +237,78 @@ export function AdminDashboard() {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+type DemoStatus = { users: number; posts: number; withImage: number; ledger: number; plannedPosts: number; plannedUsers: number; postIds: string[] };
+
+/** สร้าง/ลบข้อมูลทดสอบ (ผู้ใช้จำลอง + Prompt สร้างภาพ + กิจกรรมจำลอง) */
+function DemoPanel({ onChange }: { onChange: () => void }) {
+  const [st, setSt] = useState<DemoStatus | null>(null);
+  const [busy, setBusy] = useState<"seed" | "clear" | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const { toast } = useApp();
+  const load = useCallback(() => apiFetch<DemoStatus>("/api/admin/demo").then(setSt).catch(() => {}), []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const run = async (kind: "seed" | "clear") => {
+    setBusy(kind);
+    try {
+      if (kind === "seed") {
+        const r = await apiFetch<{ stats: { users: number; posts: number; images: number; ratings: number; comments: number; copies: number } }>("/api/admin/demo", { method: "POST", body: {} });
+        toast(`สร้างแล้ว: ผู้ใช้จำลอง ${r.stats.users} · โพสต์ ${r.stats.posts} (มีรูป ${r.stats.images}) · ดาว ${r.stats.ratings} · คอมเมนต์ ${r.stats.comments}`);
+      } else {
+        const r = await apiFetch<{ removedUsers: number; removedPosts: number }>("/api/admin/demo", { method: "DELETE" });
+        toast(`ลบผู้ใช้จำลอง ${r.removedUsers} บัญชี และโพสต์ ${r.removedPosts} โพสต์แล้ว`);
+      }
+      setConfirm(false);
+      await load();
+      onChange();
+    } catch {}
+    setBusy(null);
+  };
+
+  return (
+    <div className="glass max-w-2xl space-y-4 rounded-2xl p-5">
+      <div>
+        <p className="flex items-center gap-2 font-display text-lg font-bold"><FlaskConical className="h-5 w-5 text-gold" /> ข้อมูลทดสอบ</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          สร้างผู้ใช้จำลอง {st?.plannedUsers ?? 30} บัญชี + Prompt สร้างภาพ {st?.plannedPosts ?? 18} โพสต์ ({st?.postIds[0]}–{st?.postIds.at(-1)}) พร้อมดาว บันทึก คอมเมนต์ คัดลอก และยอดวิวย้อนหลัง 14 วัน
+          โดยเทน้ำหนักไปที่ Prompt สร้างภาพ ทุกบัญชีมีป้าย “จำลอง” บนหน้าเว็บ
+        </p>
+      </div>
+      {st && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[["ผู้ใช้จำลอง", st.users], ["โพสต์จำลอง", st.posts], ["มีรูปผลลัพธ์", `${st.withImage}/${st.posts || st.plannedPosts}`], ["รายการยอดที่เพิ่ม", st.ledger]].map(([k, v]) => (
+            <div key={k as string} className="rounded-xl border border-border bg-background/50 p-3">
+              <p className="text-[11.5px] text-muted-foreground">{k}</p>
+              <p className="font-display text-xl font-bold">{v}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => run("seed")} disabled={!!busy}>
+          {busy === "seed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
+          {st?.users ? "สร้างใหม่ทั้งชุด" : "สร้างข้อมูลทดสอบ"}
+        </Button>
+        {!confirm ? (
+          <Button variant="outline" onClick={() => setConfirm(true)} disabled={!!busy || !st?.users}><Trash2 className="h-4 w-4" /> ลบข้อมูลทดสอบทั้งหมด</Button>
+        ) : (
+          <>
+            <Button variant="outline" className="border-destructive/60 text-destructive" onClick={() => run("clear")} disabled={!!busy}>{busy === "clear" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} ยืนยันลบ</Button>
+            <Button variant="ghost" onClick={() => setConfirm(false)} disabled={!!busy}>ยกเลิก</Button>
+          </>
+        )}
+      </div>
+      <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+        <li>กด “สร้างใหม่ทั้งชุด” ซ้ำได้ ระบบจะลบชุดเดิมก่อนเสมอ ตัวเลขจึงไม่ซ้อนกัน</li>
+        <li>ลบแล้ว: ผู้ใช้จำลอง โพสต์ ดาว บันทึก คอมเมนต์ การติดตาม ถูกลบทั้งหมด และยอดคัดลอก/วิวที่เพิ่มให้โพสต์จริงถูกหักคืน</li>
+        <li>รูปผลลัพธ์: วางไฟล์ {st?.postIds[0]}.webp … ที่ public/images/posts แล้ว deploy — รูปจะผูกกับโพสต์เองตอน build</li>
+      </ul>
     </div>
   );
 }

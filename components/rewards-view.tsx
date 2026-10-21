@@ -7,11 +7,12 @@ import { LEVELS, levelFor, XP_RULES } from "@/lib/rewards";
 import { apiFetch } from "@/lib/client/api";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 
-type Row = { id: string; name: string; handle: string; image: string | null; frame?: string | null; points: number; level: number };
+type Row = { id: string; name: string; handle: string; image: string | null; frame?: string | null; demo?: boolean; points: number; level: number };
 type Reward = { id: string; title: string; description: string; kind: string; icon: string; minLevel: number; available: boolean; claim: string | null; sponsor: string | null };
 
 const ICON = { sprout: Sprout, award: Award, sparkles: Sparkles, crown: Crown, gift: Gift } as const;
@@ -136,7 +137,7 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
                   </span>
                   <Link href={`/u/${r.handle}`} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
                     <Avatar name={r.name} src={r.image} frame={r.frame} className="h-9 w-9" />
-                    <span className="min-w-0"><b className="block truncate text-sm">{r.name}</b><small className="text-xs text-muted-foreground">Lv.{r.level} · @{r.handle}</small></span>
+                    <span className="min-w-0"><b className="flex min-w-0 items-center gap-1.5 text-sm"><span className="truncate">{r.name}</span>{r.demo && <DemoBadge />}</b><small className="text-xs text-muted-foreground">Lv.{r.level} · @{r.handle}</small></span>
                   </Link>
                   <b className="shrink-0 text-sm text-primary">{r.points.toLocaleString()} XP</b>
                 </li>
