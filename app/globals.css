@@ -126,3 +126,7 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+/* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว: ปิดแอนิเมชันตกแต่ง */
+@media (prefers-reduced-motion: reduce) {
+  .animate-flicker, .animate-fade-up { animation: none; }
+}

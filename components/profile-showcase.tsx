@@ -98,8 +98,12 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
   return (
     <div>
       {/* ---------- ส่วนหัวโปรไฟล์ ---------- */}
-      <header className="mb-8 flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-center sm:gap-6 sm:text-left">
-        <div className="relative mb-3 grid sm:mb-0">
+      {/*
+        ส่วนหัวโปรไฟล์ — ออกแบบให้อยู่กึ่งกลางบนมือถือเสมอ ไม่ว่าเนื้อหาจะยาว/สั้น/มีหรือไม่มี:
+        ชื่อยาวตัดบรรทัดได้, ปุ่มติดตามอยู่กลางพอดี (ปุ่มแชร์มีช่องว่างคู่ฝั่งซ้าย), สถิติเป็นตาราง 2×2 ขนาดเท่ากัน
+      */}
+      <header className="mb-8 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:justify-center sm:gap-7 sm:text-left">
+        <div className="relative grid shrink-0">
           {profile.frame ? (
             <Avatar name={profile.name} src={profile.image} frame={profile.frame} className="h-28 w-28 text-3xl [--frame-width:4px]" />
           ) : (
@@ -114,51 +118,60 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground shadow">Lv.{profile.level.level}</span>
           )}
         </div>
-        <div className="min-w-0">
-          <h1 className="flex items-center justify-center gap-1.5 font-display text-[28px] font-bold leading-tight sm:justify-start">
+        <div className="flex w-full min-w-0 max-w-xl flex-col items-center sm:items-start">
+          <h1 className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 font-display text-[26px] font-bold leading-tight [overflow-wrap:anywhere] sm:justify-start sm:text-[28px]">
             {profile.name}
-            {profile.official && <BadgeCheck className="h-6 w-6 text-primary" aria-label="บัญชีทางการ" />}
+            {profile.official && <BadgeCheck className="h-6 w-6 shrink-0 text-primary" aria-label="บัญชีทางการ" />}
           </h1>
           {profile.demo && (
-            <p className="mx-auto my-1.5 flex w-fit items-center gap-1.5 rounded-xl border border-dashed border-gold/60 bg-gold/10 px-3 py-1 text-[12.5px] font-medium text-gold sm:mx-0">
-              <DemoBadge className="border-0 bg-transparent px-0" /> บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง ผลงานและตัวเลขในหน้านี้เป็นข้อมูลทดสอบ
+            <p className="mt-2 flex max-w-md items-start gap-1.5 rounded-xl border border-dashed border-gold/60 bg-gold/10 px-3 py-1.5 text-left text-[12.5px] font-medium leading-snug text-gold">
+              <DemoBadge className="mt-px border-0 bg-transparent px-0" />
+              <span>บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง ผลงานและตัวเลขในหน้านี้เป็นข้อมูลทดสอบ</span>
             </p>
           )}
-          <p className="text-[14px] text-muted-foreground">
-            @{profile.handle}
-            {prof && <> · {prof.label}</>}
-            {!profile.official && <> · {profile.level.name}</>}
+          <p className="mt-1.5 flex max-w-full flex-wrap justify-center gap-x-1.5 text-[14px] text-muted-foreground [overflow-wrap:anywhere] sm:justify-start">
+            <span>@{profile.handle}</span>
+            {prof && <span>· {prof.label}</span>}
+            {!profile.official && <span>· {profile.level.name}</span>}
           </p>
-          <div className="mt-3 flex items-center justify-center gap-2 sm:justify-start">
+          <div className="mt-3 grid w-full max-w-[18rem] grid-cols-[2.5rem_1fr_2.5rem] items-center gap-2 sm:flex sm:w-auto sm:max-w-none">
+            <span aria-hidden className="sm:hidden" />
             {isMe ? (
-              <Link href="/settings" className={buttonVariants({ variant: "outline", className: "h-10 min-w-[150px]" })}><Settings className="h-4 w-4" /> แก้ไขโปรไฟล์</Link>
+              <Link href="/settings" className={buttonVariants({ variant: "outline", className: "h-10 w-full sm:w-auto sm:min-w-[150px]" })}><Settings className="h-4 w-4" /> แก้ไขโปรไฟล์</Link>
             ) : (
               <button
                 type="button"
                 onClick={follow}
                 aria-pressed={profile.isFollowing}
                 className={cn(
-                  "inline-flex h-10 min-w-[150px] items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors",
+                  "inline-flex h-10 w-full items-center sm:w-auto sm:min-w-[150px] justify-center rounded-full px-5 text-sm font-semibold transition-colors",
                   profile.isFollowing ? "border border-border hover:border-destructive/60 hover:text-destructive" : "bg-foreground text-background hover:bg-foreground/85",
                 )}
               >
                 {profile.isFollowing ? "กำลังติดตาม" : "ติดตาม"}
               </button>
             )}
-            <Button variant="ghost" size="icon" onClick={share} aria-label="แชร์โปรไฟล์"><Share2 className="h-[18px] w-[18px]" /></Button>
+            <Button variant="ghost" size="icon" onClick={share} aria-label="แชร์โปรไฟล์" className="justify-self-center"><Share2 className="h-[18px] w-[18px]" /></Button>
           </div>
-          <p className="mt-3 text-[13.5px] text-muted-foreground">
-            <b className="text-foreground">{nf(profile.stats.followers)}</b> ผู้ติดตาม <span className="mx-1.5">|</span>
-            <b className="text-foreground">{nf(profile.stats.copies)}</b> ครั้งที่ถูกคัดลอก <span className="mx-1.5">|</span>
-            <b className="text-foreground">{profile.stats.published}</b> ผลงาน
-            {profile.stats.ratingCount > 0 && (<><span className="mx-1.5">|</span><b className="text-foreground">{profile.stats.avgRating.toFixed(1)}</b> ★ เฉลี่ย</>)}
-          </p>
-          {profile.bio && <p className="mt-2 max-w-md text-[14px]">{profile.bio}</p>}
+          <dl className="mt-4 grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:max-w-none sm:flex-wrap sm:gap-x-6 sm:gap-y-1">
+            {([
+              [nf(profile.stats.followers), "ผู้ติดตาม"],
+              [nf(profile.stats.copies), "ครั้งที่ถูกคัดลอก"],
+              [nf(profile.stats.published), "ผลงาน"],
+              [profile.stats.ratingCount > 0 ? `${profile.stats.avgRating.toFixed(1)} ★` : "–", "คะแนนเฉลี่ย"],
+            ] as const).map(([v, l]) => (
+              <div key={l} className="flex flex-col-reverse items-center rounded-xl border border-border/70 bg-background/50 px-2 py-2 sm:flex-row-reverse sm:items-baseline sm:gap-1 sm:border-0 sm:bg-transparent sm:p-0">
+                <dt className="text-[12.5px] text-muted-foreground">{l}</dt>
+                <dd className="font-display text-[17px] font-bold leading-tight sm:text-[15px]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {profile.bio && <p className="mt-3 max-w-md whitespace-pre-line text-[14px] [overflow-wrap:anywhere]">{profile.bio}</p>}
         </div>
       </header>
 
       {!profile.official && (earned.length > 0 || profile.rewards.length > 0) && (
-        <div className="mb-6 flex flex-wrap justify-center gap-2">
+        <div className="mx-auto mb-6 flex max-w-2xl flex-wrap justify-center gap-2">
           {earned.map((b) => (
             <span key={b.id} title={b.desc} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[12.5px] font-semibold text-gold"><Award className="h-3.5 w-3.5" /> {b.label}</span>
           ))}
