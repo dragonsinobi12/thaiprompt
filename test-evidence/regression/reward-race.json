@@ -1,0 +1,32 @@
+{
+  "title": "การรับรางวัลจำนวนจำกัดพร้อมกัน (race condition)",
+  "date": "2026-10-27",
+  "test": "tests/hardening.test.ts › limited rewards are claimed atomically",
+  "scenario": "ผู้ใช้ 10 คนกดรับรางวัลที่มี stock = 3 พร้อมกัน",
+  "runs": [
+    {
+      "version": "โค้ดเดิม (ก่อนแก้)",
+      "case": "10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0",
+      "status": "failed",
+      "message": "AssertionError: expected 10 to be 3 // Object.is equality"
+    },
+    {
+      "version": "โค้ดเดิม (ก่อนแก้)",
+      "case": "claiming twice does not consume stock",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "version": "โค้ดใหม่ (transaction + ลด stock แบบมีเงื่อนไข)",
+      "case": "10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0",
+      "status": "passed",
+      "message": ""
+    },
+    {
+      "version": "โค้ดใหม่ (transaction + ลด stock แบบมีเงื่อนไข)",
+      "case": "claiming twice does not consume stock",
+      "status": "passed",
+      "message": ""
+    }
+  ]
+}

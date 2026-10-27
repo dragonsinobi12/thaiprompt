@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Ban, BookOpen, Check, ClipboardList, Flag, FlaskConical, Gift, KeyRound, Loader2, MessageSquare, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
+import { Activity, AlertTriangle, Ban, BookOpen, Bug, Check, ClipboardList, Flag, FlaskConical, Gift, KeyRound, Loader2, MessageSquare, RefreshCw, ShieldCheck, Trash2, X } from "lucide-react";
 import type { PostView } from "@/lib/data";
 import type { ModerationResult } from "@/lib/db/schema";
 import { apiFetch } from "@/lib/client/api";
@@ -14,7 +14,7 @@ import { PostCover } from "@/components/post-cover";
 import { TYPE_META } from "@/components/type-meta";
 
 interface Queue {
-  overview: { users: number; posts: Record<string, number>; openReports: number; pendingComments: number; pendingClaims: number; openaiEnabled: boolean; blobEnabled: boolean };
+  overview: { users: number; posts: Record<string, number>; openReports: number; pendingComments: number; pendingClaims: number; openErrors: number; alertsEnabled: boolean; cronEnabled: boolean; openaiEnabled: boolean; blobEnabled: boolean };
   pending: PostView[];
   reports: { id: string; reason: string; detail: string | null; createdAt: string; postId: string | null; postTitle: string | null; postStatus: string | null; reporter: string | null }[];
   comments: { id: string; body: string; postId: string; moderation: ModerationResult | null; createdAt: string; author: string | null }[];
@@ -52,7 +52,7 @@ function Reasons({ m }: { m: ModerationResult | null | undefined }) {
 export function AdminDashboard() {
   const [q, setQ] = useState<Queue | null>(null);
   const [logs, setLogs] = useState<Log[]>([]);
-  const [tab, setTab] = useState<"posts" | "reports" | "comments" | "claims" | "logs" | "users" | "demo">("posts");
+  const [tab, setTab] = useState<"posts" | "reports" | "comments" | "claims" | "logs" | "users" | "demo" | "errors">("posts");
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [banHandle, setBanHandle] = useState("");
   const { toast } = useApp();
@@ -85,6 +85,7 @@ export function AdminDashboard() {
     ["comments", MessageSquare, "ความคิดเห็น", q.comments.length],
     ["claims", Gift, "รางวัล", q.claims.filter((c) => c.status === "pending").length],
     ["users", Ban, "ผู้ใช้", 0],
+    ["errors", Bug, "ข้อผิดพลาด", o.openErrors],
     ["logs", BookOpen, "บันทึก", 0],
     ["demo", FlaskConical, "ข้อมูลทดสอบ", 0],
   ] as const;
@@ -220,6 +221,8 @@ export function AdminDashboard() {
 
       {tab === "demo" && <DemoPanel onChange={load} />}
 
+      {tab === "errors" && <ErrorsPanel alertsEnabled={o.alertsEnabled} cronEnabled={o.cronEnabled} onChange={load} />}
+
       {tab === "logs" && (
         <div className="glass overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-[13px]">
@@ -235,6 +238,86 @@ export function AdminDashboard() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type ErrorItem = { id: string; source: string; message: string; stack: string | null; path: string | null; method: string | null; count: number; resolved: boolean; firstSeen: string; lastSeen: string };
+type Maint = { rateLimitsDeleted: number; orphanUploadsDeleted: number; blobFilesDeleted: number; errorEventsPruned: number; ms: number };
+const SOURCE_TH: Record<string, string> = { api: "API", render: "หน้าเว็บ", client: "เบราว์เซอร์", cron: "งานตามรอบ" };
+
+/** ข้อผิดพลาดของระบบ (error monitoring) + ปุ่มรันงานบำรุงรักษา */
+function ErrorsPanel({ alertsEnabled, cronEnabled, onChange }: { alertsEnabled: boolean; cronEnabled: boolean; onChange: () => void }) {
+  const [items, setItems] = useState<ErrorItem[] | null>(null);
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [maint, setMaint] = useState<Maint | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useApp();
+  const load = useCallback(() => apiFetch<{ items: ErrorItem[] }>(`/api/admin/errors${all ? "?all=1" : ""}`).then((r) => setItems(r.items)).catch(() => {}), [all]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const resolve = async (id: string, resolved: boolean) => {
+    try {
+      await apiFetch(`/api/admin/errors/${id}`, { body: { resolved } });
+      toast(resolved ? "ทำเครื่องหมายว่าแก้แล้ว" : "เปิดใหม่แล้ว");
+      await load();
+      onChange();
+    } catch {}
+  };
+  const runMaint = async () => {
+    setBusy(true);
+    try {
+      const r = await apiFetch<Maint>("/api/admin/maintenance", { body: {} });
+      setMaint(r);
+      toast("รันงานบำรุงรักษาแล้ว");
+    } catch {}
+    setBusy(false);
+  };
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold", alertsEnabled ? "bg-type-prompt/15 text-type-prompt" : "bg-secondary text-muted-foreground")}>
+          <Activity className="h-3.5 w-3.5" /> แจ้งเตือนทันที: {alertsEnabled ? "เปิด (ALERT_WEBHOOK_URL)" : "ยังไม่ตั้ง ALERT_WEBHOOK_URL"}
+        </span>
+        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold", cronEnabled ? "bg-type-prompt/15 text-type-prompt" : "bg-gold/15 text-gold")}>
+          งานล้างข้อมูลรายวัน: {cronEnabled ? "เปิด (Vercel Cron)" : "ยังไม่ตั้ง CRON_SECRET"}
+        </span>
+        <label className="ml-auto inline-flex items-center gap-1.5 text-muted-foreground"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> แสดงที่แก้แล้ว</label>
+        <Button variant="outline" size="sm" onClick={runMaint} disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} รันงานบำรุงรักษาตอนนี้</Button>
+      </div>
+      {maint && (
+        <p className="rounded-xl border border-border bg-background/50 p-3 text-[13px]">
+          ล้าง rate_limits {maint.rateLimitsDeleted} แถว · ลบรูปที่ไม่ได้ใช้ {maint.orphanUploadsDeleted} รูป (ไฟล์ใน Blob {maint.blobFilesDeleted}) · ลบบันทึกข้อผิดพลาดเก่า {maint.errorEventsPruned} · {maint.ms} ms
+        </p>
+      )}
+      {!items ? (
+        <div className="grid h-24 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+      ) : !items.length ? (
+        <Empty text="ไม่มีข้อผิดพลาดค้างอยู่ 🎉" />
+      ) : (
+        <div className="space-y-2">
+          {items.map((e) => (
+            <div key={e.id} className={cn("glass rounded-2xl p-4", e.resolved && "opacity-60")}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11.5px] text-muted-foreground">
+                    <span className="mr-1.5 rounded-full bg-destructive/15 px-2 py-0.5 font-semibold text-destructive">{SOURCE_TH[e.source] ?? e.source}</span>
+                    {e.method} {e.path} · เกิด {e.count.toLocaleString()} ครั้ง · ล่าสุด {new Date(e.lastSeen).toLocaleString("th-TH")}
+                  </p>
+                  <p className="mt-1 break-words font-mono text-[12.5px]">{e.message}</p>
+                </div>
+                <div className="flex gap-1.5">
+                  {e.stack && <Button variant="ghost" size="sm" onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? "ซ่อน stack" : "ดู stack"}</Button>}
+                  <Button variant="outline" size="sm" onClick={() => resolve(e.id, !e.resolved)}>{e.resolved ? "เปิดใหม่" : <><Check className="h-4 w-4" /> แก้แล้ว</>}</Button>
+                </div>
+              </div>
+              {open === e.id && e.stack && <pre className="mt-2 max-h-64 overflow-auto rounded-xl bg-background/70 p-3 text-[11px] leading-relaxed">{e.stack}</pre>}
+            </div>
+          ))}
         </div>
       )}
     </div>

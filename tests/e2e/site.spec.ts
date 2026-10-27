@@ -1,0 +1,143 @@
+import { expect, test } from "@playwright/test";
+import { autoDismissPicker, evidence, expectNoHorizontalScroll, loginDemo, watchConsole } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await autoDismissPicker(page);
+});
+
+/* ---------- ผู้เยี่ยมชม (ไม่สร้างข้อมูล รันกับเว็บจริงได้: --grep @readonly) ---------- */
+
+test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด @readonly", async ({ page }, info) => {
+  const errors = watchConsole(page);
+  const t0 = Date.now();
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /ThaiPrompt — หน้าแรก/ }).first()).toBeVisible();
+  const cards = page.locator('a[href^="/post/"]');
+  await expect(cards.first()).toBeVisible();
+  info.annotations.push({ type: "load-ms", description: String(Date.now() - t0) });
+  expect(await cards.count()).toBeGreaterThan(3);
+  await expectNoHorizontalScroll(page);
+  await evidence(page, info, "home");
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  const box = page.getByLabel("ค้นหา Prompt").first();
+  await box.fill("สรุป");
+  await box.press("Enter");
+  await expect(page.locator('a[href^="/post/"]').first()).toBeVisible();
+  await evidence(page, info, "search");
+});
+
+test("E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ @readonly", async ({ page, context }, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const first = page.locator('a[href^="/post/"]').first();
+  const href = await first.getAttribute("href");
+  await page.goto(href!);
+  await expect(page.locator("h1").first()).toBeVisible();
+  const copy = page.getByRole("button", { name: /คัดลอก/ }).first();
+  await copy.click();
+  await expect(page.getByText(/คัดลอกแล้ว/).first()).toBeVisible();
+  await evidence(page, info, "post-copied");
+  const zoom = page.getByRole("button", { name: "ดูรูปผลลัพธ์แบบเต็มจอ" });
+  if (await zoom.count()) {
+    await zoom.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    // รูปต้องอยู่ในจอทั้งหมด (เคยเป็นบั๊กรูปตกขอบ)
+    const box = await dialog.locator("img").first().boundingBox();
+    const vp = page.viewportSize()!;
+    expect(box && box.y >= 0 && box.y + box.height <= vp.height + 1).toBeTruthy();
+    await evidence(page, info, "lightbox");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+});
+
+test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @readonly", async ({ page }, info) => {
+  await page.goto("/trending");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("วันนี้ใช้ Prompt อะไรดี");
+  await expect(page.locator('a[href^="/post/"]').first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await evidence(page, info, "trending");
+});
+
+test("E2E-05 หน้ารางวัลและอันดับ @readonly", async ({ page }, info) => {
+  await page.goto("/rewards");
+  await expect(page.getByText(/เลเวล|XP/).first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await evidence(page, info, "rewards");
+});
+
+test("E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ @readonly", async ({ page }, info) => {
+  await page.goto("/create");
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("button", { name: /Google|Facebook|LINE|เข้าสู่ระบบ/ }).first()).toBeVisible();
+  await evidence(page, info, "login-required");
+});
+
+test("E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที @readonly", async ({ page }, info) => {
+  await page.goto("/practice");
+  const area = page.locator("textarea").first();
+  await area.fill("คุณคือแอดมินร้านกาแฟ ช่วยเขียนประกาศถึงลูกค้า [รายละเอียด] ไม่เกิน 5 บรรทัด ห้ามใช้คำหยาบ");
+  await page.getByRole("button", { name: "ตรวจ Prompt ของฉัน" }).click();
+  await expect(page.getByText("พบในข้อความของคุณแล้ว").first()).toBeVisible();
+  await evidence(page, info, "practice");
+});
+
+/* ---------- สมาชิก (สร้างข้อมูล — ทดสอบในเครื่อง/CI เท่านั้น) ---------- */
+
+test("E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่", async ({ page }, info) => {
+  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  await loginDemo(page, `e2e ${stamp}`);
+  await page.goto("/create");
+  await page.getByRole("button", { name: /^Prompt/ }).first().click();
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.locator("#cTitle").fill(`สรุปรายงานประชุม E2E ${stamp}`);
+  await page.locator("#cBody").fill("คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อย่อยไม่เกิน 7 ข้อ ห้ามเพิ่มข้อมูลที่ไม่มี");
+  await evidence(page, info, "wizard-content");
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
+  await page.getByRole("radiogroup", { name: "หมวดหมู่การใช้งาน" }).getByRole("radio").first().click();
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio").first().click();
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await evidence(page, info, "wizard-review");
+  await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
+  await page.waitForURL(/\/post\//, { timeout: 30_000 });
+  await expect(page.getByText(`สรุปรายงานประชุม E2E ${stamp}`).first()).toBeVisible();
+  await evidence(page, info, "published");
+});
+
+test("E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ", async ({ page }, info) => {
+  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  await loginDemo(page, `e2e pii ${stamp}`);
+  await page.goto("/create");
+  await page.getByRole("button", { name: /^Prompt/ }).first().click();
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.locator("#cTitle").fill(`ข้อความติดต่อลูกค้า ${stamp}`);
+  await page.locator("#cBody").fill("คุณคือแอดมินร้าน ช่วยเขียนข้อความถึงลูกค้า ให้โทรกลับที่ 0812345678 ห้ามใช้คำหยาบ");
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
+  await page.getByRole("radiogroup", { name: "หมวดหมู่การใช้งาน" }).getByRole("radio").first().click();
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio").first().click();
+  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
+  await expect(page.getByText("ส่งให้ผู้ดูแลตรวจแล้ว")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/ข้อมูลส่วนบุคคล|เบอร์โทร/).first()).toBeVisible();
+  await evidence(page, info, "pending-review");
+});
+
+test("E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้", async ({ page }, info) => {
+  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  await loginDemo(page, `e2e rate ${stamp}`);
+  await page.goto("/post/p1");
+  await page.getByRole("button", { name: "5 ดาว" }).click();
+  await expect(page.getByText(/ให้คะแนนแล้ว|ขอบคุณ|5 ดาว/).first()).toBeVisible();
+  await page.getByRole("button", { name: /^บันทึก/ }).first().click();
+  await evidence(page, info, "rated-saved");
+  await page.goto("/saved");
+  await expect(page.locator('a[href="/post/p1"]').first()).toBeVisible();
+  await evidence(page, info, "saved-list");
+});

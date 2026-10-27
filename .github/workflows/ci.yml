@@ -1,0 +1,94 @@
+# CI: รันอัตโนมัติทุกครั้งที่ push หรือเปิด Pull Request
+# 1) quality  — ตรวจชนิดข้อมูล + Unit/Integration test + ประเมินการคัดกรอง
+# 2) e2e      — build เว็บจริงกับ PostgreSQL แล้วรัน API test + End-to-End test (คอม + มือถือ)
+# ผลการทดสอบทุกครั้งดาวน์โหลดได้ที่หน้า Actions → เลือกรอบ → Artifacts
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck + Unit/Integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ตรวจชนิดข้อมูล (TypeScript)
+        run: npm run typecheck
+      - name: Unit + Integration test (พร้อม coverage)
+        run: npm run test:unit
+      - name: ประเมินความแม่นยำการคัดกรอง
+        run: npm run test:moderation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-evidence
+          path: |
+            test-evidence/unit
+            test-evidence/moderation
+
+  e2e:
+    name: API + End-to-End
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: thaiprompt
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/thaiprompt
+      NEXTAUTH_SECRET: ci-only-secret-not-used-in-production-0123456789
+      NEXTAUTH_URL: http://localhost:3000
+      ACCOUNT_HASH_SECRET: ci-only-hash-secret-0123456789
+      ENABLE_DEMO_LOGIN: "true"
+      CRON_SECRET: ci-only-cron-secret-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build (migrate ฐานข้อมูล + next build)
+        run: npm run build
+      - name: เปิดเซิร์ฟเวอร์
+        run: |
+          npx next start -p 3000 > next.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/health && break; sleep 1; done
+      - name: API test
+        run: npm run test:api -- --base http://localhost:3000
+      - name: End-to-End test
+        run: npm run test:e2e
+        env:
+          E2E_BASE: http://localhost:3000
+      - name: Server log (เมื่อไม่ผ่าน)
+        if: failure()
+        run: tail -n 200 next.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-evidence
+          path: |
+            test-evidence/api
+            test-evidence/e2e
+            test-results/e2e

@@ -327,5 +327,27 @@ export const demoLedger = pgTable(
   (t) => [primaryKey({ columns: [t.postId, t.day] })],
 );
 
+/**
+ * ข้อผิดพลาดของระบบ (error monitoring) — รวมข้อผิดพลาดซ้ำเป็นแถวเดียวด้วย fingerprint และนับจำนวนครั้ง
+ * แหล่งที่มา: api (500 จาก API), render (instrumentation onRequestError), client (เบราว์เซอร์), cron
+ */
+export const errorEvents = pgTable(
+  "error_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    fingerprint: text("fingerprint").notNull(),
+    source: text("source").notNull(),
+    message: text("message").notNull(),
+    stack: text("stack"),
+    path: text("path"),
+    method: text("method"),
+    count: integer("count").notNull().default(1),
+    resolved: boolean("resolved").notNull().default(false),
+    firstSeen: ts("first_seen").notNull().defaultNow(),
+    lastSeen: ts("last_seen").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("error_events_fp_uq").on(t.fingerprint), index("error_events_last_idx").on(t.resolved, t.lastSeen)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Post = typeof posts.$inferSelect;

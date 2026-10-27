@@ -273,18 +273,31 @@ export async function claimReward(user: User, rewardId: string, contact?: string
   }
   // badge/perk ทั่วไปอนุมัติอัตโนมัติ ส่วน perk ที่ต้องใช้คนดูแล (featured) และ sponsored รอผู้ดูแล
   const needsReview = r.kind === "sponsored" || r.id === "featured-week";
-  const ins = await db
-    .insert(rewardClaims)
-    .values({ rewardId, userId: user.id, status: needsReview ? "pending" : "approved", contact: r.kind === "sponsored" ? contact!.trim().slice(0, 120) : null })
-    .onConflictDoNothing()
-    .returning({ id: rewardClaims.id, status: rewardClaims.status });
-  if (!ins.length) throw bad("คุณรับรางวัลนี้ไปแล้ว");
-  // รางวัลกรอบรูปโปรไฟล์: สวมให้อัตโนมัติทันที (ถอด/เปลี่ยนได้ที่หน้าตั้งค่า)
-  if (rewardId.startsWith("frame-") && ins[0].status === "approved") {
-    await db.update(users).set({ frame: rewardId }).where(eq(users.id, user.id));
-  }
-  if (r.kind === "sponsored") await db.update(rewards).set({ stock: sql`${rewards.stock} - 1` }).where(eq(rewards.id, rewardId));
-  return ins[0];
+  // ทำทั้งหมดใน transaction เดียว: ลด stock แบบมีเงื่อนไข (stock > 0) + บันทึกการรับ
+  // ถ้ากดพร้อมกันหลายคน ฐานข้อมูลล็อกแถวรางวัลให้ทีละคน stock จึงไม่ติดลบและไม่แจกเกินจำนวน
+  // ถ้ารับซ้ำ → throw แล้ว transaction ย้อนกลับ stock ที่ลดไปให้อัตโนมัติ
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as typeof db;
+    if (r.kind === "sponsored") {
+      const took = await t
+        .update(rewards)
+        .set({ stock: sql`${rewards.stock} - 1` })
+        .where(and(eq(rewards.id, rewardId), sql`${rewards.stock} > 0`))
+        .returning({ stock: rewards.stock });
+      if (!took.length) throw bad("รางวัลนี้หมดแล้ว");
+    }
+    const ins = await t
+      .insert(rewardClaims)
+      .values({ rewardId, userId: user.id, status: needsReview ? "pending" : "approved", contact: r.kind === "sponsored" ? contact!.trim().slice(0, 120) : null })
+      .onConflictDoNothing()
+      .returning({ id: rewardClaims.id, status: rewardClaims.status });
+    if (!ins.length) throw bad("คุณรับรางวัลนี้ไปแล้ว");
+    // รางวัลกรอบรูปโปรไฟล์: สวมให้อัตโนมัติทันที (ถอด/เปลี่ยนได้ที่หน้าตั้งค่า)
+    if (rewardId.startsWith("frame-") && ins[0].status === "approved") {
+      await t.update(users).set({ frame: rewardId }).where(eq(users.id, user.id));
+    }
+    return ins[0];
+  });
 }
 
 /** กรอบรูปโปรไฟล์ที่ผู้ใช้ได้รับแล้ว */

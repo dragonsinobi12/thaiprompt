@@ -12,7 +12,13 @@ npm run dev                    # http://localhost:3000
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `npm test` | Unit + Integration test (47 กรณี) |
+| `npm test` | Unit + Integration test (56 กรณี) |
+| `npm run test:unit` | Unit + Integration พร้อม coverage และไฟล์หลักฐาน (JSON / JUnit) |
+| `npm run test:api` | API test 58 กรณีกับเซิร์ฟเวอร์ที่เปิดอยู่ (`-- --base <url> --readonly` สำหรับเว็บจริง) |
+| `npm run test:e2e` | End-to-End test ด้วยเบราว์เซอร์จริง คอม + มือถือ พร้อมภาพหน้าจอ |
+| `npm run test:moderation` | วัดความแม่นยำระบบคัดกรอง (confusion matrix, precision/recall) |
+| `npm run test:perf-report` | วิเคราะห์ผล JMeter ล่าสุดเป็นรายงาน + กราฟ |
+| `npm run test:report` | รวมหลักฐานทุกประเภทเป็น `test-evidence/README.md` และ `report.html` |
 | `.\perf\jmeter\run-all.ps1` | Load test อัตโนมัติด้วย JMeter (ดู [`docs/PERFORMANCE_TEST.md`](docs/PERFORMANCE_TEST.md)) |
 | `npm run perf` | Performance test รายรายการด้วย autocannon (รัน `npm run build && npm start` ก่อน) |
 | `npm run db:generate` | สร้างไฟล์ migration หลังแก้ `lib/db/schema.ts` |
@@ -54,7 +60,9 @@ lib/client/          fetch wrapper, hook ดึงโพสต์, ย่อร�
 drizzle/             ไฟล์ SQL migration
 scripts/             migrate, seed, make-admin, perf, k6
 perf/                JMeter test plan + สคริปต์รันอัตโนมัติ + ข้อมูลจำลองสำหรับทดสอบโหลด
-tests/               Vitest
+tests/               Vitest (unit/integration), api/ (API test), e2e/ (Playwright), moderation-eval/, report/
+test-evidence/       หลักฐานการทดสอบล่าสุด (อ่าน test-evidence/README.md)
+.github/workflows/   CI รันเทสต์อัตโนมัติทุกครั้งที่ push
 docs/                คู่มือ deploy, รายการรูป, การทดสอบ, ความปลอดภัย
 ```
 

@@ -1,0 +1,982 @@
+{
+  "config": {
+    "configFile": "/home/claude/gh-thaiprompt/playwright.config.ts",
+    "rootDir": "/home/claude/gh-thaiprompt/tests/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-evidence/e2e/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/home/claude/gh-thaiprompt/test-results/e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "/home/claude/gh-thaiprompt/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "/home/claude/gh-thaiprompt/test-results/e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "/home/claude/gh-thaiprompt/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.56.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "site.spec.ts",
+      "file": "site.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [
+                {
+                  "type": "load-ms",
+                  "description": "1024"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2558,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:25:58.681Z",
+                  "annotations": [
+                    {
+                      "type": "load-ms",
+                      "description": "1024"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "home",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-desktop/attachments/home-0d23c8cd0f16ff9bec55bf34bc1cc2c3a1ab8798.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-fa430dc2aa3863633ff4",
+          "file": "site.spec.ts",
+          "line": 10,
+          "column": 5
+        },
+        {
+          "title": "E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:01.352Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "search",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-desktop/attachments/search-1aa698e16953e25fc29535a0c69b38dad423ca03.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-5584333310d5c7cf991c",
+          "file": "site.spec.ts",
+          "line": 24,
+          "column": 5
+        },
+        {
+          "title": "E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4179,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:03.584Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "post-copied",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop/attachments/post-copied-d69170c72944836baa893074fe8f1eaa268afc8e.png"
+                    },
+                    {
+                      "name": "lightbox",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop/attachments/lightbox-a7c3a0227a1a9c9b926fd4a32664e8d8fb0fd971.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-5dfbb49e91d375074f0e",
+          "file": "site.spec.ts",
+          "line": 33,
+          "column": 5
+        },
+        {
+          "title": "E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1658,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:07.797Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trending",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-desktop/attachments/trending-fd5bb7cdc6bfe8193d8421a7c3a8f5af5be7fb41.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-e59c94258c7951557326",
+          "file": "site.spec.ts",
+          "line": 59,
+          "column": 5
+        },
+        {
+          "title": "E2E-05 หน้ารางวัลและอันดับ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1330,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:09.468Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "rewards",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-05-หน้ารางวัลและอันดับ-readonly-desktop/attachments/rewards-10073f8274981447871ae5d0318575eecbdb10a7.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-8bb718da95c9ceb4b409",
+          "file": "site.spec.ts",
+          "line": 67,
+          "column": 5
+        },
+        {
+          "title": "E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1541,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:10.812Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "login-required",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-desktop/attachments/login-required-6037b35b1e8c267017fbbda71947ec78d9b85fa3.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-242217ec612be3fbae83",
+          "file": "site.spec.ts",
+          "line": 74,
+          "column": 5
+        },
+        {
+          "title": "E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1752,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:12.366Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "practice",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-desktop/attachments/practice-4b9cfbf3053085c31a25faf122958da4f8222009.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-7ea654f78a1c56f4b270",
+          "file": "site.spec.ts",
+          "line": 81,
+          "column": 5
+        },
+        {
+          "title": "E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7240,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:14.143Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "wizard-content",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/wizard-content-4fbe76ed7a56a6fef42d5b698e947d0e49de4831.png"
+                    },
+                    {
+                      "name": "wizard-review",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/wizard-review-6dc81fe7160d008e0dfed9a5cf381144b13ca335.png"
+                    },
+                    {
+                      "name": "published",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/published-8c63215d6649b344c0bf63e6171997dde734f097.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-348235815381c2cd5123",
+          "file": "site.spec.ts",
+          "line": 92,
+          "column": 5
+        },
+        {
+          "title": "E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5724,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:21.397Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "pending-review",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-desktop/attachments/pending-review-bcc108327da4b75180bb53378186e005be64ba70.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-e4c25a48261250896a9e",
+          "file": "site.spec.ts",
+          "line": 113,
+          "column": 5
+        },
+        {
+          "title": "E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:27.135Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "rated-saved",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop/attachments/rated-saved-5f2481caceabc394fab7956c112ccf017a730379.png"
+                    },
+                    {
+                      "name": "saved-list",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop/attachments/saved-list-eb2fea594c93b70adc808c40f207773dfed92547.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-a962049fc60f48a21d55",
+          "file": "site.spec.ts",
+          "line": 132,
+          "column": 5
+        },
+        {
+          "title": "E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [
+                {
+                  "type": "load-ms",
+                  "description": "1171"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4037,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:36.383Z",
+                  "annotations": [
+                    {
+                      "type": "load-ms",
+                      "description": "1171"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "home",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-mobile/attachments/home-16e8b4749e2fa8c0039f4c70afaf66f6d6121415.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-8a3e8b2b355748fb1cf0",
+          "file": "site.spec.ts",
+          "line": 10,
+          "column": 5
+        },
+        {
+          "title": "E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3724,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:40.536Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "search",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-mobile/attachments/search-58ba7d5bff196691985f103859ded4e898e09cac.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-b04f3e956431ad4990b3",
+          "file": "site.spec.ts",
+          "line": 24,
+          "column": 5
+        },
+        {
+          "title": "E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4581,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:44.275Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "post-copied",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile/attachments/post-copied-8873758e8f76ded02bb7e6717c4d0356170a4ed4.png"
+                    },
+                    {
+                      "name": "lightbox",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile/attachments/lightbox-eaf0bb2a4f7338bc74d941978449b81ca8cde003.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-5d5d3a0f3b562f2cbd5c",
+          "file": "site.spec.ts",
+          "line": 33,
+          "column": 5
+        },
+        {
+          "title": "E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2119,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:48.888Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trending",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-mobile/attachments/trending-9bb45d8536ca13a6bc7c8f4205cc5c9663ddd767.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-b6d12b39fd9cae78692d",
+          "file": "site.spec.ts",
+          "line": 59,
+          "column": 5
+        },
+        {
+          "title": "E2E-05 หน้ารางวัลและอันดับ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2119,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:51.029Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "rewards",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-05-หน้ารางวัลและอันดับ-readonly-mobile/attachments/rewards-6e753d7a26121d0d21756e95d8db92083232ad04.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-332442e0b8b520c9ac59",
+          "file": "site.spec.ts",
+          "line": 67,
+          "column": 5
+        },
+        {
+          "title": "E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2391,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:53.162Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "login-required",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-mobile/attachments/login-required-97d6b97fd10afe080cb45c8c8adc3ebfa39eecdd.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-98e30553cc7722c10dc2",
+          "file": "site.spec.ts",
+          "line": 74,
+          "column": 5
+        },
+        {
+          "title": "E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:55.569Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "practice",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-mobile/attachments/practice-48ea215df53b15eb52880abb5e0b431e6972b3f9.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-8308c4d80fde35b58865",
+          "file": "site.spec.ts",
+          "line": 81,
+          "column": 5
+        },
+        {
+          "title": "E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9416,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:26:58.007Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "wizard-content",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/wizard-content-0fd9eef84b210f351faaf870a8368ff528e79bfa.png"
+                    },
+                    {
+                      "name": "wizard-review",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/wizard-review-67e200727ae3be9b6b419029ce3d84dd878623b7.png"
+                    },
+                    {
+                      "name": "published",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/published-e51b4f90bf93f67372b1be93115e8946070289d0.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-d4f52e91449ce3ce079d",
+          "file": "site.spec.ts",
+          "line": 92,
+          "column": 5
+        },
+        {
+          "title": "E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6712,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:27:07.439Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "pending-review",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-mobile/attachments/pending-review-bafa04b0c001eb01aee62c209a0db390509aa0ef.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-9ee1474fc363e1985073",
+          "file": "site.spec.ts",
+          "line": 113,
+          "column": 5
+        },
+        {
+          "title": "E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6419,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-26T18:27:14.162Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "rated-saved",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile/attachments/rated-saved-c06c965a97ba8cd9de965a7a8812f6e99d3eb7ff.png"
+                    },
+                    {
+                      "name": "saved-list",
+                      "contentType": "image/png",
+                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile/attachments/saved-list-06e62f9911372052bf85d8a1a2977fe45c3f77bd.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-e9b89cdbd9fe2a49c6e6",
+          "file": "site.spec.ts",
+          "line": 132,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-26T18:25:57.968Z",
+    "duration": 82738.142,
+    "expected": 20,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

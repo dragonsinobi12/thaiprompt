@@ -13,3 +13,9 @@ perf-results.json
 perf/jmeter/results/
 jmeter.log
 scripts/ai-results/.render/
+
+# ชุดตัวอย่าง block สำหรับประเมินการคัดกรอง (เตรียมเอง ไม่เก็บใน repo)
+tests/moderation-eval/block-samples.local.json
+# ผลชั่วคราวของ Playwright
+test-results/
+playwright-report/

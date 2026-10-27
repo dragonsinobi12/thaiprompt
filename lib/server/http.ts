@@ -69,6 +69,8 @@ export function api<C = unknown>(fn: Handler<C>): Handler<C> {
         );
       }
       console.error("[api]", req.method, req.nextUrl.pathname, e);
+      const { reportError } = await import("./monitor");
+      await reportError(e, { source: "api", path: req.nextUrl.pathname, method: req.method });
       return json({ error: "server_error", message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง" }, { status: 500 });
     }
   };

@@ -8,6 +8,13 @@ export default defineConfig({
     testTimeout: 60000,
     hookTimeout: 120000,
     pool: "forks",
+    coverage: {
+      provider: "v8",
+      include: ["lib/**/*.ts"],
+      exclude: ["lib/client/**", "lib/demo/data.ts", "lib/data.ts"],
+      reporter: ["text-summary", "json-summary"],
+      reportsDirectory: "test-evidence/unit/coverage",
+    },
   },
   resolve: {
     alias: {

@@ -2,7 +2,7 @@ import "server-only";
 import { invalidatePosts } from "./cache-tags";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDb, type DB } from "@/lib/db";
-import { comments, moderationLogs, posts, reports, rewardClaims, rewards, users, type User } from "@/lib/db/schema";
+import { comments, errorEvents, moderationLogs, posts, reports, rewardClaims, rewards, users, type User } from "@/lib/db/schema";
 import { bad, notFound } from "./http";
 import { toView } from "./posts";
 import { awardXp } from "./xp";
@@ -16,12 +16,16 @@ export async function adminOverview() {
   const [{ r }] = await db.select({ r: count() }).from(reports).where(eq(reports.status, "open"));
   const [{ c }] = await db.select({ c: count() }).from(comments).where(eq(comments.status, "pending"));
   const [{ k }] = await db.select({ k: count() }).from(rewardClaims).where(eq(rewardClaims.status, "pending"));
+  const [{ e }] = await db.select({ e: count() }).from(errorEvents).where(eq(errorEvents.resolved, false));
   return {
     users: Number(u),
     posts: Object.fromEntries(byStatus.map((x) => [x.status, Number(x.n)])) as Record<string, number>,
     openReports: Number(r),
     pendingComments: Number(c),
     pendingClaims: Number(k),
+    openErrors: Number(e),
+    alertsEnabled: !!process.env.ALERT_WEBHOOK_URL,
+    cronEnabled: !!process.env.CRON_SECRET,
     openaiEnabled: !!process.env.OPENAI_API_KEY,
     blobEnabled: !!process.env.BLOB_READ_WRITE_TOKEN,
   };

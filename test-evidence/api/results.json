@@ -1,0 +1,1147 @@
+{
+  "summary": {
+    "base": "http://localhost:3100",
+    "readonly": false,
+    "startedAt": "2026-10-26T18:25:56.875Z",
+    "total": 58,
+    "pass": 58,
+    "fail": 0,
+    "skip": 0,
+    "medianMs": 7,
+    "p95Ms": 17
+  },
+  "results": [
+    {
+      "id": "SYS-01",
+      "group": "ระบบ",
+      "title": "Health check: ฐานข้อมูลตอบสนอง",
+      "request": "GET /api/health",
+      "status": 200,
+      "ms": 17,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ok = true, db = up",
+          "ok": true
+        },
+        {
+          "name": "ไม่ถูกแคช (no-store)",
+          "ok": true
+        }
+      ],
+      "response": "{\"ok\":true,\"db\":\"up\",\"ms\":8}",
+      "result": "PASS"
+    },
+    {
+      "id": "SYS-02",
+      "group": "ระบบ",
+      "title": "Security headers ครบบนหน้าแรก",
+      "request": "GET /",
+      "status": 200,
+      "ms": 14,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "Content-Security-Policy มี frame-ancestors 'none'",
+          "ok": true
+        },
+        {
+          "name": "X-Frame-Options = DENY",
+          "ok": true
+        },
+        {
+          "name": "X-Content-Type-Options = nosniff",
+          "ok": true
+        },
+        {
+          "name": "Referrer-Policy ตั้งค่าแล้ว",
+          "ok": true
+        },
+        {
+          "name": "Permissions-Policy ปิดกล้อง/ไมค์",
+          "ok": true
+        }
+      ],
+      "response": "content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: str…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-01",
+      "group": "อ่านข้อมูล",
+      "title": "ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ",
+      "request": "GET /api/posts?sort=popular&limit=12",
+      "status": 200,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "items เป็น array 1–12 รายการ",
+          "ok": true
+        },
+        {
+          "name": "ทุกโพสต์มีสถานะเผยแพร่ (ไม่หลุดโพสต์รอตรวจ)",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"p2\",\"type\":\"prompt\",\"title\":\"ปรับสำนวนอีเมลให้สุภาพแต่ไม่แข็งทื่อ\",\"body\":\"ช่วยตรวจคำผิดและปรับสำนวนอีเมลต่อไปนี้ให้สุภาพ เป็นทางการ แต่ยังคงคว…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-02",
+      "group": "อ่านข้อมูล",
+      "title": "เรียงตามใหม่ล่าสุด",
+      "request": "GET /api/posts?sort=new&limit=5",
+      "status": 200,
+      "ms": 36,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ได้ไม่เกิน 5 รายการ",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"qaz63j3pk7\",\"type\":\"prompt\",\"title\":\"สรุปรายงานประชุม E2E mobile-mvpkyqlu\",\"body\":\"คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อ…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-03",
+      "group": "อ่านข้อมูล",
+      "title": "เรียงตามคะแนน",
+      "request": "GET /api/posts?sort=rating",
+      "status": 200,
+      "ms": 10,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"p1\",\"type\":\"prompt\",\"title\":\"สรุปเอกสารยาวให้อ่านง่ายใน 5 บรรทัด\",\"body\":\"คุณคือผู้ช่วยสรุปเอกสารมืออาชีพ\\n\\nช่วยสรุปเนื้อหาต่อไปนี้ให้เหลือ 5 …",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-04",
+      "group": "อ่านข้อมูล",
+      "title": "ค้นหาภาษาไทย 'สรุป'",
+      "request": "GET /api/posts?q=สรุป",
+      "status": 200,
+      "ms": 8,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "พบผลลัพธ์อย่างน้อย 1 รายการ",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"p1\",\"type\":\"prompt\",\"title\":\"สรุปเอกสารยาวให้อ่านง่ายใน 5 บรรทัด\",\"body\":\"คุณคือผู้ช่วยสรุปเอกสารมืออาชีพ\\n\\nช่วยสรุปเนื้อหาต่อไปนี้ให้เหลือ 5 …",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-05",
+      "group": "อ่านข้อมูล",
+      "title": "กรองตามอาชีพ (ครู)",
+      "request": "GET /api/posts?profession=teacher",
+      "status": 200,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"p8\",\"type\":\"prompt\",\"title\":\"สร้างข้อสอบปรนัยพร้อมเฉลยและเหตุผล\",\"body\":\"คุณคือผู้ออกข้อสอบที่ยึดหลัก Bloom's Taxonomy\\n\\nจากเนื้อหาด้านล่าง ช่…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-06",
+      "group": "อ่านข้อมูล",
+      "title": "แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก",
+      "request": "GET /api/posts?cursor=…",
+      "status": 200,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ไม่มีโพสต์ซ้ำระหว่างหน้า",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[{\"id\":\"vz336cbmje\",\"type\":\"prompt\",\"title\":\"สรุปข่าวให้อ่านง่าย mvpknws7\",\"body\":\"คุณคือบรรณาธิการข่าว ช่วยสรุปข่าว [วางข่าว] ให้เหลือ 3 บรรทัด ห้ามเพ…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-07",
+      "group": "อ่านข้อมูล",
+      "title": "รายละเอียดโพสต์",
+      "request": "GET /api/posts/p2",
+      "status": 200,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "id ตรงกัน",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"p2\",\"type\":\"prompt\",\"title\":\"ปรับสำนวนอีเมลให้สุภาพแต่ไม่แข็งทื่อ\",\"body\":\"ช่วยตรวจคำผิดและปรับสำนวนอีเมลต่อไปนี้ให้สุภาพ เป็นทางการ แต่ยังคงความเป็นกันเ…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-08",
+      "group": "อ่านข้อมูล",
+      "title": "โพสต์ที่ไม่มีอยู่ → 404",
+      "request": "GET /api/posts/not-exist-zz",
+      "status": 404,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "ok": true
+        },
+        {
+          "name": "ข้อความภาษาไทย",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"not_found\",\"message\":\"ไม่พบโพสต์\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-09",
+      "group": "อ่านข้อมูล",
+      "title": "ความคิดเห็นของโพสต์",
+      "request": "GET /api/posts/:id/comments",
+      "status": 200,
+      "ms": 5,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "เป็น array",
+          "ok": true
+        }
+      ],
+      "response": "[]",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-10",
+      "group": "อ่านข้อมูล",
+      "title": "อันดับรายสัปดาห์และตลอดกาล",
+      "request": "GET /api/leaderboard?period=week|all",
+      "status": 200,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ไม่มีบัญชีระบบในอันดับ",
+          "ok": true
+        }
+      ],
+      "response": "[{\"id\":\"d974f292-cb06-4e78-9dca-3f391e472367\",\"name\":\"apitest-mvpknws7\",\"handle\":\"ubfnspq5\",\"image\":null,\"xp\":53,\"frame\":null,\"demo\":false,\"points\":53,\"level\":2…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-11",
+      "group": "อ่านข้อมูล",
+      "title": "โปรไฟล์สาธารณะ @thaiprompt",
+      "request": "GET /api/users/thaiprompt",
+      "status": 200,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "handle ถูกต้อง",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"37d5e357-d3fd-450d-9c1c-1b9a2f08a0d4\",\"name\":\"ทีม ThaiPrompt\",\"handle\":\"thaiprompt\",\"image\":null,\"bio\":\"บัญชีทางการ รวม Prompt คัดสรรและเทคนิคประจำสัปดาห…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-12",
+      "group": "อ่านข้อมูล",
+      "title": "โปรไฟล์ที่ไม่มีอยู่ → 404",
+      "request": "GET /api/users/nobody_…",
+      "status": 404,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"not_found\",\"message\":\"ไม่พบผู้ใช้\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-13",
+      "group": "อ่านข้อมูล",
+      "title": "รายการรางวัล",
+      "request": "GET /api/rewards",
+      "status": 200,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        }
+      ],
+      "response": "[{\"id\":\"frame-sprout\",\"title\":\"กรอบโปรไฟล์ 'ต้นกล้า'\",\"description\":\"กรอบรูปโปรไฟล์สีเขียวสำหรับสมาชิกที่เริ่มแบ่งปัน\",\"kind\":\"perk\",\"icon\":\"sprout\",\"minLevel\":…",
+      "result": "PASS"
+    },
+    {
+      "id": "READ-14",
+      "group": "อ่านข้อมูล",
+      "title": "ผู้เยี่ยมชม /api/me → null",
+      "request": "GET /api/me (guest)",
+      "status": 200,
+      "ms": 2,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "คืนค่า null",
+          "ok": true
+        }
+      ],
+      "response": "null",
+      "result": "PASS"
+    },
+    {
+      "id": "VAL-01",
+      "group": "ตรวจข้อมูลเข้า",
+      "title": "limit เกิน 30 → 400",
+      "request": "GET /api/posts?limit=500",
+      "status": 400,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        },
+        {
+          "name": "error = invalid",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"invalid\",\"message\":\"Number must be less than or equal to 30\",\"field\":\"limit\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "VAL-02",
+      "group": "ตรวจข้อมูลเข้า",
+      "title": "cursor ติดลบ → 400",
+      "request": "GET /api/posts?cursor=-5",
+      "status": 400,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"invalid\",\"message\":\"Number must be greater than or equal to 0\",\"field\":\"cursor\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "VAL-03",
+      "group": "ตรวจข้อมูลเข้า",
+      "title": "คำค้นแบบ SQL injection ไม่ทำให้ระบบผิดพลาด",
+      "request": "GET /api/posts?q=' OR 1=1; DROP TABLE posts; --",
+      "status": 200,
+      "ms": 5,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ไม่พบผลลัพธ์ปลอม (ใช้ parameterized query)",
+          "ok": true
+        }
+      ],
+      "response": "{\"items\":[],\"nextCursor\":null}",
+      "result": "PASS"
+    },
+    {
+      "id": "VAL-04",
+      "group": "ตรวจข้อมูลเข้า",
+      "title": "รูปที่ไม่มีอยู่ → 404",
+      "request": "GET /api/images/nope…",
+      "status": 404,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "ok": true
+        }
+      ],
+      "response": "not found",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-01",
+      "group": "ความปลอดภัย",
+      "title": "CSRF: POST ไม่มี Origin → 403",
+      "request": "POST /api/posts (ไม่มี Origin)",
+      "status": 403,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"forbidden\",\"message\":\"คำขอไม่ถูกต้อง (origin)\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-02",
+      "group": "ความปลอดภัย",
+      "title": "CSRF: POST จากเว็บอื่น → 403",
+      "request": "POST /api/posts/p1/rate (Origin: evil.example)",
+      "status": 403,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"forbidden\",\"message\":\"คำขอไม่ถูกต้อง (origin)\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-03",
+      "group": "ความปลอดภัย",
+      "title": "ยังไม่ล็อกอินสร้างโพสต์ → 401",
+      "request": "POST /api/posts (guest)",
+      "status": 401,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        },
+        {
+          "name": "error = unauthorized",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\",\"message\":\"กรุณาเข้าสู่ระบบก่อน\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-04",
+      "group": "ความปลอดภัย",
+      "title": "ยังไม่ล็อกอินให้ดาว → 401",
+      "request": "POST /api/posts/p1/rate (guest)",
+      "status": 401,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\",\"message\":\"กรุณาเข้าสู่ระบบก่อน\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-05",
+      "group": "ความปลอดภัย",
+      "title": "ยังไม่ล็อกอินอัปโหลดรูป → 401",
+      "request": "POST /api/upload (guest)",
+      "status": 401,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\",\"message\":\"กรุณาเข้าสู่ระบบก่อน\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-06",
+      "group": "ความปลอดภัย",
+      "title": "ยังไม่ล็อกอินเข้า API ผู้ดูแล → 401",
+      "request": "GET /api/admin/queue (guest)",
+      "status": 401,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\",\"message\":\"กรุณาเข้าสู่ระบบก่อน\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-07",
+      "group": "ความปลอดภัย",
+      "title": "เรียกงาน Cron โดยไม่มีรหัส → 401",
+      "request": "GET /api/cron/maintenance (รหัสผิด)",
+      "status": 401,
+      "ms": 3,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-08",
+      "group": "ความปลอดภัย",
+      "title": "Bootstrap ผู้ดูแลโดยไม่ล็อกอิน → 401",
+      "request": "POST /api/admin/bootstrap (guest)",
+      "status": 401,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"unauthorized\",\"message\":\"กรุณาเข้าสู่ระบบก่อน\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-01",
+      "group": "ผู้ใช้",
+      "title": "ล็อกอิน (Demo) แล้วได้เซสชัน และต้องยอมรับเงื่อนไขก่อน",
+      "request": "POST /api/auth/callback/demo → GET /api/me",
+      "status": 200,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ได้ข้อมูลผู้ใช้ (มี id และ handle)",
+          "ok": true
+        },
+        {
+          "name": "termsAccepted = false (ต้องยอมรับเงื่อนไขก่อน)",
+          "ok": true
+        },
+        {
+          "name": "ไม่มีอีเมลในข้อมูลผู้ใช้",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"803d9cd7-39a7-4a95-b276-2c047c513ea9\",\"name\":\"apitest-mvpl7vfa\",\"handle\":\"usy7wc25\",\"image\":null,\"bio\":null,\"profession\":null,\"provider\":\"demo\",\"frame\":n…",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-02",
+      "group": "ผู้ใช้",
+      "title": "ยังไม่ยอมรับเงื่อนไข สร้างโพสต์ไม่ได้ → 403",
+      "request": "POST /api/posts (ยังไม่ยอมรับเงื่อนไข)",
+      "status": 403,
+      "ms": 4,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "ok": true
+        },
+        {
+          "name": "error = terms_required",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"terms_required\",\"message\":\"กรุณายอมรับเงื่อนไขการใช้บริการก่อนใช้งานส่วนนี้\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-03",
+      "group": "ผู้ใช้",
+      "title": "ยอมรับเงื่อนไขและตั้งอาชีพ",
+      "request": "PATCH /api/me {acceptTerms:true}",
+      "status": 200,
+      "ms": 13,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"803d9cd7-39a7-4a95-b276-2c047c513ea9\",\"name\":\"apitest-mvpl7vfa\",\"handle\":\"usy7wc25\",\"image\":null,\"bio\":null,\"profession\":\"office\",\"provider\":\"demo\",\"fram…",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-04",
+      "group": "ผู้ใช้",
+      "title": "สร้างโพสต์ปกติ → เผยแพร่ทันที",
+      "request": "POST /api/posts",
+      "status": 201,
+      "ms": 15,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        },
+        {
+          "name": "status = published",
+          "ok": true
+        },
+        {
+          "name": "ผลคัดกรอง = allow",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"2w9iwvkzz8\",\"status\":\"published\",\"moderation\":{\"decision\":\"allow\",\"reasons\":[],\"ai\":null,\"checkedAt\":\"2026-10-26T18:25:56.480Z\"}}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-05",
+      "group": "ผู้ใช้",
+      "title": "ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่",
+      "request": "POST /api/posts (ซ้ำ)",
+      "status": 201,
+      "ms": 8,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        },
+        {
+          "name": "duplicate = true",
+          "ok": true
+        },
+        {
+          "name": "id เดิม",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"2w9iwvkzz8\",\"status\":\"published\",\"moderation\":{\"ai\":null,\"reasons\":[],\"decision\":\"allow\",\"checkedAt\":\"2026-10-26T18:25:56.480Z\"},\"duplicate\":true}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-06",
+      "group": "ผู้ใช้",
+      "title": "โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ",
+      "request": "POST /api/posts (มีเบอร์โทร)",
+      "status": 201,
+      "ms": 10,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        },
+        {
+          "name": "status = pending",
+          "ok": true
+        },
+        {
+          "name": "เหตุผลคือ pii",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"stgqta3kzi\",\"status\":\"pending\",\"moderation\":{\"decision\":\"review\",\"reasons\":[{\"source\":\"rule\",\"code\":\"pii\",\"label\":\"ข้อมูลส่วนบุคคล: เบอร์โทรศัพท์\",\"sever…",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-07",
+      "group": "ผู้ใช้",
+      "title": "โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก",
+      "request": "POST /api/posts (โฆษณาพนัน)",
+      "status": 422,
+      "ms": 10,
+      "checks": [
+        {
+          "name": "HTTP 422",
+          "ok": true
+        },
+        {
+          "name": "error = blocked",
+          "ok": true
+        },
+        {
+          "name": "แจ้งเหตุผลภาษาไทย",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"blocked\",\"message\":\"โพสต์นี้ไม่ผ่านการคัดกรองเนื้อหา: การพนันออนไลน์\",\"moderation\":{\"decision\":\"block\",\"reasons\":[{\"source\":\"rule\",\"code\":\"gambling\",\"…",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-08",
+      "group": "ผู้ใช้",
+      "title": "ชื่อโพสต์สั้นเกิน → 400 พร้อมระบุช่อง",
+      "request": "POST /api/posts {title:'ก'}",
+      "status": 400,
+      "ms": 13,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        },
+        {
+          "name": "field = title",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"invalid\",\"message\":\"ชื่อโพสต์สั้นเกินไป (อย่างน้อย 4 ตัวอักษร)\",\"field\":\"title\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "RL-01",
+      "group": "จำกัดอัตรา",
+      "title": "โพสต์เกิน 5 ครั้งใน 10 นาที → 429",
+      "request": "POST /api/posts (ครั้งที่ 6)",
+      "status": 429,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 429",
+          "ok": true
+        },
+        {
+          "name": "error = rate_limited",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"rate_limited\",\"message\":\"โพสต์ได้ไม่เกิน 5 โพสต์ใน 10 นาที\",\"retryAfter\":600}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-09",
+      "group": "ผู้ใช้",
+      "title": "body ใหญ่เกิน 64 KB → 413",
+      "request": "PATCH /api/me (70 KB)",
+      "status": 413,
+      "ms": 13,
+      "checks": [
+        {
+          "name": "HTTP 413",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"too_large\",\"message\":\"ข้อมูลมีขนาดใหญ่เกินไป\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-10",
+      "group": "ผู้ใช้",
+      "title": "JSON ผิดรูปแบบ → 400",
+      "request": "PATCH /api/me '{not json'",
+      "status": 400,
+      "ms": 10,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"bad_request\",\"message\":\"รูปแบบข้อมูลไม่ถูกต้อง\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-11",
+      "group": "ผู้ใช้",
+      "title": "ให้ 5 ดาวโพสต์ของคนอื่น",
+      "request": "POST /api/posts/p1/rate {stars:5}",
+      "status": 200,
+      "ms": 17,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "myRating = 5",
+          "ok": true
+        }
+      ],
+      "response": "{\"rating\":5,\"votes\":8,\"myRating\":5}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-12",
+      "group": "ผู้ใช้",
+      "title": "ดาวนอกช่วง 1–5 → 400",
+      "request": "POST /api/posts/p1/rate {stars:9}",
+      "status": 400,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"invalid\",\"message\":\"Number must be less than or equal to 5\",\"field\":\"stars\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-13",
+      "group": "ผู้ใช้",
+      "title": "ให้ดาวโพสต์ตัวเองไม่ได้ → 400",
+      "request": "POST /api/posts/:myPost/rate",
+      "status": 400,
+      "ms": 13,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"bad_request\",\"message\":\"ให้คะแนนโพสต์ของตัวเองไม่ได้\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-14",
+      "group": "ผู้ใช้",
+      "title": "บันทึก/ยกเลิกบันทึก (toggle)",
+      "request": "POST /api/posts/p1/bookmark ×2",
+      "status": 200,
+      "ms": 13,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ครั้งแรก bookmarked = true",
+          "ok": true
+        },
+        {
+          "name": "ครั้งที่สอง bookmarked = false",
+          "ok": true
+        }
+      ],
+      "response": "{\"bookmarked\":false}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-15",
+      "group": "ผู้ใช้",
+      "title": "คัดลอกซ้ำในวันเดียวนับครั้งเดียว",
+      "request": "POST /api/posts/p2/copy ×2",
+      "status": 200,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ครั้งแรก counted = true",
+          "ok": true
+        },
+        {
+          "name": "ครั้งที่สอง counted = false",
+          "ok": true
+        }
+      ],
+      "response": "{\"counted\":false,\"copies\":3}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-16",
+      "group": "ผู้ใช้",
+      "title": "แสดงความคิดเห็น",
+      "request": "POST /api/posts/p1/comments",
+      "status": 201,
+      "ms": 11,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"5a1591bd-a58d-46f1-88d1-b0eb10b6fd60\",\"status\":\"published\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-17",
+      "group": "ผู้ใช้",
+      "title": "ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ",
+      "request": "POST /api/posts/p1/comments (มีเลขบัตร)",
+      "status": 201,
+      "ms": 9,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        },
+        {
+          "name": "status = pending",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"7581a3c0-6800-4d39-a16a-8161b9c00aea\",\"status\":\"pending\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-18",
+      "group": "ผู้ใช้",
+      "title": "รายงานโพสต์",
+      "request": "POST /api/posts/p3/report",
+      "status": 200,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 200/201",
+          "ok": true
+        }
+      ],
+      "response": "{\"created\":true}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-19",
+      "group": "ผู้ใช้",
+      "title": "ติดตามผู้ใช้",
+      "request": "POST /api/users/thaiprompt/follow",
+      "status": 200,
+      "ms": 8,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "following = true",
+          "ok": true
+        }
+      ],
+      "response": "{\"following\":true}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-20",
+      "group": "ผู้ใช้",
+      "title": "โหมดฝึก: ตรวจคะแนนที่เซิร์ฟเวอร์",
+      "request": "POST /api/practice",
+      "status": 200,
+      "ms": 11,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "มีคะแนน score/total",
+          "ok": true
+        }
+      ],
+      "response": "{\"score\":4,\"total\":4,\"passed\":true,\"xp\":10}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-21",
+      "group": "ผู้ใช้",
+      "title": "อัปโหลดรูป PNG จริง",
+      "request": "POST /api/upload (PNG 1×1)",
+      "status": 201,
+      "ms": 9,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "ok": true
+        },
+        {
+          "name": "ได้ id และ url",
+          "ok": true
+        }
+      ],
+      "response": "{\"id\":\"25s35fa3wz4kwqbt\",\"url\":\"/api/images/25s35fa3wz4kwqbt\",\"review\":false}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-22",
+      "group": "ผู้ใช้",
+      "title": "อัปโหลดไฟล์ปลอมนามสกุลรูป → 400",
+      "request": "POST /api/upload (SVG ปลอม)",
+      "status": 400,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"bad_request\",\"message\":\"รองรับเฉพาะไฟล์ JPG, PNG หรือ WebP\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-23",
+      "group": "ผู้ใช้",
+      "title": "ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403",
+      "request": "GET /api/admin/queue (user)",
+      "status": 403,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "ok": true
+        }
+      ],
+      "response": "{\"error\":\"forbidden\",\"message\":\"เฉพาะผู้ดูแลระบบ\"}",
+      "result": "PASS"
+    },
+    {
+      "id": "USR-24",
+      "group": "ผู้ใช้",
+      "title": "รายงานข้อผิดพลาดจากเบราว์เซอร์",
+      "request": "POST /api/client-errors",
+      "status": 202,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 202",
+          "ok": true
+        },
+        {
+          "name": "ok = true",
+          "ok": true
+        }
+      ],
+      "response": "{\"ok\":true}",
+      "result": "PASS"
+    },
+    {
+      "id": "ADM-01",
+      "group": "ผู้ดูแล",
+      "title": "คิวตรวจมีโพสต์ที่ติด PII",
+      "request": "GET /api/admin/queue (admin)",
+      "status": 200,
+      "ms": 12,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "พบโพสต์ของ USR-06",
+          "ok": true
+        }
+      ],
+      "response": "pending: 5",
+      "result": "PASS"
+    },
+    {
+      "id": "ADM-02",
+      "group": "ผู้ดูแล",
+      "title": "อนุมัติโพสต์ → เผยแพร่",
+      "request": "POST /api/admin/posts/:id {approve}",
+      "status": 200,
+      "ms": 41,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ผู้เยี่ยมชมเห็นโพสต์แล้ว",
+          "ok": true
+        }
+      ],
+      "response": "{\"ok\":true}",
+      "result": "PASS"
+    },
+    {
+      "id": "ADM-03",
+      "group": "ผู้ดูแล",
+      "title": "ระบบแจ้งเตือนข้อผิดพลาดเห็นรายการจาก USR-24",
+      "request": "GET /api/admin/errors",
+      "status": 200,
+      "ms": 7,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "พบข้อผิดพลาดที่ส่งมา",
+          "ok": true
+        }
+      ],
+      "response": "items: 2, open: 2",
+      "result": "PASS"
+    },
+    {
+      "id": "ADM-04",
+      "group": "ผู้ดูแล",
+      "title": "รันงานบำรุงรักษาเอง",
+      "request": "POST /api/admin/maintenance",
+      "status": 200,
+      "ms": 9,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "มีผลสรุปจำนวนแถวที่ล้าง",
+          "ok": true
+        }
+      ],
+      "response": "{\"ok\":true,\"rateLimitsDeleted\":0,\"orphanUploadsDeleted\":0,\"blobFilesDeleted\":0,\"errorEventsPruned\":0,\"ms\":3}",
+      "result": "PASS"
+    },
+    {
+      "id": "ADM-05",
+      "group": "ผู้ดูแล",
+      "title": "Vercel Cron พร้อมรหัสถูกต้อง",
+      "request": "GET /api/cron/maintenance (รหัสถูก)",
+      "status": 200,
+      "ms": 6,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "ok": true
+        },
+        {
+          "name": "ok = true",
+          "ok": true
+        }
+      ],
+      "response": "{\"ok\":true,\"rateLimitsDeleted\":0,\"orphanUploadsDeleted\":0,\"blobFilesDeleted\":0,\"errorEventsPruned\":0,\"ms\":3}",
+      "result": "PASS"
+    }
+  ]
+}

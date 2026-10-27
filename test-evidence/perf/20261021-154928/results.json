@@ -1,0 +1,1378 @@
+{
+  "run": "20261021-154928",
+  "source": "perf/jmeter/results/20261021-154928",
+  "criteria": {
+    "pageP95Ms": 1500,
+    "errorPct": 1
+  },
+  "levels": [
+    {
+      "level": "smoke",
+      "users": 1,
+      "requests": {
+        "samples": 62,
+        "avg": 96,
+        "p50": 81,
+        "p90": 133,
+        "p95": 211,
+        "p99": 353,
+        "max": 353,
+        "errorPct": 0,
+        "rps": 2.11,
+        "durationSec": 29
+      },
+      "pages": {
+        "samples": 37,
+        "avg": 162,
+        "p50": 149,
+        "p90": 275,
+        "p95": 415,
+        "p99": 434,
+        "max": 434,
+        "errorPct": 0,
+        "rps": 1.26,
+        "durationSec": 29
+      },
+      "byPage": [
+        {
+          "label": "01 Home",
+          "samples": 6,
+          "avg": 219,
+          "p50": 146,
+          "p90": 434,
+          "p95": 434,
+          "p99": 434,
+          "max": 434,
+          "errorPct": 0,
+          "rps": 0.25,
+          "durationSec": 24,
+          "pass": true
+        },
+        {
+          "label": "02 Feed - next page",
+          "samples": 6,
+          "avg": 79,
+          "p50": 76,
+          "p90": 97,
+          "p95": 97,
+          "p99": 97,
+          "max": 97,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23,
+          "pass": true
+        },
+        {
+          "label": "03 Trending",
+          "samples": 6,
+          "avg": 135,
+          "p50": 113,
+          "p90": 218,
+          "p95": 218,
+          "p99": 218,
+          "max": 218,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23,
+          "pass": true
+        },
+        {
+          "label": "04 Post detail",
+          "samples": 6,
+          "avg": 191,
+          "p50": 173,
+          "p90": 275,
+          "p95": 275,
+          "p99": 275,
+          "max": 275,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23,
+          "pass": true
+        },
+        {
+          "label": "05 Profile",
+          "samples": 5,
+          "avg": 240,
+          "p50": 201,
+          "p90": 415,
+          "p95": 415,
+          "p99": 415,
+          "max": 415,
+          "errorPct": 0,
+          "rps": 0.23,
+          "durationSec": 22,
+          "pass": true
+        },
+        {
+          "label": "06 Search",
+          "samples": 4,
+          "avg": 79,
+          "p50": 76,
+          "p90": 85,
+          "p95": 85,
+          "p99": 85,
+          "max": 85,
+          "errorPct": 0,
+          "rps": 0.35,
+          "durationSec": 11,
+          "pass": true
+        },
+        {
+          "label": "07 Rewards & leaderboard",
+          "samples": 4,
+          "avg": 180,
+          "p50": 183,
+          "p90": 190,
+          "p95": 190,
+          "p99": 190,
+          "max": 190,
+          "errorPct": 0,
+          "rps": 0.36,
+          "durationSec": 11,
+          "pass": true
+        }
+      ],
+      "byRequest": [
+        {
+          "label": "GET / (HTML)",
+          "samples": 6,
+          "avg": 139,
+          "p50": 59,
+          "p90": 353,
+          "p95": 353,
+          "p99": 353,
+          "max": 353,
+          "errorPct": 0,
+          "rps": 0.25,
+          "durationSec": 24
+        },
+        {
+          "label": "GET /api/leaderboard",
+          "samples": 4,
+          "avg": 50,
+          "p50": 47,
+          "p90": 58,
+          "p95": 58,
+          "p99": 58,
+          "max": 58,
+          "errorPct": 0,
+          "rps": 0.36,
+          "durationSec": 11
+        },
+        {
+          "label": "GET /api/posts (feed)",
+          "samples": 6,
+          "avg": 80,
+          "p50": 77,
+          "p90": 95,
+          "p95": 95,
+          "p99": 95,
+          "max": 95,
+          "errorPct": 0,
+          "rps": 0.25,
+          "durationSec": 24
+        },
+        {
+          "label": "GET /api/posts (page 2)",
+          "samples": 6,
+          "avg": 79,
+          "p50": 76,
+          "p90": 97,
+          "p95": 97,
+          "p99": 97,
+          "max": 97,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23
+        },
+        {
+          "label": "GET /api/posts/{id}/comments",
+          "samples": 6,
+          "avg": 75,
+          "p50": 77,
+          "p90": 86,
+          "p95": 86,
+          "p99": 86,
+          "max": 86,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23
+        },
+        {
+          "label": "GET /api/posts?author (profile works)",
+          "samples": 5,
+          "avg": 90,
+          "p50": 88,
+          "p90": 117,
+          "p95": 117,
+          "p99": 117,
+          "max": 117,
+          "errorPct": 0,
+          "rps": 0.23,
+          "durationSec": 22
+        },
+        {
+          "label": "GET /api/posts?q (search)",
+          "samples": 4,
+          "avg": 79,
+          "p50": 76,
+          "p90": 85,
+          "p95": 85,
+          "p99": 85,
+          "max": 85,
+          "errorPct": 0,
+          "rps": 0.35,
+          "durationSec": 11
+        },
+        {
+          "label": "GET /api/rewards",
+          "samples": 4,
+          "avg": 72,
+          "p50": 72,
+          "p90": 75,
+          "p95": 75,
+          "p99": 75,
+          "max": 75,
+          "errorPct": 0,
+          "rps": 0.36,
+          "durationSec": 11
+        },
+        {
+          "label": "GET /post/{id} (HTML)",
+          "samples": 6,
+          "avg": 116,
+          "p50": 99,
+          "p90": 192,
+          "p95": 192,
+          "p99": 192,
+          "max": 192,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23
+        },
+        {
+          "label": "GET /rewards (HTML)",
+          "samples": 4,
+          "avg": 59,
+          "p50": 58,
+          "p90": 68,
+          "p95": 68,
+          "p99": 68,
+          "max": 68,
+          "errorPct": 0,
+          "rps": 0.36,
+          "durationSec": 11
+        },
+        {
+          "label": "GET /trending (HTML)",
+          "samples": 6,
+          "avg": 135,
+          "p50": 113,
+          "p90": 218,
+          "p95": 218,
+          "p99": 218,
+          "max": 218,
+          "errorPct": 0,
+          "rps": 0.26,
+          "durationSec": 23
+        },
+        {
+          "label": "GET /u/{handle} (HTML)",
+          "samples": 5,
+          "avg": 149,
+          "p50": 107,
+          "p90": 334,
+          "p95": 334,
+          "p99": 334,
+          "max": 334,
+          "errorPct": 0,
+          "rps": 0.23,
+          "durationSec": 22
+        }
+      ],
+      "timeline": [
+        {
+          "t": 0,
+          "p95": 353,
+          "rps": 1.8
+        },
+        {
+          "t": 10,
+          "p95": 117,
+          "rps": 2.3
+        },
+        {
+          "t": 20,
+          "p95": 129,
+          "rps": 2.1
+        }
+      ],
+      "statusCodes": {
+        "200": 62
+      },
+      "pass": true
+    },
+    {
+      "level": "low",
+      "users": 10,
+      "requests": {
+        "samples": 577,
+        "avg": 87,
+        "p50": 80,
+        "p90": 115,
+        "p95": 137,
+        "p99": 212,
+        "max": 342,
+        "errorPct": 0,
+        "rps": 9.63,
+        "durationSec": 60
+      },
+      "pages": {
+        "samples": 340,
+        "avg": 147,
+        "p50": 154,
+        "p90": 216,
+        "p95": 233,
+        "p99": 279,
+        "max": 487,
+        "errorPct": 0,
+        "rps": 5.67,
+        "durationSec": 60
+      },
+      "byPage": [
+        {
+          "label": "01 Home",
+          "samples": 53,
+          "avg": 185,
+          "p50": 159,
+          "p90": 265,
+          "p95": 279,
+          "p99": 487,
+          "max": 487,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 59,
+          "pass": true
+        },
+        {
+          "label": "02 Feed - next page",
+          "samples": 52,
+          "avg": 89,
+          "p50": 82,
+          "p90": 106,
+          "p95": 139,
+          "p99": 205,
+          "max": 205,
+          "errorPct": 0,
+          "rps": 0.9,
+          "durationSec": 58,
+          "pass": true
+        },
+        {
+          "label": "03 Trending",
+          "samples": 51,
+          "avg": 117,
+          "p50": 107,
+          "p90": 140,
+          "p95": 223,
+          "p99": 262,
+          "max": 262,
+          "errorPct": 0,
+          "rps": 0.91,
+          "durationSec": 56,
+          "pass": true
+        },
+        {
+          "label": "04 Post detail",
+          "samples": 49,
+          "avg": 175,
+          "p50": 171,
+          "p90": 216,
+          "p95": 226,
+          "p99": 251,
+          "max": 251,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 55,
+          "pass": true
+        },
+        {
+          "label": "05 Profile",
+          "samples": 47,
+          "avg": 185,
+          "p50": 181,
+          "p90": 221,
+          "p95": 227,
+          "p99": 312,
+          "max": 312,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 53,
+          "pass": true
+        },
+        {
+          "label": "06 Search",
+          "samples": 44,
+          "avg": 81,
+          "p50": 75,
+          "p90": 106,
+          "p95": 121,
+          "p99": 137,
+          "max": 137,
+          "errorPct": 0,
+          "rps": 0.88,
+          "durationSec": 50,
+          "pass": true
+        },
+        {
+          "label": "07 Rewards & leaderboard",
+          "samples": 44,
+          "avg": 200,
+          "p50": 193,
+          "p90": 227,
+          "p95": 244,
+          "p99": 262,
+          "max": 262,
+          "errorPct": 0,
+          "rps": 0.88,
+          "durationSec": 50,
+          "pass": true
+        }
+      ],
+      "byRequest": [
+        {
+          "label": "GET / (HTML)",
+          "samples": 53,
+          "avg": 93,
+          "p50": 72,
+          "p90": 172,
+          "p95": 190,
+          "p99": 342,
+          "max": 342,
+          "errorPct": 0,
+          "rps": 0.9,
+          "durationSec": 59
+        },
+        {
+          "label": "GET /api/leaderboard",
+          "samples": 44,
+          "avg": 56,
+          "p50": 53,
+          "p90": 69,
+          "p95": 72,
+          "p99": 82,
+          "max": 82,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 50
+        },
+        {
+          "label": "GET /api/posts (feed)",
+          "samples": 53,
+          "avg": 92,
+          "p50": 82,
+          "p90": 117,
+          "p95": 141,
+          "p99": 318,
+          "max": 318,
+          "errorPct": 0,
+          "rps": 0.9,
+          "durationSec": 59
+        },
+        {
+          "label": "GET /api/posts (page 2)",
+          "samples": 52,
+          "avg": 89,
+          "p50": 82,
+          "p90": 106,
+          "p95": 139,
+          "p99": 205,
+          "max": 205,
+          "errorPct": 0,
+          "rps": 0.9,
+          "durationSec": 58
+        },
+        {
+          "label": "GET /api/posts/{id}/comments",
+          "samples": 49,
+          "avg": 77,
+          "p50": 74,
+          "p90": 88,
+          "p95": 92,
+          "p99": 142,
+          "max": 142,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 55
+        },
+        {
+          "label": "GET /api/posts?author (profile works)",
+          "samples": 47,
+          "avg": 88,
+          "p50": 80,
+          "p90": 106,
+          "p95": 123,
+          "p99": 212,
+          "max": 212,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 53
+        },
+        {
+          "label": "GET /api/posts?q (search)",
+          "samples": 44,
+          "avg": 81,
+          "p50": 75,
+          "p90": 106,
+          "p95": 121,
+          "p99": 137,
+          "max": 137,
+          "errorPct": 0,
+          "rps": 0.88,
+          "durationSec": 50
+        },
+        {
+          "label": "GET /api/rewards",
+          "samples": 44,
+          "avg": 78,
+          "p50": 75,
+          "p90": 92,
+          "p95": 94,
+          "p99": 127,
+          "max": 127,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 50
+        },
+        {
+          "label": "GET /post/{id} (HTML)",
+          "samples": 49,
+          "avg": 99,
+          "p50": 93,
+          "p90": 128,
+          "p95": 140,
+          "p99": 179,
+          "max": 179,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 55
+        },
+        {
+          "label": "GET /rewards (HTML)",
+          "samples": 44,
+          "avg": 66,
+          "p50": 63,
+          "p90": 86,
+          "p95": 92,
+          "p99": 108,
+          "max": 108,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 50
+        },
+        {
+          "label": "GET /trending (HTML)",
+          "samples": 51,
+          "avg": 117,
+          "p50": 107,
+          "p90": 140,
+          "p95": 223,
+          "p99": 262,
+          "max": 262,
+          "errorPct": 0,
+          "rps": 0.91,
+          "durationSec": 56
+        },
+        {
+          "label": "GET /u/{handle} (HTML)",
+          "samples": 47,
+          "avg": 98,
+          "p50": 92,
+          "p90": 125,
+          "p95": 131,
+          "p99": 186,
+          "max": 186,
+          "errorPct": 0,
+          "rps": 0.89,
+          "durationSec": 53
+        }
+      ],
+      "timeline": [
+        {
+          "t": 0,
+          "p95": 223,
+          "rps": 5.9
+        },
+        {
+          "t": 10,
+          "p95": 124,
+          "rps": 11.1
+        },
+        {
+          "t": 20,
+          "p95": 111,
+          "rps": 10.8
+        },
+        {
+          "t": 30,
+          "p95": 135,
+          "rps": 9.7
+        },
+        {
+          "t": 40,
+          "p95": 123,
+          "rps": 10.1
+        },
+        {
+          "t": 50,
+          "p95": 136,
+          "rps": 10.1
+        }
+      ],
+      "statusCodes": {
+        "200": 577
+      },
+      "pass": true
+    },
+    {
+      "level": "medium",
+      "users": 30,
+      "requests": {
+        "samples": 3480,
+        "avg": 81,
+        "p50": 76,
+        "p90": 109,
+        "p95": 137,
+        "p99": 195,
+        "max": 527,
+        "errorPct": 0,
+        "rps": 29,
+        "durationSec": 120
+      },
+      "pages": {
+        "samples": 2042,
+        "avg": 139,
+        "p50": 141,
+        "p90": 209,
+        "p95": 240,
+        "p99": 288,
+        "max": 603,
+        "errorPct": 0,
+        "rps": 17.01,
+        "durationSec": 120
+      },
+      "byPage": [
+        {
+          "label": "01 Home",
+          "samples": 302,
+          "avg": 157,
+          "p50": 139,
+          "p90": 231,
+          "p95": 258,
+          "p99": 320,
+          "max": 407,
+          "errorPct": 0,
+          "rps": 2.53,
+          "durationSec": 119,
+          "pass": true
+        },
+        {
+          "label": "02 Feed - next page",
+          "samples": 299,
+          "avg": 85,
+          "p50": 78,
+          "p90": 111,
+          "p95": 129,
+          "p99": 188,
+          "max": 256,
+          "errorPct": 0,
+          "rps": 2.54,
+          "durationSec": 118,
+          "pass": true
+        },
+        {
+          "label": "03 Trending",
+          "samples": 296,
+          "avg": 106,
+          "p50": 95,
+          "p90": 144,
+          "p95": 180,
+          "p99": 236,
+          "max": 274,
+          "errorPct": 0,
+          "rps": 2.55,
+          "durationSec": 116,
+          "pass": true
+        },
+        {
+          "label": "04 Post detail",
+          "samples": 291,
+          "avg": 172,
+          "p50": 161,
+          "p90": 221,
+          "p95": 248,
+          "p99": 312,
+          "max": 408,
+          "errorPct": 0,
+          "rps": 2.57,
+          "durationSec": 113,
+          "pass": true
+        },
+        {
+          "label": "05 Profile",
+          "samples": 290,
+          "avg": 180,
+          "p50": 169,
+          "p90": 228,
+          "p95": 261,
+          "p99": 300,
+          "max": 603,
+          "errorPct": 0,
+          "rps": 2.59,
+          "durationSec": 112,
+          "pass": true
+        },
+        {
+          "label": "06 Search",
+          "samples": 287,
+          "avg": 78,
+          "p50": 71,
+          "p90": 98,
+          "p95": 121,
+          "p99": 196,
+          "max": 259,
+          "errorPct": 0,
+          "rps": 2.57,
+          "durationSec": 111,
+          "pass": true
+        },
+        {
+          "label": "07 Rewards & leaderboard",
+          "samples": 277,
+          "avg": 196,
+          "p50": 185,
+          "p90": 241,
+          "p95": 252,
+          "p99": 343,
+          "max": 462,
+          "errorPct": 0,
+          "rps": 2.55,
+          "durationSec": 109,
+          "pass": true
+        }
+      ],
+      "byRequest": [
+        {
+          "label": "GET / (HTML)",
+          "samples": 302,
+          "avg": 76,
+          "p50": 62,
+          "p90": 145,
+          "p95": 164,
+          "p99": 211,
+          "max": 306,
+          "errorPct": 0,
+          "rps": 2.53,
+          "durationSec": 119
+        },
+        {
+          "label": "GET /api/leaderboard",
+          "samples": 277,
+          "avg": 55,
+          "p50": 51,
+          "p90": 65,
+          "p95": 81,
+          "p99": 130,
+          "max": 142,
+          "errorPct": 0,
+          "rps": 2.55,
+          "durationSec": 108
+        },
+        {
+          "label": "GET /api/posts (feed)",
+          "samples": 302,
+          "avg": 81,
+          "p50": 76,
+          "p90": 94,
+          "p95": 106,
+          "p99": 156,
+          "max": 289,
+          "errorPct": 0,
+          "rps": 2.54,
+          "durationSec": 119
+        },
+        {
+          "label": "GET /api/posts (page 2)",
+          "samples": 299,
+          "avg": 85,
+          "p50": 78,
+          "p90": 111,
+          "p95": 129,
+          "p99": 188,
+          "max": 256,
+          "errorPct": 0,
+          "rps": 2.54,
+          "durationSec": 118
+        },
+        {
+          "label": "GET /api/posts/{id}/comments",
+          "samples": 291,
+          "avg": 77,
+          "p50": 71,
+          "p90": 92,
+          "p95": 116,
+          "p99": 153,
+          "max": 325,
+          "errorPct": 0,
+          "rps": 2.58,
+          "durationSec": 113
+        },
+        {
+          "label": "GET /api/posts?author (profile works)",
+          "samples": 290,
+          "avg": 82,
+          "p50": 77,
+          "p90": 104,
+          "p95": 118,
+          "p99": 168,
+          "max": 185,
+          "errorPct": 0,
+          "rps": 2.59,
+          "durationSec": 112
+        },
+        {
+          "label": "GET /api/posts?q (search)",
+          "samples": 287,
+          "avg": 78,
+          "p50": 71,
+          "p90": 98,
+          "p95": 121,
+          "p99": 196,
+          "max": 259,
+          "errorPct": 0,
+          "rps": 2.57,
+          "durationSec": 111
+        },
+        {
+          "label": "GET /api/rewards",
+          "samples": 277,
+          "avg": 76,
+          "p50": 71,
+          "p90": 94,
+          "p95": 118,
+          "p99": 154,
+          "max": 158,
+          "errorPct": 0,
+          "rps": 2.55,
+          "durationSec": 108
+        },
+        {
+          "label": "GET /post/{id} (HTML)",
+          "samples": 291,
+          "avg": 95,
+          "p50": 85,
+          "p90": 133,
+          "p95": 162,
+          "p99": 202,
+          "max": 226,
+          "errorPct": 0,
+          "rps": 2.57,
+          "durationSec": 113
+        },
+        {
+          "label": "GET /rewards (HTML)",
+          "samples": 278,
+          "avg": 65,
+          "p50": 59,
+          "p90": 84,
+          "p95": 112,
+          "p99": 185,
+          "max": 329,
+          "errorPct": 0,
+          "rps": 2.54,
+          "durationSec": 109
+        },
+        {
+          "label": "GET /trending (HTML)",
+          "samples": 296,
+          "avg": 106,
+          "p50": 95,
+          "p90": 144,
+          "p95": 180,
+          "p99": 236,
+          "max": 274,
+          "errorPct": 0,
+          "rps": 2.55,
+          "durationSec": 116
+        },
+        {
+          "label": "GET /u/{handle} (HTML)",
+          "samples": 290,
+          "avg": 98,
+          "p50": 89,
+          "p90": 124,
+          "p95": 162,
+          "p99": 220,
+          "max": 527,
+          "errorPct": 0,
+          "rps": 2.59,
+          "durationSec": 112
+        }
+      ],
+      "timeline": [
+        {
+          "t": 0,
+          "p95": 199,
+          "rps": 8.5
+        },
+        {
+          "t": 10,
+          "p95": 161,
+          "rps": 24.7
+        },
+        {
+          "t": 20,
+          "p95": 121,
+          "rps": 31.4
+        },
+        {
+          "t": 30,
+          "p95": 112,
+          "rps": 31.5
+        },
+        {
+          "t": 40,
+          "p95": 136,
+          "rps": 31
+        },
+        {
+          "t": 50,
+          "p95": 125,
+          "rps": 31.6
+        },
+        {
+          "t": 60,
+          "p95": 158,
+          "rps": 31.6
+        },
+        {
+          "t": 70,
+          "p95": 164,
+          "rps": 32.1
+        },
+        {
+          "t": 80,
+          "p95": 120,
+          "rps": 31.5
+        },
+        {
+          "t": 90,
+          "p95": 117,
+          "rps": 31.4
+        },
+        {
+          "t": 100,
+          "p95": 140,
+          "rps": 31.4
+        },
+        {
+          "t": 110,
+          "p95": 121,
+          "rps": 31.3
+        }
+      ],
+      "statusCodes": {
+        "200": 3480
+      },
+      "pass": true
+    },
+    {
+      "level": "high",
+      "users": 60,
+      "requests": {
+        "samples": 10402,
+        "avg": 80,
+        "p50": 75,
+        "p90": 106,
+        "p95": 129,
+        "p99": 196,
+        "max": 647,
+        "errorPct": 0,
+        "rps": 57.77,
+        "durationSec": 180
+      },
+      "pages": {
+        "samples": 6090,
+        "avg": 137,
+        "p50": 140,
+        "p90": 203,
+        "p95": 231,
+        "p99": 294,
+        "max": 775,
+        "errorPct": 0,
+        "rps": 33.82,
+        "durationSec": 180
+      },
+      "byPage": [
+        {
+          "label": "01 Home",
+          "samples": 894,
+          "avg": 154,
+          "p50": 138,
+          "p90": 217,
+          "p95": 247,
+          "p99": 341,
+          "max": 424,
+          "errorPct": 0,
+          "rps": 4.96,
+          "durationSec": 180,
+          "pass": true
+        },
+        {
+          "label": "02 Feed - next page",
+          "samples": 888,
+          "avg": 82,
+          "p50": 75,
+          "p90": 106,
+          "p95": 133,
+          "p99": 205,
+          "max": 275,
+          "errorPct": 0,
+          "rps": 5,
+          "durationSec": 178,
+          "pass": true
+        },
+        {
+          "label": "03 Trending",
+          "samples": 879,
+          "avg": 103,
+          "p50": 94,
+          "p90": 133,
+          "p95": 168,
+          "p99": 226,
+          "max": 519,
+          "errorPct": 0,
+          "rps": 5,
+          "durationSec": 176,
+          "pass": true
+        },
+        {
+          "label": "04 Post detail",
+          "samples": 870,
+          "avg": 171,
+          "p50": 160,
+          "p90": 212,
+          "p95": 240,
+          "p99": 311,
+          "max": 507,
+          "errorPct": 0,
+          "rps": 4.99,
+          "durationSec": 174,
+          "pass": true
+        },
+        {
+          "label": "05 Profile",
+          "samples": 864,
+          "avg": 176,
+          "p50": 165,
+          "p90": 216,
+          "p95": 245,
+          "p99": 296,
+          "max": 551,
+          "errorPct": 0,
+          "rps": 5.01,
+          "durationSec": 173,
+          "pass": true
+        },
+        {
+          "label": "06 Search",
+          "samples": 854,
+          "avg": 78,
+          "p50": 73,
+          "p90": 95,
+          "p95": 112,
+          "p99": 174,
+          "max": 250,
+          "errorPct": 0,
+          "rps": 4.99,
+          "durationSec": 171,
+          "pass": true
+        },
+        {
+          "label": "07 Rewards & leaderboard",
+          "samples": 841,
+          "avg": 197,
+          "p50": 188,
+          "p90": 239,
+          "p95": 258,
+          "p99": 355,
+          "max": 775,
+          "errorPct": 0,
+          "rps": 4.97,
+          "durationSec": 169,
+          "pass": true
+        }
+      ],
+      "byRequest": [
+        {
+          "label": "GET / (HTML)",
+          "samples": 894,
+          "avg": 73,
+          "p50": 60,
+          "p90": 111,
+          "p95": 163,
+          "p99": 215,
+          "max": 301,
+          "errorPct": 0,
+          "rps": 4.97,
+          "durationSec": 180
+        },
+        {
+          "label": "GET /api/leaderboard",
+          "samples": 841,
+          "avg": 57,
+          "p50": 52,
+          "p90": 69,
+          "p95": 83,
+          "p99": 123,
+          "max": 298,
+          "errorPct": 0,
+          "rps": 4.98,
+          "durationSec": 169
+        },
+        {
+          "label": "GET /api/posts (feed)",
+          "samples": 894,
+          "avg": 81,
+          "p50": 76,
+          "p90": 97,
+          "p95": 124,
+          "p99": 171,
+          "max": 351,
+          "errorPct": 0,
+          "rps": 4.97,
+          "durationSec": 180
+        },
+        {
+          "label": "GET /api/posts (page 2)",
+          "samples": 888,
+          "avg": 82,
+          "p50": 75,
+          "p90": 106,
+          "p95": 133,
+          "p99": 205,
+          "max": 275,
+          "errorPct": 0,
+          "rps": 5,
+          "durationSec": 178
+        },
+        {
+          "label": "GET /api/posts/{id}/comments",
+          "samples": 870,
+          "avg": 78,
+          "p50": 72,
+          "p90": 94,
+          "p95": 110,
+          "p99": 158,
+          "max": 295,
+          "errorPct": 0,
+          "rps": 5,
+          "durationSec": 174
+        },
+        {
+          "label": "GET /api/posts?author (profile works)",
+          "samples": 864,
+          "avg": 81,
+          "p50": 76,
+          "p90": 100,
+          "p95": 115,
+          "p99": 164,
+          "max": 279,
+          "errorPct": 0,
+          "rps": 5.01,
+          "durationSec": 172
+        },
+        {
+          "label": "GET /api/posts?q (search)",
+          "samples": 854,
+          "avg": 78,
+          "p50": 73,
+          "p90": 95,
+          "p95": 112,
+          "p99": 174,
+          "max": 250,
+          "errorPct": 0,
+          "rps": 4.99,
+          "durationSec": 171
+        },
+        {
+          "label": "GET /api/rewards",
+          "samples": 841,
+          "avg": 76,
+          "p50": 71,
+          "p90": 93,
+          "p95": 108,
+          "p99": 146,
+          "max": 233,
+          "errorPct": 0,
+          "rps": 4.97,
+          "durationSec": 169
+        },
+        {
+          "label": "GET /post/{id} (HTML)",
+          "samples": 871,
+          "avg": 94,
+          "p50": 85,
+          "p90": 120,
+          "p95": 157,
+          "p99": 210,
+          "max": 441,
+          "errorPct": 0,
+          "rps": 4.99,
+          "durationSec": 174
+        },
+        {
+          "label": "GET /rewards (HTML)",
+          "samples": 842,
+          "avg": 65,
+          "p50": 59,
+          "p90": 81,
+          "p95": 103,
+          "p99": 162,
+          "max": 647,
+          "errorPct": 0,
+          "rps": 4.97,
+          "durationSec": 169
+        },
+        {
+          "label": "GET /trending (HTML)",
+          "samples": 879,
+          "avg": 103,
+          "p50": 94,
+          "p90": 133,
+          "p95": 168,
+          "p99": 226,
+          "max": 519,
+          "errorPct": 0,
+          "rps": 5,
+          "durationSec": 176
+        },
+        {
+          "label": "GET /u/{handle} (HTML)",
+          "samples": 864,
+          "avg": 95,
+          "p50": 86,
+          "p90": 119,
+          "p95": 148,
+          "p99": 218,
+          "max": 464,
+          "errorPct": 0,
+          "rps": 5.01,
+          "durationSec": 173
+        }
+      ],
+      "timeline": [
+        {
+          "t": 0,
+          "p95": 194,
+          "rps": 10.6
+        },
+        {
+          "t": 10,
+          "p95": 166,
+          "rps": 33.2
+        },
+        {
+          "t": 20,
+          "p95": 145,
+          "rps": 53.6
+        },
+        {
+          "t": 30,
+          "p95": 119,
+          "rps": 62
+        },
+        {
+          "t": 40,
+          "p95": 123,
+          "rps": 63.6
+        },
+        {
+          "t": 50,
+          "p95": 112,
+          "rps": 64.2
+        },
+        {
+          "t": 60,
+          "p95": 146,
+          "rps": 61.9
+        },
+        {
+          "t": 70,
+          "p95": 150,
+          "rps": 63.1
+        },
+        {
+          "t": 80,
+          "p95": 127,
+          "rps": 62.9
+        },
+        {
+          "t": 90,
+          "p95": 117,
+          "rps": 63.1
+        },
+        {
+          "t": 100,
+          "p95": 110,
+          "rps": 62.6
+        },
+        {
+          "t": 110,
+          "p95": 114,
+          "rps": 62.2
+        },
+        {
+          "t": 120,
+          "p95": 139,
+          "rps": 63.6
+        },
+        {
+          "t": 130,
+          "p95": 149,
+          "rps": 62.8
+        },
+        {
+          "t": 140,
+          "p95": 145,
+          "rps": 62.4
+        },
+        {
+          "t": 150,
+          "p95": 117,
+          "rps": 62.5
+        },
+        {
+          "t": 160,
+          "p95": 125,
+          "rps": 62
+        },
+        {
+          "t": 170,
+          "p95": 111,
+          "rps": 63.6
+        },
+        {
+          "t": 180,
+          "p95": 68,
+          "rps": 0.3
+        }
+      ],
+      "statusCodes": {
+        "200": 10402
+      },
+      "pass": true
+    }
+  ]
+}

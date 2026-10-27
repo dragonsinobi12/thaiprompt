@@ -16,7 +16,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "perf": "tsx scripts/perf.ts",
-    "ai:results": "tsx scripts/ai-results.ts"
+    "ai:results": "tsx scripts/ai-results.ts",
+    "test:unit": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-evidence/unit/results.json --reporter=junit --outputFile.junit=test-evidence/unit/junit.xml",
+    "test:api": "tsx tests/api/run.ts",
+    "test:e2e": "playwright test",
+    "test:moderation": "tsx --conditions=react-server tests/moderation-eval/run.ts",
+    "test:perf-report": "tsx perf/analyze.ts",
+    "test:report": "tsx tests/report/build.ts"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
@@ -35,10 +41,12 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.10",
+    "@playwright/test": "1.56.0",
     "@types/autocannon": "^7.12.7",
     "@types/node": "^20.16.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "3.2.4",
     "autocannon": "^8.0.0",
     "autoprefixer": "^10.4.20",
     "drizzle-kit": "^0.31.11",
