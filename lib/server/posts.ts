@@ -339,7 +339,7 @@ export async function createPost(author: User & { isAdmin: boolean }, input: Pos
       moderation: mod,
       publishedAt: status === "published" ? new Date() : null,
     });
-    await tx.insert(moderationLogs).values({ postId: id, actor: mod.ai ? "ai" : "system", action: `auto_${mod.decision}`, detail: mod });
+    await tx.insert(moderationLogs).values({ postId: id, actor: "system", action: `auto_${mod.decision}`, detail: mod });
     if (status === "published") await awardXp(author.id, "post_published", id, tx as unknown as DB);
   });
   if (status === "published") invalidatePosts();

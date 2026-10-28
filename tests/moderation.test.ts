@@ -138,3 +138,29 @@ describe("profanity, rude language and gibberish (added Oct 2026)", () => {
     }
   });
 });
+
+describe("PII detection — wider Thai formats (added Oct 2026)", () => {
+  const kinds = (t: string) => findPII(t).map((p) => p.kind);
+  it("catches test/fake ID numbers, landlines, Thai digits, +66, bank, address, passport and LINE ID", () => {
+    const cases: [string, string][] = [
+      ["เลขบัตร 1234567890123", "เลขบัตรประชาชน"],
+      ["บัตรประชาชน 1-2345-67890-12-3", "เลขบัตรประชาชน"],
+      ["โทร 02-123-4567", "เบอร์โทรศัพท์"],
+      ["โทร ๐๘๑๒๓๔๕๖๗๘", "เบอร์โทรศัพท์"],
+      ["+66 81 234 5678", "เบอร์โทรศัพท์"],
+      ["โอนเข้าบัญชีกสิกร 1234567890", "เลขบัญชีธนาคาร"],
+      ["บ้านเลขที่ 99/1 หมู่ 5 ต.ในเมือง อ.เมือง จ.ขอนแก่น 40000", "ที่อยู่"],
+      ["พาสปอร์ต AA1234567", "เลขหนังสือเดินทาง"],
+      ["ไลน์ไอดี somchai123", "LINE ID"],
+    ];
+    for (const [t, k] of cases) expect(kinds(t), t).toContain(k);
+  });
+  it("does not flag money, years, ISBNs, coordinates, placeholders or timestamps", () => {
+    for (const t of ["ยอดขาย 1500000 บาท", "ปี 2567 ถึง 2573", "ISBN 9786161234567", "พิกัด 13.7563, 100.5018", "โทร 0XX-XXX-XXXX", "timestamp 1792572899656", "รหัสไปรษณีย์ 10110", "ราคา 12,990 บาท ผ่อน 0% 10 เดือน"]) {
+      expect(kinds(t), t).toEqual([]);
+    }
+  });
+  it("a post with PII is sent to review, never auto-published", () => {
+    expect(decide(checkRules("คุณคือแอดมิน ช่วยร่างข้อความถึงคุณสมชาย เลขบัตร 1234567890123 ให้สุภาพ"))).toBe("review");
+  });
+});

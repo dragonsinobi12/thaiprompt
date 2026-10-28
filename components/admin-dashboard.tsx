@@ -22,6 +22,20 @@ interface Queue {
 }
 type Log = { id: string; postId: string | null; actor: string; action: string; createdAt: string };
 
+const ACTION_TH: Record<string, string> = {
+  auto_allow: "ผ่านการคัดกรองอัตโนมัติ (กฎ + AI) → เผยแพร่",
+  auto_review: "คัดกรองอัตโนมัติพบประเด็น → ส่งเข้าคิวรอตรวจ",
+  auto_block: "คัดกรองอัตโนมัติ → ไม่เผยแพร่",
+  admin_approve: "ผู้ดูแลอนุมัติ",
+  admin_reject: "ผู้ดูแลไม่อนุมัติ",
+  admin_remove: "ผู้ดูแลนำออก",
+  comment_approve: "ผู้ดูแลอนุมัติความคิดเห็น",
+  comment_hide: "ผู้ดูแลซ่อนความคิดเห็น",
+  rescan_to_pending: "ตรวจซ้ำด้วยกฎใหม่ → ส่งกลับเข้าคิว",
+  rescan_comment_to_pending: "ตรวจความคิดเห็นซ้ำ → ส่งกลับเข้าคิว",
+};
+const actorTh = (a: string) => (a === "ai" || a === "system" ? "ระบบคัดกรองอัตโนมัติ" : a.length > 12 ? a.slice(0, 8) + "…" : a);
+
 const REASON_TH: Record<string, string> = { illegal: "อาจผิดกฎหมาย", pii: "ข้อมูลส่วนบุคคล", sexual: "ลามก", harassment: "คุกคาม", spam: "สแปม", copyright: "ลิขสิทธิ์", wrong_category: "ผิดหมวด", other: "อื่น ๆ" };
 
 function Reasons({ m }: { m: ModerationResult | null | undefined }) {
@@ -247,8 +261,8 @@ export function AdminDashboard() {
               {logs.map((l) => (
                 <tr key={l.id}>
                   <td className="whitespace-nowrap p-3">{new Date(l.createdAt).toLocaleString("th-TH")}</td>
-                  <td className="p-3 font-mono text-xs">{l.actor.length > 12 ? l.actor.slice(0, 8) + "…" : l.actor}</td>
-                  <td className="p-3">{l.action}</td>
+                  <td className="p-3 text-xs">{actorTh(l.actor)}</td>
+                  <td className="p-3">{ACTION_TH[l.action] ?? l.action}</td>
                   <td className="p-3">{l.postId && <Link href={`/post/${l.postId}`} className="text-primary hover:underline">{l.postId}</Link>}</td>
                 </tr>
               ))}

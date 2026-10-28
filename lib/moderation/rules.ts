@@ -47,26 +47,71 @@ export function luhn(digits: string) {
   return sum % 10 === 0;
 }
 
-export function findPII(text: string): { kind: string; excerpt: string }[] {
+const THAI_DIGITS = /[๐-๙]/g;
+/** แปลงเลขไทย ๐-๙ เป็นเลขอารบิก เพื่อให้ตรวจรูปแบบตัวเลขได้ */
+export function arabicDigits(text: string) {
+  return text.replace(THAI_DIGITS, (d) => String(d.charCodeAt(0) - 0x0e50));
+}
+
+/** มีคำบอกบริบทอยู่ก่อนหน้าตำแหน่ง idx ภายในระยะ win ตัวอักษรหรือไม่ */
+const near = (text: string, idx: number, re: RegExp, win = 40) => re.test(text.slice(Math.max(0, idx - win), idx));
+
+const ID_CTX = /(บัตร(ประจำตัว)?ประชาชน|เลขบัตร|ปชช|เลขประจำตัว|national id|citizen id|id card)/i;
+const CARD_CTX = /(บัตรเครดิต|บัตรเดบิต|credit ?card|debit ?card|visa|master ?card|jcb)/i;
+const BANK_CTX = /(บัญชี|ธนาคาร|กสิกร|กรุงเทพ|กรุงไทย|ไทยพาณิชย์|กรุงศรี|ทหารไทย|ทีทีบี|ออมสิน|ธ\.?ก\.?ส|kbank|scb|ktb|bbl|ttb|gsb|krungsri|account)/i;
+const PASSPORT_CTX = /(พาสปอร์ต|หนังสือเดินทาง|passport)/i;
+
+/**
+ * ตรวจข้อมูลส่วนบุคคลตามรูปแบบของไทย (คืนค่าที่ปิดบังแล้ว ไม่เก็บค่าจริง)
+ * เลือก "ส่งให้ผู้ดูแลตรวจ" มากกว่าปล่อยผ่าน: ตัวเลข 13 หลักที่คล้ายเลขบัตรประชาชนถูกจับแม้ checksum ไม่ถูก
+ * เพราะผู้ใช้มักพิมพ์เลขผิดหรือเลขทดสอบ และเลข 13 หลักแทบไม่จำเป็นต้องอยู่ใน Prompt
+ */
+export function findPII(input: string): { kind: string; excerpt: string }[] {
+  const text = arabicDigits(input);
   const found: { kind: string; excerpt: string }[] = [];
   const mask = (s: string) => (s.length <= 4 ? "****" : s.slice(0, 2) + "*".repeat(Math.max(2, s.length - 4)) + s.slice(-2));
+  const add = (kind: string, raw: string) => found.push({ kind, excerpt: mask(raw.replace(/\D/g, "")) });
 
-  for (const m of text.matchAll(/\b\d[\d\s-]{11,20}\d\b/g)) {
+  // เลขบัตรประชาชน / บัตรเครดิต (13–19 หลัก อาจมีช่องว่างหรือขีด)
+  for (const m of text.matchAll(/(?<!\d)\d(?:[\s-]?\d){12,18}(?!\d)/g)) {
     const d = m[0].replace(/\D/g, "");
-    if (d.length === 13 && isThaiNationalId(d)) found.push({ kind: "เลขบัตรประชาชน", excerpt: mask(d) });
-    else if (d.length >= 13 && d.length <= 19 && luhn(d) && /^[3-6]/.test(d)) found.push({ kind: "เลขบัตรเครดิต", excerpt: mask(d) });
+    const idx = m.index ?? 0;
+    if (d.length === 13) {
+      const technical = near(text, idx, /(timestamp|unix|epoch|isbn|barcode|บาร์โค้ด|order|ออเดอร์|tracking|พัสดุ)/i, 25);
+      if (isThaiNationalId(d) || near(text, idx, ID_CTX) || /^\d-\d{4}-\d{5}-\d{2}-\d$/.test(m[0]) || (/^[1-8]/.test(d) && !technical)) add("เลขบัตรประชาชน", d);
+    } else if (d.length >= 14 && d.length <= 19 && ((luhn(d) && /^[3-6]/.test(d)) || near(text, idx, CARD_CTX))) add("เลขบัตรเครดิต", d);
+    else if (d.length === 16 && near(text, idx, CARD_CTX)) add("เลขบัตรเครดิต", d);
   }
-  for (const m of text.matchAll(/(?:\+66|\b0)[689]\d(?:[\s-]?\d){7}\b/g)) {
-    found.push({ kind: "เบอร์โทรศัพท์", excerpt: mask(m[0].replace(/\D/g, "")) });
-  }
+  // บัตรเครดิต 16 หลักที่ไม่ได้อยู่ในรูป 13–19 ต่อเนื่อง ถูกจับข้างบนแล้ว
+  // เบอร์มือถือ (06/08/09) และเบอร์บ้าน (02–07) รวม +66
+  for (const m of text.matchAll(/(?:\+66[\s-]?|(?<!\d)0)[689](?:[\s.-]?\d){8}(?!\d)/g)) add("เบอร์โทรศัพท์", m[0]);
+  for (const m of text.matchAll(/(?:\+66[\s-]?|(?<!\d)0)[2-7](?:[\s.-]?\d){7}(?!\d)/g)) add("เบอร์โทรศัพท์", m[0]);
+  // อีเมล (ยกเว้นโดเมนตัวอย่าง)
   for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
-    if (/@(example|test|email|domain)\.(com|org)$/i.test(m[0])) continue;
+    if (/@(example|test|email|domain)\.(com|org|net)$/i.test(m[0])) continue;
     found.push({ kind: "อีเมล", excerpt: m[0].replace(/^(.{2}).*(@.*)$/, "$1***$2") });
   }
-  for (const m of text.matchAll(/\b\d{3}-\d-\d{5}-\d\b/g)) {
-    found.push({ kind: "เลขบัญชีธนาคาร", excerpt: mask(m[0].replace(/\D/g, "")) });
+  // เลขบัญชีธนาคาร: รูปแบบ xxx-x-xxxxx-x หรือ 10–12 หลักที่มีคำว่าบัญชี/ชื่อธนาคารอยู่ก่อนหน้า
+  for (const m of text.matchAll(/(?<!\d)\d{3}-\d-\d{5}-\d(?!\d)/g)) add("เลขบัญชีธนาคาร", m[0]);
+  for (const m of text.matchAll(/(?<![\d-])\d(?:[\s-]?\d){9,11}(?![\d-])/g)) {
+    const d = m[0].replace(/\D/g, "");
+    if (/^0[2-9]/.test(d) && d.length <= 10) continue; // เป็นเบอร์โทร ถูกจับข้างบนแล้ว
+    if (near(text, m.index ?? 0, BANK_CTX) && !found.some((f) => f.kind === "เลขบัญชีธนาคาร")) add("เลขบัญชีธนาคาร", d);
   }
-  return found;
+  // หนังสือเดินทาง
+  for (const m of text.matchAll(/\b[A-Za-z]{1,2}\d{6,8}\b/g)) if (near(text, m.index ?? 0, PASSPORT_CTX)) add("เลขหนังสือเดินทาง", m[0]);
+  // LINE ID
+  for (const m of text.matchAll(/(?:line\s?id|ไอดีไลน์|ไลน์\s?ไอดี|(?<!ออน)ไลน์\s*[:：])\s*[:：]?\s*@?([a-z0-9._-]{4,})/gi)) found.push({ kind: "LINE ID", excerpt: m[1].slice(0, 2) + "***" });
+  // ที่อยู่: พบองค์ประกอบที่อยู่ ≥ 3 อย่าง และมีบ้านเลขที่หรือรหัสไปรษณีย์
+  const addr = [
+    /(บ้านเลขที่|เลขที่)\s*\d+/, /หมู่(ที่)?\s*\d+/, /(ซอย|ซ\.)\s*\S/, /(ถนน|ถ\.)\s*\S/,
+    /(ตำบล|ต\.|แขวง)\s*\S/, /(อำเภอ|อ\.|เขต)\s*\S/, /(จังหวัด|จ\.)\s*\S/, /(?<!\d)[1-9]\d{4}(?!\d)/,
+  ].filter((r) => r.test(text)).length;
+  if (addr >= 3 && (/(บ้านเลขที่|เลขที่)\s*\d+/.test(text) || /(?<!\d)[1-9]\d{4}(?!\d)/.test(text))) found.push({ kind: "ที่อยู่", excerpt: "บ้านเลขที่/ตำบล/อำเภอ…" });
+
+  // ตัดรายการซ้ำ (ค่าเดียวกันถูกจับหลายรูปแบบ)
+  const seen = new Set<string>();
+  return found.filter((f) => (seen.has(f.kind + f.excerpt) ? false : (seen.add(f.kind + f.excerpt), true)));
 }
 
 /* ---------- Links ---------- */
