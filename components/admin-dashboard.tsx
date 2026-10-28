@@ -68,6 +68,17 @@ export function AdminDashboard() {
     void load();
   }, [load]);
 
+  const [scanning, setScanning] = useState(false);
+  const rescan = async () => {
+    setScanning(true);
+    try {
+      const r = await apiFetch<{ scannedPosts: number; scannedComments: number; flaggedPosts: unknown[]; flaggedComments: number }>("/api/admin/rescan", { body: {} });
+      toast(`ตรวจ ${r.scannedPosts} โพสต์ ${r.scannedComments} ความคิดเห็น → ย้ายเข้าคิวรอตรวจ ${r.flaggedPosts.length} โพสต์ ${r.flaggedComments} ความคิดเห็น`);
+      await load();
+    } catch {}
+    setScanning(false);
+  };
+
   const act = async (url: string, body: unknown, msg: string) => {
     try {
       await apiFetch(url, { body });
@@ -97,7 +108,12 @@ export function AdminDashboard() {
           <h1 className="font-display text-[clamp(26px,4vw,36px)] font-bold tracking-tight">ผู้ดูแลระบบ</h1>
           <p className="text-sm text-muted-foreground">ตรวจโพสต์ที่ระบบ AI/Knowledge Base ส่งมาให้ จัดการรายงาน และอนุมัติรางวัล</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> รีเฟรช</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={rescan} disabled={scanning} title="ตรวจโพสต์และความคิดเห็นที่เผยแพร่แล้วด้วยกฎล่าสุด รายการที่ไม่ผ่านจะกลับเข้าคิวรอตรวจ">
+            {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} ตรวจเนื้อหาที่เผยแพร่แล้วซ้ำ
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void load()}><RefreshCw className="h-4 w-4" /> รีเฟรช</Button>
+        </div>
       </div>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

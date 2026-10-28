@@ -88,3 +88,53 @@ describe("OpenAI moderation interpretation", () => {
     expect(decide(r.reasons)).toBe("allow");
   });
 });
+
+describe("profanity, rude language and gibberish (added Oct 2026)", () => {
+  const decision = (t: string) => decide(checkRules(t));
+
+  it("blocks Thai and English profanity, including spaced-out and masked forms", () => {
+    for (const t of ["ไอ้ควย เขียนอะไรมา", "เหี้ยไรเนี่ย prompt นี้", "สัส ไม่เวิร์ค", "แม่งใช้ไม่ได้", "ค ว ย", "ส.ั.ส", "this prompt is fucking bad", "f*ck this", "what a shit prompt"]) {
+      expect({ t, d: decision(t) }).toEqual({ t, d: "block" });
+    }
+  });
+
+  it("sends rude or harassing language to admin review", () => {
+    for (const t of ["มึงเขียนเองดิ", "ไอ้โง่ อ่านไม่ออกเหรอ", "ไปตายซะไป", "stfu idiot"]) {
+      expect({ t, d: decision(t) }).toEqual({ t, d: "review" });
+    }
+  });
+
+  it("does not flag normal words that share letters with profanity", () => {
+    for (const t of [
+      "ภาพหีบสมบัติโบราณในถ้ำ สไตล์สีน้ำ",
+      "ผักเหี่ยวเก็บอย่างไรให้สด",
+      "อาการคลื่นเหียนหลังทานยา ควรปรึกษาแพทย์",
+      "ประกาศรับสมัครสัสดีอำเภอ",
+      "แม่งานจัดเลี้ยงต้องเตรียมอะไรบ้าง",
+      "สรุปสัดส่วนรายได้เป็นตาราง",
+      "ภาพดอกทองกวาวบานสะพรั่ง",
+      "ภาพควายในนาข้าวยามเช้า",
+      "ตัวเหี้ยในสวนลุมพินีกินอะไร",
+      "วิธีค้นหาด้วยกูเกิลให้เจอเร็ว",
+      "แผนกู้เงินซื้อบ้าน",
+      "เมนูซุปเห็ดชิตาเกะ shiitake",
+      "เที่ยว Fukuoka 3 วัน",
+      "Scunthorpe travel guide",
+      "หัวเราะ 5555555555 ขำมาก",
+    ]) {
+      expect({ t, r: codes(t) }).toEqual({ t, r: [] });
+    }
+  });
+
+  it("flags gibberish and keyboard mashing for review", () => {
+    for (const t of ["ฟหกดเ้่าสวง", "asdfghjkl qwertyuiop", "อออออออออออออออออ", "!!!!!!!!!!@@@@@@@@@@####", "🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥 ok", "xkcdvbnmqwrt", "ซื้อ ซื้อ ซื้อ ซื้อ ซื้อ ซื้อ ซื้อ ซื้อ ซื้อ ด่วน"]) {
+      expect(codes(t), t).toContain("gibberish:review");
+    }
+  });
+
+  it("keeps markdown separators, numbers and normal prompts clean", () => {
+    for (const t of ["หัวข้อ\n----------\nเนื้อหา\n==========", "ยอดขาย 1000000 บาท", "คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อย่อย ห้ามเพิ่มข้อมูล"]) {
+      expect({ t, r: codes(t) }).toEqual({ t, r: [] });
+    }
+  });
+});

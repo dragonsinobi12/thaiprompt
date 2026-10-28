@@ -1,6 +1,6 @@
 # หลักฐานการทดสอบระบบ ThaiPrompt
 
-สร้างอัตโนมัติด้วย `npm run test:report` เมื่อ 27 ตุลาคม 2569 เวลา 01:27
+สร้างอัตโนมัติด้วย `npm run test:report` เมื่อ 28 ตุลาคม 2569 เวลา 21:27
 
 ทุกตัวเลขในโฟลเดอร์นี้มาจากการรันจริง ไฟล์ดิบ (JSON / JUnit XML / ภาพหน้าจอ) อยู่ในโฟลเดอร์ย่อยเพื่อตรวจสอบย้อนกลับได้ ดูวิธีรันซ้ำและแผนการทดสอบที่ `docs/TEST_PLAN.md`
 
@@ -8,7 +8,7 @@
 
 | ประเภทการทดสอบ | เครื่องมือ | ผล | รายละเอียด | หลักฐาน |
 |---|---|---|---|---|
-| Unit & Integration | Vitest + PostgreSQL (PGlite) | **56/56 ผ่าน** | ครอบคลุมโค้ด lib/ 75.84% ของบรรทัด | [unit/junit.xml](unit/junit.xml) |
+| Unit & Integration | Vitest + PostgreSQL (PGlite) | **62/62 ผ่าน** | ครอบคลุมโค้ด lib/ 76.8% ของบรรทัด | [unit/junit.xml](unit/junit.xml) |
 | API Test | tests/api/run.ts (HTTP จริง) | **58/58 ผ่าน** | p95 17 ms · http://localhost:3100 | [api/report.md](api/report.md) |
 | End-to-End (UI) | Playwright · คอม + มือถือ | **20/20 ผ่าน** | ภาพหน้าจอ 28 ภาพ | [e2e/screenshots/](e2e/screenshots/) |
 | ความแม่นยำการคัดกรอง | ชุดข้อมูลติดป้าย (ชั้นกฎ) | **accuracy 90.0%** | false positive 4.4% · 60 ตัวอย่าง | [moderation/report.md](moderation/report.md) |
@@ -17,75 +17,81 @@
 
 ## 1. Unit & Integration Test
 
-**tests/hardening.test.ts** — ผ่าน 8/8
+**tests/hardening.test.ts** — ผ่าน 9/9
 
-- ✅ image moderation happens before storage › a blocked image is rejected and nothing is stored (65 ms)
-- ✅ image moderation happens before storage › an allowed image is stored with its moderation result (6 ms)
-- ✅ image moderation happens before storage › rejects files that are not real images even if they claim to be (0 ms)
+- ✅ image moderation happens before storage › a blocked image is rejected and nothing is stored (64 ms)
+- ✅ image moderation happens before storage › an allowed image is stored with its moderation result (5 ms)
+- ✅ image moderation happens before storage › rejects files that are not real images even if they claim to be (1 ms)
 - ✅ maintenance job › removes expired rate limits and orphan uploads, keeps fresh and in-use data (23 ms)
-- ✅ limited rewards are claimed atomically › 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0 (94 ms)
+- ✅ limited rewards are claimed atomically › 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0 (111 ms)
 - ✅ limited rewards are claimed atomically › claiming twice does not consume stock (18 ms)
-- ✅ error monitoring › groups repeated errors by fingerprint and strips personal data (32 ms)
+- ✅ error monitoring › groups repeated errors by fingerprint and strips personal data (33 ms)
 - ✅ error monitoring › never throws even when the database is unavailable (2 ms)
+- ✅ rescan of already-published content › moves published posts/comments that break the latest rules back to the review queue, skipping admin-approved ones (50 ms)
 
 **tests/integration.test.ts** — ผ่าน 23/23
 
 - ✅ users › stores only an HMAC account key — never the raw provider id or email (4 ms)
-- ✅ users › re-login returns the same user and keeps custom name (4 ms)
-- ✅ posts lifecycle › seeds official posts (4 ms)
-- ✅ posts lifecycle › publishes clean posts immediately and awards XP once (141 ms)
-- ✅ posts lifecycle › queues risky posts for admin review and hides them from the public feed (72 ms)
-- ✅ posts lifecycle › rejects blocked content without saving it (21 ms)
-- ✅ posts lifecycle › submitting the same post twice returns the first post instead of creating a duplicate (17 ms)
-- ✅ posts lifecycle › frame rewards are equipped on claim and can be removed (91 ms)
-- ✅ posts lifecycle › only admins can create AI Insight (0 ms)
-- ✅ interactions › rating updates aggregates, can be changed, and cannot be self-rated (28 ms)
-- ✅ interactions › bookmark toggles and counts (23 ms)
+- ✅ users › re-login returns the same user and keeps custom name (5 ms)
+- ✅ posts lifecycle › seeds official posts (7 ms)
+- ✅ posts lifecycle › publishes clean posts immediately and awards XP once (227 ms)
+- ✅ posts lifecycle › queues risky posts for admin review and hides them from the public feed (91 ms)
+- ✅ posts lifecycle › rejects blocked content without saving it (14 ms)
+- ✅ posts lifecycle › submitting the same post twice returns the first post instead of creating a duplicate (13 ms)
+- ✅ posts lifecycle › frame rewards are equipped on claim and can be removed (80 ms)
+- ✅ posts lifecycle › only admins can create AI Insight (2 ms)
+- ✅ interactions › rating updates aggregates, can be changed, and cannot be self-rated (33 ms)
+- ✅ interactions › bookmark toggles and counts (28 ms)
 - ✅ interactions › copy counter dedupes the same visitor per day (25 ms)
-- ✅ interactions › comments are moderated; PII goes to pending and is visible only to its author (18 ms)
-- ✅ interactions › feed filters by profession, search and sort (18 ms)
+- ✅ interactions › comments are moderated; PII goes to pending and is visible only to its author (21 ms)
+- ✅ interactions › feed filters by profession, search and sort (34 ms)
 - ✅ rewards & community › daily visit XP is awarded once per day (5 ms)
-- ✅ rewards & community › practice pass gives XP once per task (8 ms)
-- ✅ rewards & community › level gates reward claims; sponsored rewards need stock (15 ms)
+- ✅ rewards & community › practice pass gives XP once per task (9 ms)
+- ✅ rewards & community › level gates reward claims; sponsored rewards need stock (16 ms)
 - ✅ rewards & community › leaderboard excludes the system account (4 ms)
-- ✅ rewards & community › profile aggregates stats and follow toggles (11 ms)
+- ✅ rewards & community › profile aggregates stats and follow toggles (9 ms)
 - ✅ rewards & community › rate limiter blocks after the limit within a window (3 ms)
-- ✅ rewards & community › reports: removing a post rewards the reporter (34 ms)
-- ✅ demo data (admin) › seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters (683 ms)
-- ✅ comment likes › likes a comment once per user and unlikes on second press (23 ms)
+- ✅ rewards & community › reports: removing a post rewards the reporter (35 ms)
+- ✅ demo data (admin) › seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters (932 ms)
+- ✅ comment likes › likes a comment once per user and unlikes on second press (22 ms)
 
-**tests/moderation.test.ts** — ผ่าน 16/16
+**tests/moderation.test.ts** — ผ่าน 21/21
 
 - ✅ Thai PII detection › validates Thai national ID checksum (2 ms)
 - ✅ Thai PII detection › finds ID, phone, email but masks them (2 ms)
 - ✅ Thai PII detection › ignores placeholder emails and short numbers (0 ms)
 - ✅ Thai PII detection › luhn works (0 ms)
-- ✅ knowledge-base rules › allows normal prompts (3 ms)
-- ✅ knowledge-base rules › blocks gambling ads, even when spaced out (1 ms)
+- ✅ knowledge-base rules › allows normal prompts (8 ms)
+- ✅ knowledge-base rules › blocks gambling ads, even when spaced out (2 ms)
 - ✅ knowledge-base rules › softens to review for preventive/educational context (0 ms)
 - ✅ knowledge-base rules › blocks malware creation and account hacking (0 ms)
-- ✅ knowledge-base rules › flags jailbreak prompts for review (1 ms)
+- ✅ knowledge-base rules › flags jailbreak prompts for review (3 ms)
 - ✅ knowledge-base rules › blocks sexual content involving minors but not ordinary student prompts (1 ms)
-- ✅ knowledge-base rules › flags PII under PDPA (0 ms)
-- ✅ knowledge-base rules › does not flag any official seed post (4 ms)
-- ✅ links › requires https and flags unknown hosts (0 ms)
+- ✅ knowledge-base rules › flags PII under PDPA (1 ms)
+- ✅ knowledge-base rules › does not flag any official seed post (23 ms)
+- ✅ links › requires https and flags unknown hosts (1 ms)
 - ✅ OpenAI moderation interpretation › maps flagged categories to block/review (1 ms)
 - ✅ OpenAI moderation interpretation › blocks sexual/minors even below OpenAI threshold (0 ms)
 - ✅ OpenAI moderation interpretation › allows clean content (0 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › blocks Thai and English profanity, including spaced-out and masked forms (2 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › sends rude or harassing language to admin review (1 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › does not flag normal words that share letters with profanity (3 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › flags gibberish and keyboard mashing for review (1 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › keeps markdown separators, numbers and normal prompts clean (1 ms)
 
 **tests/rewards.test.ts** — ผ่าน 9/9
 
-- ✅ levels › maps XP to level boundaries (2 ms)
+- ✅ levels › maps XP to level boundaries (3 ms)
 - ✅ levels › computes progress to next level (0 ms)
 - ✅ badges › requires enough votes for popular creator (0 ms)
 - ✅ trending score › weights recent activity higher than old activity (0 ms)
 - ✅ trending score › bookmarks count more than copies (0 ms)
-- ✅ validation › accepts a valid prompt and trims control characters (2 ms)
+- ✅ validation › accepts a valid prompt and trims control characters (3 ms)
 - ✅ validation › rejects unknown categories and too many professions (1 ms)
-- ✅ validation › requires https links for extensions (1 ms)
-- ✅ validation › validates handles (0 ms)
+- ✅ validation › requires https links for extensions (2 ms)
+- ✅ validation › validates handles (1 ms)
 
-ความครอบคลุมโค้ด (lib/): บรรทัด 75.84% · ฟังก์ชัน 64.24% · เงื่อนไข 77.77%
+ความครอบคลุมโค้ด (lib/): บรรทัด 76.8% · ฟังก์ชัน 64.67% · เงื่อนไข 78.71%
 
 ## 2. API Test
 

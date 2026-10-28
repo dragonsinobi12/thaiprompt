@@ -12,7 +12,7 @@ npm run dev                    # http://localhost:3000
 
 | คำสั่ง | ใช้ทำอะไร |
 |---|---|
-| `npm test` | Unit + Integration test (56 กรณี) |
+| `npm test` | Unit + Integration test (62 กรณี) |
 | `npm run test:unit` | Unit + Integration พร้อม coverage และไฟล์หลักฐาน (JSON / JUnit) |
 | `npm run test:api` | API test 58 กรณีกับเซิร์ฟเวอร์ที่เปิดอยู่ (`-- --base <url> --readonly` สำหรับเว็บจริง) |
 | `npm run test:e2e` | End-to-End test ด้วยเบราว์เซอร์จริง คอม + มือถือ พร้อมภาพหน้าจอ |

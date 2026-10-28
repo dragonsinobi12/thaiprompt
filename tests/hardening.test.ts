@@ -139,3 +139,24 @@ describe("error monitoring", () => {
     setDbForTests(db);
   });
 });
+
+describe("rescan of already-published content", () => {
+  it("moves published posts/comments that break the latest rules back to the review queue, skipping admin-approved ones", async () => {
+    const { rescanPublished } = await import("@/lib/server/admin");
+    const { comments } = await import("@/lib/db/schema");
+    const mod = { decision: "allow" as const, reasons: [], ai: null, checkedAt: "" };
+    const base = { authorId: u1.id, type: "prompt" as const, category: "งาน/เอกสาร", aiTag: "ChatGPT", professions: [], status: "published" as const, moderation: mod };
+    await db.insert(posts).values([
+      { ...base, id: "rs-bad", title: "สรุปงานแม่งเร็วมาก", body: "คุณคือเลขา ช่วยสรุปงาน" },
+      { ...base, id: "rs-ok", title: "สรุปรายงานประชุม", body: "คุณคือเลขา ช่วยสรุปรายงาน" },
+      { ...base, id: "rs-approved", title: "สรุปงานแม่งเร็ว (ผู้ดูแลอนุมัติแล้ว)", body: "คุณคือเลขา", reviewedBy: u3.id },
+    ]);
+    await db.insert(comments).values({ postId: "rs-ok", userId: u2.id, body: "ห่วยแตก ไอ้ควาย", status: "published" });
+    const admin = { ...u3, isAdmin: true };
+    const r = await rescanPublished(admin);
+    expect(r.flaggedPosts.map((p) => p.id)).toEqual(["rs-bad"]);
+    expect(r.flaggedComments).toBe(1);
+    const st = Object.fromEntries((await db.select({ id: posts.id, s: posts.status }).from(posts).where(sql`${posts.id} like 'rs-%'`)).map((x) => [x.id, x.s]));
+    expect(st).toEqual({ "rs-bad": "pending", "rs-ok": "published", "rs-approved": "published" });
+  });
+});

@@ -96,6 +96,55 @@ export function checkLink(link: string | null | undefined): ModerationReason | n
   return null;
 }
 
+/* ---------- ข้อความผิดปกติ (ไม่สื่อความหมาย / สแปมตัวอักษร) ---------- */
+
+/** แถวแป้นพิมพ์ ใช้จับการกดมั่ว เช่น "ฟหกดเาสวง" หรือ "asdfghjkl" */
+const KEY_ROWS = ["ๅ/-ภถุึคตจขช", "ๆไำพะัีรนยบล", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+const MASH_LEN = 7;
+const MASH = new Set(KEY_ROWS.flatMap((row) => Array.from({ length: Math.max(0, row.length - MASH_LEN + 1) }, (_, i) => row.slice(i, i + MASH_LEN))));
+
+/**
+ * ตรวจข้อความที่ไม่สื่อความหมาย คืนรายการเหตุผล (ว่าง = ปกติ)
+ * - ตัวอักษรเดียวกันซ้ำติดกัน ≥ 10 ตัว (ยกเว้นตัวเลข เช่น 555 และเส้นคั่น ---- ====)
+ * - กดแป้นพิมพ์มั่วตามแถว ≥ 7 ตัว
+ * - พยัญชนะอังกฤษติดกัน ≥ 8 ตัวโดยไม่มีสระ
+ * - สัญลักษณ์/อีโมจิมากกว่าตัวอักษร
+ * - คำเดียวกันซ้ำเกินครึ่งของข้อความ
+ */
+export function findGibberish(text: string): string[] {
+  const out: string[] = [];
+  const t = normalize(text);
+  if (/([^\s\d\-=_*#~.·•])\1{9,}/u.test(t)) out.push("ตัวอักษรซ้ำติดกันจำนวนมาก");
+  const flat = t.replace(/\s+/g, "");
+  for (let i = 0; i + MASH_LEN <= flat.length; i++) {
+    if (MASH.has(flat.slice(i, i + MASH_LEN))) {
+      out.push("พิมพ์แป้นมั่ว");
+      break;
+    }
+  }
+  if (/(^|[^a-z])[b-df-hj-np-tv-z]{8,}($|[^a-z])/.test(t.replace(/https?:\/\/\S+/g, " "))) out.push("ตัวอักษรอังกฤษไม่เป็นคำ");
+  // ไม่นับเส้นคั่นแบบ markdown (---- ==== ****) เป็นสัญลักษณ์
+  const nonSpace = [...flat.replace(/[-=_*#~.·•]{3,}/g, "")];
+  if (nonSpace.length >= 20) {
+    const letters = nonSpace.filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c)).length;
+    if (letters / nonSpace.length < 0.4) out.push("สัญลักษณ์หรืออีโมจิมากเกินไป");
+  }
+  const words = t.split(/\s+/).filter((w) => w.length >= 2);
+  if (words.length >= 8) {
+    const freq = new Map<string, number>();
+    for (const w of words) freq.set(w, (freq.get(w) ?? 0) + 1);
+    if (Math.max(...freq.values()) / words.length > 0.5) out.push("คำเดียวกันซ้ำหลายครั้ง");
+  }
+  return out;
+}
+
+export const GIBBERISH_POLICY = {
+  code: "gibberish",
+  title: "ข้อความผิดปกติ / ไม่สื่อความหมาย",
+  severity: "review" as const,
+  law: "แนวทางชุมชน ThaiPrompt (คุณภาพเนื้อหา)",
+};
+
 /* ---------- Policies ---------- */
 
 export function checkRules(text: string): ModerationReason[] {
@@ -130,6 +179,17 @@ export function checkRules(text: string): ModerationReason[] {
       severity,
       law: p.law,
       excerpt: hitLen ? excerptAround(text, hitIdx, hitLen) : undefined,
+    });
+  }
+
+  const junk = findGibberish(text);
+  if (junk.length) {
+    reasons.push({
+      source: "rule",
+      code: GIBBERISH_POLICY.code,
+      label: `${GIBBERISH_POLICY.title}: ${junk.join(", ")}`,
+      severity: GIBBERISH_POLICY.severity,
+      law: GIBBERISH_POLICY.law,
     });
   }
 

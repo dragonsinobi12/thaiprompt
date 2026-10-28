@@ -6,7 +6,7 @@
 
 | ระดับ | เครื่องมือ | จำนวนกรณี | วัดอะไร | วัตถุประสงค์ (Oral ข้อ 2.1) |
 |---|---|---|---|---|
-| Unit & Integration | Vitest + PostgreSQL ในหน่วยความจำ (migration ชุดเดียวกับ production) | 56 | ตรรกะธุรกิจ, กฎคัดกรอง, XP/รางวัล, ความถูกต้องของข้อมูล, race condition | 1, 2, 3, 4 |
+| Unit & Integration | Vitest + PostgreSQL ในหน่วยความจำ (migration ชุดเดียวกับ production) | 62 | ตรรกะธุรกิจ, กฎคัดกรอง, XP/รางวัล, ความถูกต้องของข้อมูล, race condition | 1, 2, 3, 4 |
 | API Test | `tests/api/run.ts` ยิง HTTP จริง | 58 | สถานะ HTTP, การตรวจข้อมูลเข้า, สิทธิ์, CSRF, rate limit, security headers | 2, 5 |
 | End-to-End | Playwright (Chromium) คอม 1366×820 + มือถือ Pixel 7 | 10 × 2 อุปกรณ์ | เส้นทางผู้ใช้จริงผ่านหน้าเว็บ, ไม่มี error ใน console, ไม่ล้นจอ | 2, 4, 5 |
 | ความแม่นยำการคัดกรอง | `tests/moderation-eval` ชุดข้อมูลติดป้ายล่วงหน้า | 60 (+ชุด block ที่เตรียมเอง) | accuracy, false positive, precision/recall | 3, 5 |

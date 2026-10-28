@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="56" failures="0" errors="0" time="8.152335679">
-    <testsuite name="tests/hardening.test.ts" timestamp="2026-10-26T18:25:55.678Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="3.551234146">
-        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; a blocked image is rejected and nothing is stored" time="0.064744418">
+<testsuites name="vitest tests" tests="62" failures="0" errors="0" time="10.68318634">
+    <testsuite name="tests/hardening.test.ts" timestamp="2026-10-28T14:27:25.451Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="4.890812806">
+        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; a blocked image is rejected and nothing is stored" time="0.064350128">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; an allowed image is stored with its moderation result" time="0.006389077">
+        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; an allowed image is stored with its moderation result" time="0.004656323">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; rejects files that are not real images even if they claim to be" time="0.000491145">
+        <testcase classname="tests/hardening.test.ts" name="image moderation happens before storage &gt; rejects files that are not real images even if they claim to be" time="0.000612954">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="maintenance job &gt; removes expired rate limits and orphan uploads, keeps fresh and in-use data" time="0.022940123">
+        <testcase classname="tests/hardening.test.ts" name="maintenance job &gt; removes expired rate limits and orphan uploads, keeps fresh and in-use data" time="0.023017695">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="limited rewards are claimed atomically &gt; 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0" time="0.093976517">
+        <testcase classname="tests/hardening.test.ts" name="limited rewards are claimed atomically &gt; 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0" time="0.111402494">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="limited rewards are claimed atomically &gt; claiming twice does not consume stock" time="0.01828377">
+        <testcase classname="tests/hardening.test.ts" name="limited rewards are claimed atomically &gt; claiming twice does not consume stock" time="0.018467196">
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="error monitoring &gt; groups repeated errors by fingerprint and strips personal data" time="0.032389925">
+        <testcase classname="tests/hardening.test.ts" name="error monitoring &gt; groups repeated errors by fingerprint and strips personal data" time="0.033258013">
             <system-err>
 [error-event] {&quot;source&quot;:&quot;api&quot;,&quot;path&quot;:&quot;/api/posts/:id/rate&quot;,&quot;method&quot;:&quot;POST&quot;,&quot;message&quot;:&quot;DB timeout for &lt;email&gt; after 100 ms&quot;,&quot;fp&quot;:&quot;95bad22fe54ddf82b51e0980d6ac4833&quot;}
 
@@ -25,7 +25,7 @@
 
             </system-err>
         </testcase>
-        <testcase classname="tests/hardening.test.ts" name="error monitoring &gt; never throws even when the database is unavailable" time="0.002238661">
+        <testcase classname="tests/hardening.test.ts" name="error monitoring &gt; never throws even when the database is unavailable" time="0.002386706">
             <system-err>
 [error-event] {&quot;source&quot;:&quot;client&quot;,&quot;path&quot;:null,&quot;message&quot;:&quot;x&quot;,&quot;fp&quot;:&quot;37277ab9a9736c86a058cbe86989df8a&quot;}
 
@@ -35,107 +35,119 @@
 
             </system-err>
         </testcase>
-    </testsuite>
-    <testsuite name="tests/integration.test.ts" timestamp="2026-10-26T18:25:55.681Z" hostname="vm" tests="23" failures="0" errors="0" skipped="0" time="4.574916733">
-        <testcase classname="tests/integration.test.ts" name="users &gt; stores only an HMAC account key — never the raw provider id or email" time="0.003526115">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="users &gt; re-login returns the same user and keeps custom name" time="0.004258857">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; seeds official posts" time="0.003868485">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; publishes clean posts immediately and awards XP once" time="0.141379422">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; queues risky posts for admin review and hides them from the public feed" time="0.07212642">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; rejects blocked content without saving it" time="0.020583365">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; submitting the same post twice returns the first post instead of creating a duplicate" time="0.017345074">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; frame rewards are equipped on claim and can be removed" time="0.091362475">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; only admins can create AI Insight" time="0.00049062">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="interactions &gt; rating updates aggregates, can be changed, and cannot be self-rated" time="0.027861402">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="interactions &gt; bookmark toggles and counts" time="0.023061964">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="interactions &gt; copy counter dedupes the same visitor per day" time="0.02488304">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="interactions &gt; comments are moderated; PII goes to pending and is visible only to its author" time="0.017555201">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="interactions &gt; feed filters by profession, search and sort" time="0.017853034">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; daily visit XP is awarded once per day" time="0.004773373">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; practice pass gives XP once per task" time="0.007888483">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; level gates reward claims; sponsored rewards need stock" time="0.015185801">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; leaderboard excludes the system account" time="0.004003438">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; profile aggregates stats and follow toggles" time="0.011024212">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; rate limiter blocks after the limit within a window" time="0.002896368">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; reports: removing a post rewards the reporter" time="0.034209445">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="demo data (admin) &gt; seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters" time="0.68256583">
-        </testcase>
-        <testcase classname="tests/integration.test.ts" name="comment likes &gt; likes a comment once per user and unlikes on second press" time="0.022509466">
+        <testcase classname="tests/hardening.test.ts" name="rescan of already-published content &gt; moves published posts/comments that break the latest rules back to the review queue, skipping admin-approved ones" time="0.049876853">
         </testcase>
     </testsuite>
-    <testsuite name="tests/moderation.test.ts" timestamp="2026-10-26T18:25:55.686Z" hostname="vm" tests="16" failures="0" errors="0" skipped="0" time="0.017638567">
-        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; validates Thai national ID checksum" time="0.001520365">
+    <testsuite name="tests/integration.test.ts" timestamp="2026-10-28T14:27:25.454Z" hostname="vm" tests="23" failures="0" errors="0" skipped="0" time="5.716686391">
+        <testcase classname="tests/integration.test.ts" name="users &gt; stores only an HMAC account key — never the raw provider id or email" time="0.003969206">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; finds ID, phone, email but masks them" time="0.001523398">
+        <testcase classname="tests/integration.test.ts" name="users &gt; re-login returns the same user and keeps custom name" time="0.004518834">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; ignores placeholder emails and short numbers" time="0.000241566">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; seeds official posts" time="0.006785716">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; luhn works" time="0.000160814">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; publishes clean posts immediately and awards XP once" time="0.226696778">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; allows normal prompts" time="0.003356083">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; queues risky posts for admin review and hides them from the public feed" time="0.091404659">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks gambling ads, even when spaced out" time="0.001343627">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; rejects blocked content without saving it" time="0.014451465">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; softens to review for preventive/educational context" time="0.000180487">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; submitting the same post twice returns the first post instead of creating a duplicate" time="0.013192518">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks malware creation and account hacking" time="0.00027306">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; frame rewards are equipped on claim and can be removed" time="0.080334482">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; flags jailbreak prompts for review" time="0.0010936">
+        <testcase classname="tests/integration.test.ts" name="posts lifecycle &gt; only admins can create AI Insight" time="0.001683825">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks sexual content involving minors but not ordinary student prompts" time="0.000929491">
+        <testcase classname="tests/integration.test.ts" name="interactions &gt; rating updates aggregates, can be changed, and cannot be self-rated" time="0.033361316">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; flags PII under PDPA" time="0.000349415">
+        <testcase classname="tests/integration.test.ts" name="interactions &gt; bookmark toggles and counts" time="0.028303991">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; does not flag any official seed post" time="0.004102493">
+        <testcase classname="tests/integration.test.ts" name="interactions &gt; copy counter dedupes the same visitor per day" time="0.025471748">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="links &gt; requires https and flags unknown hosts" time="0.000236028">
+        <testcase classname="tests/integration.test.ts" name="interactions &gt; comments are moderated; PII goes to pending and is visible only to its author" time="0.020951454">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; maps flagged categories to block/review" time="0.000534345">
+        <testcase classname="tests/integration.test.ts" name="interactions &gt; feed filters by profession, search and sort" time="0.034342168">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; blocks sexual/minors even below OpenAI threshold" time="0.000116224">
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; daily visit XP is awarded once per day" time="0.005358125">
         </testcase>
-        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; allows clean content" time="0.000081392">
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; practice pass gives XP once per task" time="0.008904533">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; level gates reward claims; sponsored rewards need stock" time="0.016126347">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; leaderboard excludes the system account" time="0.003952355">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; profile aggregates stats and follow toggles" time="0.009120437">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; rate limiter blocks after the limit within a window" time="0.002851647">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="rewards &amp; community &gt; reports: removing a post rewards the reporter" time="0.034518926">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="demo data (admin) &gt; seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters" time="0.931875164">
+        </testcase>
+        <testcase classname="tests/integration.test.ts" name="comment likes &gt; likes a comment once per user and unlikes on second press" time="0.022018036">
         </testcase>
     </testsuite>
-    <testsuite name="tests/rewards.test.ts" timestamp="2026-10-26T18:25:55.689Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.008546233">
-        <testcase classname="tests/rewards.test.ts" name="levels &gt; maps XP to level boundaries" time="0.001524551">
+    <testsuite name="tests/moderation.test.ts" timestamp="2026-10-28T14:27:25.458Z" hostname="vm" tests="21" failures="0" errors="0" skipped="0" time="0.061918345">
+        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; validates Thai national ID checksum" time="0.002451422">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="levels &gt; computes progress to next level" time="0.000299811">
+        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; finds ID, phone, email but masks them" time="0.001663834">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="badges &gt; requires enough votes for popular creator" time="0.000228355">
+        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; ignores placeholder emails and short numbers" time="0.000295203">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="trending score &gt; weights recent activity higher than old activity" time="0.0002461">
+        <testcase classname="tests/moderation.test.ts" name="Thai PII detection &gt; luhn works" time="0.000214757">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="trending score &gt; bookmarks count more than copies" time="0.000215286">
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; allows normal prompts" time="0.007549352">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="validation &gt; accepts a valid prompt and trims control characters" time="0.002326168">
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks gambling ads, even when spaced out" time="0.002092154">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="validation &gt; rejects unknown categories and too many professions" time="0.000762171">
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; softens to review for preventive/educational context" time="0.000305879">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="validation &gt; requires https links for extensions" time="0.000889119">
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks malware creation and account hacking" time="0.000468465">
         </testcase>
-        <testcase classname="tests/rewards.test.ts" name="validation &gt; validates handles" time="0.000411183">
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; flags jailbreak prompts for review" time="0.002616489">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; blocks sexual content involving minors but not ordinary student prompts" time="0.001301209">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; flags PII under PDPA" time="0.000627538">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="knowledge-base rules &gt; does not flag any official seed post" time="0.023172409">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="links &gt; requires https and flags unknown hosts" time="0.000791398">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; maps flagged categories to block/review" time="0.001149469">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; blocks sexual/minors even below OpenAI threshold" time="0.000275854">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="OpenAI moderation interpretation &gt; allows clean content" time="0.000308102">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="profanity, rude language and gibberish (added Oct 2026) &gt; blocks Thai and English profanity, including spaced-out and masked forms" time="0.00188416">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="profanity, rude language and gibberish (added Oct 2026) &gt; sends rude or harassing language to admin review" time="0.000729638">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="profanity, rude language and gibberish (added Oct 2026) &gt; does not flag normal words that share letters with profanity" time="0.002507865">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="profanity, rude language and gibberish (added Oct 2026) &gt; flags gibberish and keyboard mashing for review" time="0.001432351">
+        </testcase>
+        <testcase classname="tests/moderation.test.ts" name="profanity, rude language and gibberish (added Oct 2026) &gt; keeps markdown separators, numbers and normal prompts clean" time="0.000705267">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/rewards.test.ts" timestamp="2026-10-28T14:27:25.462Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.013768798">
+        <testcase classname="tests/rewards.test.ts" name="levels &gt; maps XP to level boundaries" time="0.002642227">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="levels &gt; computes progress to next level" time="0.00046539">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="badges &gt; requires enough votes for popular creator" time="0.000493122">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="trending score &gt; weights recent activity higher than old activity" time="0.000378305">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="trending score &gt; bookmarks count more than copies" time="0.000202253">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="validation &gt; accepts a valid prompt and trims control characters" time="0.00333112">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="validation &gt; rejects unknown categories and too many professions" time="0.00138039">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="validation &gt; requires https links for extensions" time="0.001917379">
+        </testcase>
+        <testcase classname="tests/rewards.test.ts" name="validation &gt; validates handles" time="0.000740923">
         </testcase>
     </testsuite>
 </testsuites>

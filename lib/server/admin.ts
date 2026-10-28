@@ -163,3 +163,52 @@ export async function recentLogs(limit = 30) {
   const rows = await db.select().from(moderationLogs).orderBy(desc(moderationLogs.createdAt)).limit(limit);
   return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
 }
+
+/**
+ * ตรวจเนื้อหาที่เผยแพร่ไปแล้วซ้ำด้วยกฎล่าสุด (ใช้หลังเพิ่ม/แก้กฎใน Knowledge Base)
+ * - โพสต์/ความคิดเห็นที่ไม่ผ่าน → ย้ายกลับเข้าคิว "รอตรวจ" ให้ผู้ดูแลตัดสิน (ไม่ลบทิ้งเอง)
+ * - ข้ามรายการที่ผู้ดูแลเคยอนุมัติด้วยตนเองแล้ว
+ * - ใช้เฉพาะชั้นกฎ (เร็ว ไม่เสียค่า API)
+ */
+export async function rescanPublished(admin: User) {
+  const { checkRules } = await import("@/lib/moderation/rules");
+  const { decide } = await import("@/lib/moderation");
+  const db = await getDb();
+  const now = new Date().toISOString();
+
+  const ps = await db
+    .select({ id: posts.id, title: posts.title, body: posts.body, pros: posts.pros, cons: posts.cons, steps: posts.steps, reviewedBy: posts.reviewedBy })
+    .from(posts)
+    .where(eq(posts.status, "published"));
+  const flaggedPosts: { id: string; title: string; reasons: string[] }[] = [];
+  for (const p of ps) {
+    if (p.reviewedBy) continue;
+    const text = [p.title, p.body, ...(p.pros ?? []), ...(p.cons ?? []), ...(p.steps ?? [])].join("\n");
+    const reasons = checkRules(text);
+    const decision = decide(reasons);
+    if (decision === "allow") continue;
+    await db.transaction(async (tx) => {
+      const t = tx as unknown as DB;
+      await t.update(posts).set({ status: "pending", moderation: { decision, reasons, ai: null, checkedAt: now } }).where(eq(posts.id, p.id));
+      await log(t, admin, "rescan_to_pending", { postId: p.id }, { decision, reasons: reasons.map((r) => r.code) });
+    });
+    flaggedPosts.push({ id: p.id, title: p.title, reasons: reasons.map((r) => r.label) });
+  }
+
+  const cs = await db
+    .select({ id: comments.id, body: comments.body, postId: comments.postId })
+    .from(comments)
+    .where(and(eq(comments.status, "published"), sql`not exists (select 1 from moderation_logs l where l.comment_id = ${comments.id} and l.action = 'comment_approve')`));
+  let flaggedComments = 0;
+  for (const c of cs) {
+    const reasons = checkRules(c.body);
+    const decision = decide(reasons);
+    if (decision === "allow") continue;
+    await db.update(comments).set({ status: "pending", moderation: { decision, reasons, ai: null, checkedAt: now } }).where(eq(comments.id, c.id));
+    await db.update(posts).set({ commentCount: sql`greatest(0, ${posts.commentCount} - 1)` }).where(eq(posts.id, c.postId));
+    await log(db, admin, "rescan_comment_to_pending", { commentId: c.id }, { decision, reasons: reasons.map((r) => r.code) });
+    flaggedComments++;
+  }
+  if (flaggedPosts.length) invalidatePosts();
+  return { scannedPosts: ps.length, scannedComments: cs.length, flaggedPosts, flaggedComments };
+}
