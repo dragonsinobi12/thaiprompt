@@ -291,8 +291,8 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
               <div className="grid gap-3 sm:grid-cols-2">
                 {([
                   ["prompt", Sparkles, "Prompt", "ข้อความคำสั่งที่คนอื่นคัดลอกไปใช้กับ AI ได้ทันที"],
-                  ["extension", Puzzle, "Extension", "แนะนำส่วนเสริม/เครื่องมือ พร้อมวิธีติดตั้งแบบย่อ"],
-                  ...(isAdmin ? [["ai", Bot, "AI Insight", "เทคนิคประจำสัปดาห์ (เฉพาะผู้ดูแล)"] as const] : []),
+                  ["extension", Puzzle, "ส่วนเสริม", "แนะนำส่วนเสริมของเบราว์เซอร์ (Extension) พร้อมวิธีติดตั้งแบบย่อ"],
+                  ...(isAdmin ? [["ai", Bot, "เคล็ดลับ AI", "เทคนิคการใช้ AI (เฉพาะผู้ดูแล)"] as const] : []),
                 ] as const).map(([k, Icon, l, desc]) => (
                   <button
                     key={k}

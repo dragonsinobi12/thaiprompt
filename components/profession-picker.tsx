@@ -32,7 +32,7 @@ export function ProfessionPicker() {
       open={pickerOpen}
       onClose={closePicker}
       title="คุณทำงานอะไร?"
-      description="เลือกอาชีพเพื่อดู Prompt ที่คัดมาให้ตรงกับงานของคุณ — ปัดหรือลากเพื่อดูอาชีพอื่น"
+      description="เลือกอาชีพเพื่อดู Prompt ที่เกี่ยวกับงานของคุณ ปัดหรือลากเพื่อดูอาชีพอื่น"
       className="max-w-2xl"
     >
       {/* หน้าสุดท้ายมีอาชีพน้อย: จัดชิดบนและให้ทุกการ์ดสูงเท่ากันทุกหน้า (ไม่ยืดตามความสูงของแถว) */}
@@ -80,14 +80,11 @@ export function ProfessionPicker() {
 export function ProfessionStrip() {
   const { profession, setProfession, openPicker } = useApp();
   return (
-    <section aria-labelledby="prof-h" className="mb-6">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <div>
-          <h2 id="prof-h" className="font-display text-xl font-bold tracking-tight">Prompt ตามอาชีพ</h2>
-          <p className="text-[13.5px] text-muted-foreground">เลือกงานที่คุณทำ แล้วเราจะคัด Prompt ที่ใช้ได้จริงให้</p>
-        </div>
+    <section aria-labelledby="prof-h" className="mb-5">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 id="prof-h" className="text-[15px] font-bold">เลือกตามอาชีพของคุณ</h2>
         <button type="button" onClick={openPicker} className="shrink-0 text-sm font-semibold text-primary hover:underline">
-          ดูทั้งหมด
+          ดูทุกอาชีพ
         </button>
       </div>
       <Carousel label="เลือกอาชีพ" rowClassName="-mx-1 px-1 py-1">
@@ -95,10 +92,10 @@ export function ProfessionStrip() {
           type="button"
           onClick={() => setProfession(null)}
           aria-pressed={!profession}
-          className={cn("flex w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-colors", !profession ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
+          className={cn("flex w-[78px] shrink-0 flex-col items-center gap-1 rounded-2xl p-1.5 text-center transition-colors", !profession ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
         >
-          <span className="grid h-14 w-14 place-items-center rounded-[28%] border border-dashed border-border bg-background/60">
-            <LayoutGrid className="h-6 w-6 text-muted-foreground" />
+          <span className="grid h-11 w-11 place-items-center rounded-[28%] border border-dashed border-border bg-background/60">
+            <LayoutGrid className="h-5 w-5 text-muted-foreground" />
           </span>
           <span className="text-[12.5px] font-semibold leading-tight">ทั้งหมด</span>
         </button>
@@ -108,11 +105,14 @@ export function ProfessionStrip() {
             <button
               key={p.id}
               type="button"
-              onClick={() => setProfession(on ? null : p.id)}
+              onClick={(e) => {
+                setProfession(on ? null : p.id);
+                e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+              }}
               aria-pressed={on}
-              className={cn("flex w-[92px] shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2 text-center transition-colors", on ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
+              className={cn("flex w-[78px] shrink-0 flex-col items-center gap-1 rounded-2xl p-1.5 text-center transition-colors", on ? "bg-primary/10 ring-1 ring-primary/40" : "hover:bg-secondary")}
             >
-              <ProfessionIcon p={p} size={56} />
+              <ProfessionIcon p={p} size={44} />
               <span className="line-clamp-2 text-[12.5px] font-semibold leading-tight">{p.short}</span>
             </button>
           );

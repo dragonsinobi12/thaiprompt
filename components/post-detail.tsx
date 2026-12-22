@@ -3,9 +3,9 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, ExternalLink, Flag, Heart, Maximize2, Pencil, Share2, Sparkles, Star, Trash2 } from "lucide-react";
-import type { PostComment, PostView } from "@/lib/data";
-import { diffLabel } from "@/lib/format";
+import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, ExternalLink, Flag, FlaskConical, Heart, Maximize2, Pencil, Share2, Sparkles, Star, Trash2 } from "lucide-react";
+import type { PostComment, PostView, TestEvidence } from "@/lib/data";
+import { diffLabel, thaiDate } from "@/lib/format";
 import { professionById } from "@/lib/professions";
 import { apiFetch } from "@/lib/client/api";
 import { useApp, usePatched } from "@/lib/store";
@@ -44,6 +44,27 @@ export function BackLink({ href = "/", label = "กลับไปหน้า�
   );
 }
 
+/** หลักฐานว่า Prompt นี้ใช้ได้จริง: รุ่น AI วันที่ ข้อความที่ส่ง และคำตอบเต็มโดยไม่ตัดแต่ง */
+function EvidencePanel({ e }: { e: TestEvidence }) {
+  const box = "mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-border bg-background/60 p-4 font-sans text-[14px] leading-7";
+  return (
+    <section aria-labelledby="ev-h" className="mt-6 rounded-2xl border border-type-prompt/40 bg-type-prompt/5 p-4 sm:p-5">
+      <h2 id="ev-h" className="flex items-center gap-2 text-[15px] font-bold"><FlaskConical className="h-4 w-4 text-type-prompt" /> ผลทดสอบจริง</h2>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        ทดสอบกับ <b className="text-foreground">{e.model}</b> เมื่อ {thaiDate(e.at)} จำนวน 1 ครั้ง คำตอบของคุณอาจต่างไปตามข้อมูลที่ใส่และรุ่นของ AI
+      </p>
+      <details className="mt-3">
+        <summary className="cursor-pointer text-[14px] font-semibold text-primary">ข้อความที่ส่งให้ AI (เติมข้อมูลสมมติแล้ว)</summary>
+        <pre className={box}>{e.prompt}</pre>
+      </details>
+      <details className="mt-2" open>
+        <summary className="cursor-pointer text-[14px] font-semibold text-primary">คำตอบที่ได้ ไม่ตัดแต่ง</summary>
+        <pre className={box}>{e.answer}</pre>
+      </details>
+    </section>
+  );
+}
+
 const REPORT_REASONS: [string, string][] = [
   ["illegal", "อาจผิดกฎหมาย"],
   ["pii", "มีข้อมูลส่วนบุคคล"],
@@ -55,7 +76,7 @@ const REPORT_REASONS: [string, string][] = [
   ["other", "อื่น ๆ"],
 ];
 
-export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: boolean }) {
+export function PostDetail({ initial, isAdmin, evidence }: { initial: PostView; isAdmin: boolean; evidence?: TestEvidence | null }) {
   const p = usePatched(initial);
   const { toggleBookmark, rate, user, openGate, toast, requireLogin } = useApp();
   const router = useRouter();
@@ -190,7 +211,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
             <span className={cn("inline-flex items-center gap-1 py-0.5 text-[11.5px] font-bold tracking-wide", meta.text)}>
               <meta.Icon className="h-3 w-3" /> {meta.label}
             </span>
-            {p.type === "ai" && <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">สร้างโดยระบบ · ตรวจโดยผู้ดูแลแล้ว</span>}
+            {p.type === "ai" && <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">เนื้อหาโดยทีมงาน</span>}
             <span className="ml-auto flex gap-1">
               <Button variant="ghost" size="icon" onClick={share} aria-label="แชร์"><Share2 className="h-4 w-4" /></Button>
               {canEdit && (
@@ -220,7 +241,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
                   {p.author.official ? <BadgeCheck className="h-4 w-4 text-primary" aria-label="บัญชีทางการ" /> : <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-bold text-primary">Lv.{p.author.level}</span>}
                   {p.author.demo && <DemoBadge long />}
                 </b>
-                <small className="text-xs text-muted-foreground">เผยแพร่ {new Date(p.createdAt).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })}</small>
+                <small className="text-xs text-muted-foreground">เผยแพร่ {thaiDate(p.createdAt)}{p.updatedAt > p.createdAt && ` · อัปเดต ${thaiDate(p.updatedAt)}`}</small>
               </div>
             </Link>
             <Button variant={p.bookmarked ? "soft" : "outline"} size="sm" aria-pressed={p.bookmarked} disabled={p.status !== "published"} onClick={() => void toggleBookmark(p)}>
@@ -286,6 +307,9 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
                 </div>
               </div>
               <CopyButton post={p} label="คัดลอก Prompt" size="lg" />
+              {evidence ? <EvidencePanel e={evidence} /> : p.type === "prompt" && (
+                <p className="mt-4 text-[13px] text-muted-foreground">ยังไม่มีบันทึกผลทดสอบของ Prompt นี้ ผู้เขียนแนะนำให้ใช้กับ {p.ai}</p>
+              )}
             </>
           )}
 
@@ -369,7 +393,7 @@ export function PostDetail({ initial, isAdmin }: { initial: PostView; isAdmin: b
         ) : (
           <div className="mt-5 rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
             เข้าสู่ระบบเพื่อแสดงความคิดเห็น
-            <div className="mt-2.5"><Button size="sm" onClick={() => openGate("การแสดงความคิดเห็น")}>เข้าสู่ระบบใน 1 คลิก</Button></div>
+            <div className="mt-2.5"><Button size="sm" onClick={() => openGate("การแสดงความคิดเห็น")}>เข้าสู่ระบบ</Button></div>
           </div>
         )}
       </section>

@@ -13,10 +13,24 @@ import { listPosts, personalize } from "./posts";
  * - โพสต์ใหม่/แก้ไข/ลบ/อนุมัติ จะล้างแคชทันที (invalidatePosts)
  */
 
-const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v2"], {
+const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v3"], {
   revalidate: 30,
   tags: [POSTS_TAG],
 });
+
+/** จำนวนการ์ดชุดแรกของหน้าแรก — ส่งมากับ HTML จึงเห็น Prompt ทันทีโดยไม่ต้องรอ JavaScript */
+export const HOME_LIMIT = 9;
+
+/** ฟีดหน้าแรกสำหรับเรนเดอร์ฝั่งเซิร์ฟเวอร์ — ถ้าฐานข้อมูลไม่พร้อม (เช่น ตอน build) คืน null แล้วให้หน้าเว็บโหลดเอง */
+export async function homeFeed() {
+  try {
+    const q: ListQuery = { tab: "all", sort: "popular", cursor: 0, limit: HOME_LIMIT };
+    return await listPostsCached(q, null);
+  } catch (e) {
+    console.error("[home] โหลดฟีดฝั่งเซิร์ฟเวอร์ไม่สำเร็จ", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
 
 type Viewer = (Pick<User, "id" | "handle"> & { isAdmin?: boolean }) | null;
 

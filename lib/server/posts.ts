@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { getDb, type DB } from "@/lib/db";
 import {
@@ -18,10 +18,11 @@ import {
   type User,
 } from "@/lib/db/schema";
 import type { PostComment, PostView } from "@/lib/data";
-import { levelFor } from "@/lib/rewards";
+import { isQualityPost, levelFor } from "@/lib/rewards";
 import { moderate, summarize } from "@/lib/moderation";
 import type { ListQuery, PostInput } from "@/lib/validation";
 import { randomId } from "./crypto";
+import { testedWith } from "./evidence";
 import { ApiError, bad, forbidden, notFound } from "./http";
 import { hit } from "./ratelimit";
 import { awardXp } from "./xp";
@@ -44,6 +45,7 @@ type Row = Post & { aId: string | null; aName: string | null; aHandle: string | 
 export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number; viewer?: Viewer | null } = {}): PostView {
   const mine = !!extra.viewer && r.authorId === extra.viewer.id;
   const privileged = mine || !!extra.viewer?.isAdmin;
+  const published = r.publishedAt ?? r.createdAt;
   return {
     id: r.id,
     type: r.type,
@@ -74,7 +76,11 @@ export function toView(r: Row, extra: { bookmarked?: boolean; myRating?: number;
     copies: r.copyCount,
     bookmarks: r.bookmarkCount,
     commentCount: r.commentCount,
-    createdAt: (r.publishedAt ?? r.createdAt).toISOString(),
+    createdAt: published.toISOString(),
+    // ต่างกันไม่ถึง 1 นาที = เวลาที่บันทึกตอนเผยแพร่ ไม่ใช่การแก้ไข
+    updatedAt: (r.updatedAt.getTime() - published.getTime() > 60_000 ? r.updatedAt : published).toISOString(),
+    // ผลทดสอบมีเฉพาะโพสต์ทางการ (โพสต์ของสมาชิกยังไม่มีขั้นตอนทดสอบกลาง)
+    tested: r.aProvider === "system" ? testedWith(r.id, r.body) : null,
     bookmarked: !!extra.bookmarked,
     myRating: extra.myRating ?? 0,
     mine,
@@ -286,8 +292,37 @@ function moderationText(input: PostInput) {
   return parts.join("\n");
 }
 
+/** ตัดช่องว่างและตัวพิมพ์ออกก่อนเทียบ — เว้นวรรคหรือขึ้นบรรทัดใหม่ไม่ทำให้กลายเป็นโพสต์ใหม่ */
+export const contentKey = (body: string) => body.toLowerCase().replace(/\s+/g, "");
+
+/**
+ * เนื้อหาเดียวกับโพสต์ที่มีอยู่แล้ว (ของใครก็ได้) → ไม่เผยแพร่ทันที ส่งให้ผู้ดูแลตรวจ
+ * กันการคัดลอกโพสต์คนอื่นหรือโพสต์ซ้ำเพื่อเก็บ XP · จับได้เฉพาะเนื้อหาที่เหมือนกัน ยังไม่จับการเขียนใหม่ให้คล้าย
+ */
+async function flagDuplicate(db: DB, body: string, mod: ModerationResult, self?: Pick<Post, "id" | "createdAt">): Promise<ModerationResult> {
+  if (mod.decision !== "allow") return mod;
+  const [same] = await db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(
+      and(
+        sql`${posts.status} in ('published', 'pending')`,
+        sql`regexp_replace(lower(${posts.body}), '\\s+', '', 'g') = ${contentKey(body)}`,
+        // ตอนแก้ไข: เทียบเฉพาะโพสต์ที่มีมาก่อน ไม่เช่นนั้นเจ้าของต้นฉบับจะถูกกักเพราะมีคนอื่นคัดลอกไป
+        ...(self ? [ne(posts.id, self.id), lt(posts.createdAt, self.createdAt)] : []),
+      ),
+    )
+    .limit(1);
+  if (!same) return mod;
+  return {
+    ...mod,
+    decision: "review",
+    reasons: [...mod.reasons, { source: "rule", code: "duplicate", label: "เนื้อหาเหมือนกับโพสต์ที่มีอยู่แล้ว — ผู้ดูแลจะตรวจว่าเป็นการโพสต์ซ้ำหรือไม่", severity: "review" }],
+  };
+}
+
 export async function createPost(author: User & { isAdmin: boolean }, input: PostInput) {
-  if (input.type === "ai" && !author.isAdmin) throw forbidden("AI Insight สร้างได้เฉพาะผู้ดูแล");
+  if (input.type === "ai" && !author.isAdmin) throw forbidden("เคล็ดลับ AI สร้างได้เฉพาะผู้ดูแล");
   const db = await getDb();
 
   // กันโพสต์ซ้ำ: ชื่อ+เนื้อหาเดียวกันจากผู้ใช้คนเดิมภายใน 10 นาที → คืนโพสต์เดิมแทนการสร้างใหม่
@@ -308,11 +343,12 @@ export async function createPost(author: User & { isAdmin: boolean }, input: Pos
 
   const upload = await resolveUpload(db, author.id, input.uploadId);
 
-  const mod = await moderate({
+  const checked = await moderate({
     text: moderationText(input),
     link: input.type === "extension" ? input.link : null,
     priorReasons: upload?.moderation?.reasons.filter((r) => r.severity !== "info"),
   });
+  const mod = await flagDuplicate(db, input.body, checked);
   if (mod.decision === "block") {
     throw new ApiError(422, "blocked", "โพสต์นี้ไม่ผ่านการคัดกรองเนื้อหา: " + summarize(mod), { moderation: mod });
   }
@@ -353,11 +389,12 @@ export async function updatePost(user: User & { isAdmin: boolean }, id: string, 
   if (p.authorId !== user.id && !user.isAdmin) throw forbidden();
   if (input.type !== p.type) throw bad("เปลี่ยนประเภทโพสต์ไม่ได้");
   const upload = input.uploadId ? await resolveUpload(db, user.id, input.uploadId) : null;
-  const mod = await moderate({
+  const checked = await moderate({
     text: moderationText(input),
     link: input.type === "extension" ? input.link : null,
     priorReasons: upload?.moderation?.reasons.filter((r) => r.severity !== "info"),
   });
+  const mod = await flagDuplicate(db, input.body, checked, p);
   if (mod.decision === "block") {
     throw new ApiError(422, "blocked", "การแก้ไขนี้ไม่ผ่านการคัดกรองเนื้อหา: " + summarize(mod), { moderation: mod });
   }
@@ -408,7 +445,7 @@ export async function ratePost(user: User, id: string, stars: number) {
   return db.transaction(async (tx) => {
     const t = tx as unknown as DB;
     const p = await getPublishedRow(t, id);
-    if (p.type === "ai") throw bad("เนื้อหาประเภท AI Insight ไม่เปิดให้ให้คะแนน");
+    if (p.type === "ai") throw bad("เนื้อหาประเภทเคล็ดลับ AI ไม่เปิดให้ให้คะแนน");
     if (p.authorId === user.id) throw bad("ให้คะแนนโพสต์ของตัวเองไม่ได้");
     const [prev] = await t.select({ stars: ratings.stars }).from(ratings).where(and(eq(ratings.userId, user.id), eq(ratings.postId, id))).limit(1);
     await t
@@ -423,6 +460,7 @@ export async function ratePost(user: User, id: string, stars: number) {
       .returning({ sum: posts.ratingSum, count: posts.ratingCount });
     if (!prev) await bumpStat(t, id, "ratings");
     if (stars >= 4) await awardXp(p.authorId, "rating_received", `${id}:${user.id}`, t);
+    if (isQualityPost(u.sum, u.count)) await awardXp(p.authorId, "post_quality", id, t);
     return { rating: u.count ? u.sum / u.count : 0, votes: u.count, myRating: stars };
   });
 }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Award, BadgeCheck, ChevronDown, Copy, Grid3X3, Lock, Settings, Share2, Star } from "lucide-react";
+import { Award, BadgeCheck, ChevronDown, Copy, Grid3X3, Lock, Settings, Share2, Star, LogOut } from "lucide-react";
+import { signOut } from "next-auth/react";
 import { CATEGORIES, TAGS_AI } from "@/lib/data";
 import type { Profile } from "@/lib/server/community";
 import { professionById } from "@/lib/professions";
@@ -192,7 +193,7 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
       </div>
       {/* มือถือ: ตัวกรองทั้งหมดอยู่แถวเดียว เลื่อนซ้าย-ขวาได้ | คอม: เรียงลำดับชิดขวา */}
       <div className="no-scrollbar -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        <Select label="ประเภท" value={type} onChange={setType} options={[["all", "ทุกประเภท"], ["prompt", "Prompt"], ["extension", "Extension"], ["ai", "AI Insight"]]} />
+        <Select label="ประเภท" value={type} onChange={setType} options={[["all", "ทุกประเภท"], ["prompt", "Prompt"], ["extension", "ส่วนเสริม"], ["ai", "เคล็ดลับ AI"]]} />
         <Select label="หมวดหมู่" value={cat} onChange={setCat} options={[["", "ทุกหมวดหมู่"], ...CATEGORIES.map((c) => [c, c] as [string, string])]} />
         <Select label="AI" value={ai} onChange={setAi} options={[["", "ทุก AI"], ...TAGS_AI.map((c) => [c, c] as [string, string])]} />
         <div className="shrink-0 sm:ml-auto">
@@ -216,7 +217,12 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
       ) : (
         <div className="py-14 text-center text-muted-foreground">
           <b className="mb-2 block text-foreground/80">{tab === "saved" ? "ยังไม่มีโพสต์ที่บันทึก" : isMe ? "ยังไม่มีผลงาน" : "ยังไม่มีผลงานที่ตรงเงื่อนไข"}</b>
-          {isMe && tab === "works" && <Button size="sm" onClick={() => router.push("/create")}>+ สร้างโพสต์แรก (รับ 20 XP)</Button>}
+          {isMe && tab === "works" && <Button size="sm" onClick={() => router.push("/create")}>+ สร้างโพสต์แรก</Button>}
+        </div>
+      )}
+      {isMe && user && (
+        <div className="mt-8 text-center md:hidden">
+          <Button variant="outline" onClick={() => void signOut({ callbackUrl: "/" })}><LogOut className="h-4 w-4" /> ออกจากระบบ</Button>
         </div>
       )}
       {isMe && user && <p className="mt-8 text-center text-xs text-muted-foreground">โพสต์ที่รอตรวจหรือไม่ผ่านการตรวจจะเห็นเฉพาะคุณ</p>}

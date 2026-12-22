@@ -35,7 +35,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite"],
-  outputFileTracingIncludes: { "/**": ["./drizzle/**/*"] },
+  // ไฟล์ที่อ่านตอนรันจริง: migration และผลทดสอบ Prompt กับ AI (ป้าย "ทดสอบกับ ...")
+  outputFileTracingIncludes: { "/**": ["./drizzle/**/*", "./scripts/ai-results/*.json"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

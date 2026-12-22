@@ -11,9 +11,9 @@ import { Toaster } from "@/components/toaster";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")),
-  title: { default: "ThaiPrompt — คลัง Prompt ภาษาไทย", template: "%s · ThaiPrompt" },
-  description: "คลังแบ่งปันและเรียนรู้การเขียน Prompt สำหรับปัญญาประดิษฐ์เชิงสร้างสรรค์ ที่รองรับภาษาไทยเป็นหลัก",
-  openGraph: { title: "ThaiPrompt", description: "คลัง Prompt ภาษาไทยที่ชุมชนช่วยคัดกรอง", locale: "th_TH", type: "website" },
+  title: { default: "ThaiPrompt — เรียนรู้และแบ่งปันการเขียน Prompt ภาษาไทย", template: "%s · ThaiPrompt" },
+  description: "ฝึกเขียน Prompt ภาษาไทยพร้อมตัวตรวจองค์ประกอบ และค้นหา Prompt ตามอาชีพที่มีผลทดสอบกับ AI จริงให้ดู",
+  openGraph: { title: "ThaiPrompt", description: "เรียนรู้และแบ่งปันการเขียน Prompt ภาษาไทย", locale: "th_TH", type: "website" },
 };
 export const viewport: Viewport = {
   themeColor: [

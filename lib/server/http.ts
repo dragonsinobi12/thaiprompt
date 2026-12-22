@@ -59,7 +59,8 @@ export function api<C = unknown>(fn: Handler<C>): Handler<C> {
       return await fn(req, ctx);
     } catch (e) {
       if (e instanceof ApiError) {
-        return json({ error: e.code, message: e.message, ...e.extra }, { status: e.status });
+        // 413 = ตอบก่อนอ่านเนื้อหาจนจบ ต้องบอกให้ปิดการเชื่อมต่อ ไม่เช่นนั้นคำขอถัดไปบนสายเดิมจะถูกตัด (ECONNRESET)
+        return json({ error: e.code, message: e.message, ...e.extra }, { status: e.status, ...(e.status === 413 ? { headers: { connection: "close" } } : {}) });
       }
       if (e instanceof ZodError) {
         const first = e.issues[0];

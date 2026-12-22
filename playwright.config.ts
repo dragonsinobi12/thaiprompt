@@ -17,6 +17,10 @@ export default defineConfig({
   outputDir: "test-results/e2e",
   use: {
     baseURL: process.env.E2E_BASE || "http://localhost:3000",
+    // ใช้ Chrome/Edge ที่ติดตั้งในเครื่องแทนการดาวน์โหลดเบราว์เซอร์: E2E_CHANNEL=chrome
+    channel: process.env.E2E_CHANNEL || undefined,
+    // กดไม่ได้ภายใน 10 วินาที = ล้มเหลวทันที ไม่ต้องรอจนหมดเวลาทั้งกรณี
+    actionTimeout: 10_000,
     locale: "th-TH",
     timezoneId: "Asia/Bangkok",
     trace: "retain-on-failure",

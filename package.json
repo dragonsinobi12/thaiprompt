@@ -21,6 +21,7 @@
     "test:api": "tsx tests/api/run.ts",
     "test:e2e": "playwright test",
     "test:moderation": "tsx --conditions=react-server tests/moderation-eval/run.ts",
+    "test:practice": "tsx tests/practice-eval/run.ts",
     "test:perf-report": "tsx perf/analyze.ts",
     "test:report": "tsx tests/report/build.ts"
   },

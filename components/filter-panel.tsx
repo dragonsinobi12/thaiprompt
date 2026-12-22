@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { CATEGORIES } from "@/lib/data";
+import { useApp, type Sort, type Tab } from "@/lib/store";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+export const TYPES: [Tab, string, string][] = [
+  ["all", "Prompt และเคล็ดลับ", "ข้อความคำสั่งพร้อมใช้ และเทคนิคการใช้ AI"],
+  ["prompt", "Prompt อย่างเดียว", "ข้อความคำสั่งที่คัดลอกไปวางใน AI ได้"],
+  ["ai", "เคล็ดลับ AI", "เทคนิคการเขียน Prompt โดยทีมงาน"],
+  ["extension", "ส่วนเสริมเบราว์เซอร์", "โปรแกรมเสริม (Extension) ที่ติดตั้งใน Chrome หรือ Edge เพื่อใช้คู่กับ AI"],
+];
+export const SORTS: [Sort, string][] = [
+  ["popular", "คัดลอกมากที่สุด"],
+  ["trending", "มาแรง 14 วันล่าสุด"],
+  ["rating", "คะแนนสูงสุด"],
+  ["new", "ล่าสุด"],
+];
+
+const chip = (on: boolean) =>
+  cn("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-primary bg-primary/12 text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground");
+
+function Group({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="radiogroup" aria-labelledby={id}>
+      <p id={id} className="text-[13.5px] font-bold">{label}</p>
+      {hint && <p className="mb-2 text-[12.5px] text-muted-foreground">{hint}</p>}
+      <div className={cn("flex flex-wrap gap-1.5", !hint && "mt-2")}>{children}</div>
+    </div>
+  );
+}
+
+/**
+ * ตัวกรองรอง (ประเภทงาน ชนิดเนื้อหา การเรียง) รวมไว้หลังปุ่มเดียว
+ * อาชีพเป็นตัวกรองหลักเพียงชั้นเดียวที่เห็นตั้งแต่แรก — ลดตัวเลือกราว 30 ปุ่มที่เคยบังรายการ Prompt
+ */
+export function FilterPanel() {
+  const { tab, setTab, cat, setCat, sort, setSort } = useApp();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const active = Number(tab !== "all") + Number(!!cat) + Number(sort !== "popular");
+
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
+
+  const typeHint = TYPES.find(([k]) => k === tab)?.[2];
+  return (
+    <div ref={ref} className="sm:relative">
+      <Button size="sm" variant="outline" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
+        <SlidersHorizontal className="h-4 w-4" /> ตัวกรองเพิ่มเติม
+        {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{active}</span>}
+      </Button>
+      {open && (
+        <div id={panelId} className="glass absolute inset-x-0 top-full z-40 mt-2 space-y-4 rounded-2xl bg-popover/95 p-4 sm:left-auto sm:w-[420px]">
+          <Group label="ประเภทงาน" hint="งานที่อยากให้ AI ช่วย ใช้ร่วมกับอาชีพได้">
+            <button type="button" role="radio" aria-checked={!cat} onClick={() => setCat(null)} className={chip(!cat)}>ทุกประเภท</button>
+            {CATEGORIES.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={cat === c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>
+            ))}
+          </Group>
+          <Group label="ชนิดเนื้อหา" hint={typeHint}>
+            {TYPES.map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={tab === k} onClick={() => setTab(k)} className={chip(tab === k)}>{l}</button>
+            ))}
+          </Group>
+          <Group label="เรียงตาม">
+            {SORTS.map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={sort === k} onClick={() => setSort(k)} className={chip(sort === k)}>{l}</button>
+            ))}
+          </Group>
+          <div className="flex justify-between border-t border-border pt-3">
+            <Button size="sm" variant="ghost" disabled={!active} onClick={() => { setTab("all"); setCat(null); setSort("popular"); }}>ล้างตัวกรอง</Button>
+            <Button size="sm" onClick={() => setOpen(false)}>ดูผลลัพธ์</Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** ตัวกรองที่เปิดใช้อยู่ — กดกากบาทเพื่อเอาออกทีละตัว */
+export function FilterChip({ label, onRemove, icon }: { label: string; onRemove: () => void; icon?: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 py-1 pl-2.5 pr-1.5 text-[13px] font-semibold">
+      {icon}
+      {label}
+      <button type="button" onClick={onRemove} aria-label={`เลิกกรอง ${label}`} className="rounded-full p-0.5 hover:bg-primary/20">
+        <X className="h-3.5 w-3.5" />
+      </button>
+    </span>
+  );
+}

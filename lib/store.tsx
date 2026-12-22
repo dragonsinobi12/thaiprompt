@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
+import { hasPlaceholder } from "@/lib/format";
 import type { PostView } from "./data";
 import type { Me } from "./server/community";
 import { apiFetch, ClientApiError, onApiError } from "./client/api";
@@ -216,7 +217,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {}
         ta.remove();
       }
-      toast("คัดลอกแล้ว — วางในช่องแชตของ AI แล้วกด Enter ได้เลย");
+      toast(hasPlaceholder(p.body) ? "คัดลอกแล้ว — แทนที่ข้อความใน [ ] ด้วยข้อมูลของคุณก่อนส่งให้ AI" : "คัดลอกแล้ว — วางในช่องแชตของ AI ได้เลย");
       try {
         const r = await apiFetch<{ copies: number }>(`/api/posts/${p.id}/copy`, { method: "POST", quiet: true });
         patch(p.id, { copies: r.copies });

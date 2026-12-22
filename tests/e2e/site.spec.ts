@@ -1,5 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type TestInfo } from "@playwright/test";
 import { autoDismissPicker, evidence, expectNoHorizontalScroll, loginDemo, watchConsole } from "./helpers";
+
+/** ป้ายกำกับไม่ซ้ำ ใช้ตัวเลข 6 หลัก — ตัวอักษรสุ่มอาจถูกกฎ "ข้อความไม่สื่อความหมาย" จับ */
+const uniq = (info: TestInfo) => `${info.project.name} ${String(Date.now() % 1_000_000).padStart(6, "0")}`;
 
 test.beforeEach(async ({ page }) => {
   await autoDismissPicker(page);
@@ -16,6 +19,9 @@ test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม�
   await expect(cards.first()).toBeVisible();
   info.annotations.push({ type: "load-ms", description: String(Date.now() - t0) });
   expect(await cards.count()).toBeGreaterThan(3);
+  // การ์ดชุดแรกต้องมากับ HTML จากเซิร์ฟเวอร์ (ไม่ต้องรอ JavaScript) — แก้ปัญหา "หน้าแรกไม่เห็น Prompt" จากแบบสอบถาม
+  const html = await (await page.request.get("/")).text();
+  expect((html.match(/href="\/post\//g) ?? []).length).toBeGreaterThan(3);
   await expectNoHorizontalScroll(page);
   await evidence(page, info, "home");
   expect(errors, errors.join("\n")).toEqual([]);
@@ -84,19 +90,50 @@ test("E2E-07 โหมดฝึกตรวจองค์ประกอบ Pro
   await area.fill("คุณคือแอดมินร้านกาแฟ ช่วยเขียนประกาศถึงลูกค้า [รายละเอียด] ไม่เกิน 5 บรรทัด ห้ามใช้คำหยาบ");
   await page.getByRole("button", { name: "ตรวจ Prompt ของฉัน" }).click();
   await expect(page.getByText("พบในข้อความของคุณแล้ว").first()).toBeVisible();
+  await page.getByRole("button", { name: "ดูตัวอย่าง Prompt ที่ครบองค์ประกอบ" }).click();
   await evidence(page, info, "practice");
+});
+
+test("E2E-11 ค้นหาตามอาชีพ แล้วเปิดตัวกรองเพิ่มเติมและล้างได้ @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  await page.locator('section[aria-labelledby="prof-h"]').getByRole("button", { name: "กฎหมาย" }).click();
+  await expect(page.getByRole("heading", { name: "Prompt สำหรับนักกฎหมาย / ทนายความ" })).toBeVisible();
+  await expect(page.locator('#feed a[href="/post/p43"]')).toBeVisible();
+  await evidence(page, info, "profession");
+  await page.getByRole("button", { name: /ตัวกรองเพิ่มเติม/ }).click();
+  await page.getByRole("radio", { name: "งาน/เอกสาร" }).click();
+  await evidence(page, info, "filters");
+  await page.getByRole("button", { name: "ดูผลลัพธ์" }).click();
+  await expect(page.getByRole("button", { name: "เลิกกรอง งาน/เอกสาร" })).toBeVisible();
+  await page.getByRole("button", { name: "ล้างทั้งหมด" }).first().click();
+  await expect(page.getByRole("heading", { name: "Prompt แนะนำ" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
+test("E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ @readonly", async ({ page }, info) => {
+  await page.goto("/guidelines");
+  for (const v of ["เผยแพร่ทันที", "ผู้ดูแลตรวจก่อน", "ไม่เผยแพร่"]) await expect(page.getByText(v, { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "แม่นยำแค่ไหน" })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await evidence(page, info, "guidelines");
+});
+
+test("E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง @readonly", async ({ page }, info) => {
+  await page.goto("/post/p1");
+  await expect(page.getByRole("heading", { name: "ผลทดสอบจริง" })).toBeVisible();
+  await evidence(page, info, "evidence");
 });
 
 /* ---------- สมาชิก (สร้างข้อมูล — ทดสอบในเครื่อง/CI เท่านั้น) ---------- */
 
 test("E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่", async ({ page }, info) => {
-  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  const stamp = uniq(info);
   await loginDemo(page, `e2e ${stamp}`);
   await page.goto("/create");
   await page.getByRole("button", { name: /^Prompt/ }).first().click();
   await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.locator("#cTitle").fill(`สรุปรายงานประชุม E2E ${stamp}`);
-  await page.locator("#cBody").fill("คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อย่อยไม่เกิน 7 ข้อ ห้ามเพิ่มข้อมูลที่ไม่มี");
+  await page.locator("#cBody").fill("คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อย่อยไม่เกิน 7 ข้อ ห้ามเพิ่มข้อมูลที่ไม่มี" + ` (${stamp})`);
   await evidence(page, info, "wizard-content");
   await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
@@ -111,13 +148,13 @@ test("E2E-08 สมัคร → ยอมรับเงื่อนไข → 
 });
 
 test("E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ", async ({ page }, info) => {
-  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  const stamp = uniq(info);
   await loginDemo(page, `e2e pii ${stamp}`);
   await page.goto("/create");
   await page.getByRole("button", { name: /^Prompt/ }).first().click();
   await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.locator("#cTitle").fill(`ข้อความติดต่อลูกค้า ${stamp}`);
-  await page.locator("#cBody").fill("คุณคือแอดมินร้าน ช่วยเขียนข้อความถึงลูกค้า ให้โทรกลับที่ 0812345678 ห้ามใช้คำหยาบ");
+  await page.locator("#cBody").fill("คุณคือแอดมินร้าน ช่วยเขียนข้อความถึงลูกค้า ให้โทรกลับที่ 0812345678 ห้ามใช้คำหยาบ" + ` (${stamp})`);
   await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
   await page.getByRole("radiogroup", { name: "หมวดหมู่การใช้งาน" }).getByRole("radio").first().click();
@@ -130,7 +167,7 @@ test("E2E-09 โพสต์ที่มีข้อมูลส่วนบุ�
 });
 
 test("E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้", async ({ page }, info) => {
-  const stamp = `${info.project.name}-${Date.now().toString(36)}`;
+  const stamp = uniq(info);
   await loginDemo(page, `e2e rate ${stamp}`);
   await page.goto("/post/p1");
   await page.getByRole("button", { name: "5 ดาว" }).click();

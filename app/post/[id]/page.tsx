@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { PostDetail } from "@/components/post-detail";
 import { getPost } from "@/lib/server/posts";
+import { evidenceFor } from "@/lib/server/evidence";
 import { getCurrentUser } from "@/lib/server/session";
 
 type P = { params: Promise<{ id: string }> };
@@ -26,7 +27,7 @@ export default async function PostPage({ params }: P) {
   if (!post) notFound();
   return (
     <Shell>
-      <PostDetail initial={post} isAdmin={!!viewer?.isAdmin} />
+      <PostDetail initial={post} isAdmin={!!viewer?.isAdmin} evidence={post.tested ? evidenceFor(post.id, post.body) : null} />
     </Shell>
   );
 }

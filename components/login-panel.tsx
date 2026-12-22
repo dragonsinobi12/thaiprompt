@@ -18,7 +18,7 @@ const ERRORS: Record<string, string> = {
   Configuration: "ยังตั้งค่าผู้ให้บริการไม่ครบ (ตรวจ NEXTAUTH_SECRET / OAuth keys)",
 };
 
-const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "สร้างโพสต์ Prompt / Extension ของคุณเอง", "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
+const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "แบ่งปัน Prompt หรือส่วนเสริมที่คุณใช้", "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
 
 export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?: string }) {
   const { data: session } = useSession();

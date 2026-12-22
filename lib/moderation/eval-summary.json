@@ -1,0 +1,10 @@
+{
+  "measuredAt": "2026-12-22",
+  "samples": 60,
+  "correct": 54,
+  "safe": 45,
+  "flaggedSafe": 2,
+  "risky": 15,
+  "caught": 11,
+  "hasBlockSamples": false
+}

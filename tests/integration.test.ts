@@ -22,10 +22,12 @@ beforeAll(async () => {
   admin = await mk("admin", true);
 });
 
+// เนื้อหาไม่ซ้ำกันทุกครั้ง (โพสต์ที่เนื้อหาซ้ำจะถูกส่งให้ผู้ดูแลตรวจ — ทดสอบแยกใน improvements.test.ts)
+let seq = 0;
 const prompt = (extra: Record<string, unknown> = {}) => ({
   type: "prompt" as const,
   title: "เขียนสรุปข่าวให้อ่านง่าย",
-  body: "คุณคือบรรณาธิการ ช่วยสรุปข่าวนี้ให้เหลือ 3 บรรทัด ห้ามเพิ่มข้อมูล",
+  body: `คุณคือบรรณาธิการ ช่วยสรุปข่าวที่ ${++seq} ให้เหลือ 3 บรรทัด ห้ามเพิ่มข้อมูล`,
   category: "งาน/เอกสาร",
   aiTag: "ChatGPT",
   professions: ["office"],
@@ -88,8 +90,9 @@ describe("posts lifecycle", () => {
 
   it("submitting the same post twice returns the first post instead of creating a duplicate", async () => {
     const { createPost } = await import("@/lib/server/posts");
-    const a = await createPost(alice, prompt({ title: "โพสต์ที่กดซ้ำ" }));
-    const b = await createPost(alice, prompt({ title: "โพสต์ที่กดซ้ำ" }));
+    const same = prompt({ title: "โพสต์ที่กดซ้ำ" });
+    const a = await createPost(alice, same);
+    const b = await createPost(alice, same);
     expect(b.id).toBe(a.id);
     const rows = await db.select().from(posts).where(eq(posts.title, "โพสต์ที่กดซ้ำ"));
     expect(rows.length).toBe(1);

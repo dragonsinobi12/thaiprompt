@@ -13,14 +13,14 @@ export const TYPE_META: Record<
     border: "border-l-type-prompt",
   },
   extension: {
-    label: "EXTENSION",
+    label: "ส่วนเสริม",
     Icon: Puzzle,
     text: "text-type-ext",
     bg: "bg-type-ext/12",
     border: "border-l-type-ext",
   },
   ai: {
-    label: "AI INSIGHT",
+    label: "เคล็ดลับ AI",
     Icon: Bot,
     text: "text-type-ai",
     bg: "bg-type-ai/12",

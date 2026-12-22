@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, FlaskConical } from "lucide-react";
 import type { PostView } from "@/lib/data";
-import { oneLineSnippet, diffLabel } from "@/lib/format";
+import { oneLineSnippet, diffLabel, thaiDate } from "@/lib/format";
 import { professionById } from "@/lib/professions";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export function PostCard({ post }: { post: PostView }) {
               {p.author.demo && <DemoBadge />}
             </span>
             {p.type === "ai" && (
-              <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">สร้างโดยระบบ · ตรวจแล้ว</span>
+              <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">โดยทีมงาน</span>
             )}
           </div>
           <h3 className="mb-2 line-clamp-2 text-[16.5px] font-semibold leading-snug">{p.title}</h3>
@@ -75,14 +75,23 @@ export function PostCard({ post }: { post: PostView }) {
               <Stars rating={p.rating} />
               <span className="text-[12.5px] text-muted-foreground">
                 <b className="font-semibold text-foreground/80">{p.votes ? p.rating.toFixed(1) : "ยังไม่มีคะแนน"}</b>
-                {p.votes ? ` (${p.votes})` : ""} · ใช้แล้ว {p.copies.toLocaleString()} ครั้ง
+                {p.votes ? ` (${p.votes})` : ""} · คัดลอก {p.copies.toLocaleString()} ครั้ง
               </span>
             </div>
           ) : (
             <div className="text-[12.5px] text-muted-foreground">
-              <span className="font-medium text-type-ai">ปรับปรุงรายสัปดาห์</span> · ใช้แล้ว {p.copies.toLocaleString()} ครั้ง
+              คัดลอก {p.copies.toLocaleString()} ครั้ง
             </div>
           )}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-muted-foreground">
+            {p.tested && (
+              <span className="inline-flex items-center gap-1 font-semibold text-type-prompt">
+                <FlaskConical className="h-3.5 w-3.5" /> ทดสอบกับ {p.tested.model}
+              </span>
+            )}
+            {p.tested && <span aria-hidden>·</span>}
+            <span>{p.updatedAt > p.createdAt ? "อัปเดต" : "เผยแพร่"} {thaiDate(p.updatedAt)}</span>
+          </p>
         </div>
       </Link>
 

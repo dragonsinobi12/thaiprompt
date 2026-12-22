@@ -7,6 +7,7 @@
  *                                                  → ทดสอบเว็บจริง เฉพาะกรณีที่ไม่สร้าง/แก้ข้อมูล
  * ตัวแปรเสริม
  *   DATABASE_URL   ใช้ตั้งบัญชีทดสอบเป็นผู้ดูแล (กลุ่ม ADM) — ไม่มีจะข้ามกลุ่มนี้
+ *   ADMIN_BOOTSTRAP_TOKEN  ใช้แทน DATABASE_URL เมื่อทดสอบกับ PGlite (ต้องตรงกับค่าของเซิร์ฟเวอร์)
  *   CRON_SECRET    ทดสอบงานล้างข้อมูลรายวัน — ไม่มีจะข้ามกรณีนั้น
  * เซิร์ฟเวอร์ต้องเปิด ENABLE_DEMO_LOGIN=true จึงจะทดสอบกลุ่มผู้ใช้ (USR) ได้
  *
@@ -94,8 +95,12 @@ async function demoLogin(who: Who, name: string) {
 }
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-const stamp = Date.now().toString(36);
-const promptBody = (title: string, body = "คุณคือบรรณาธิการข่าว ช่วยสรุปข่าว [วางข่าว] ให้เหลือ 3 บรรทัด ห้ามเพิ่มข้อมูลที่ไม่มีในข่าว") => ({
+// ตัวเลข 6 หลัก: ตัวอักษรสุ่ม (base36) บางครั้งถูกกฎ "ข้อความไม่สื่อความหมาย" จับ ทำให้ผลทดสอบไม่คงที่
+const stamp = String(Date.now() % 1_000_000).padStart(6, "0");
+// ระบบรวมข้อผิดพลาดที่ต่างกันแค่ตัวเลขเป็นรายการเดียว จึงต้องใช้ตัวอักษรเพื่อให้แยกได้เมื่อรันซ้ำกับฐานข้อมูลเดิม
+const errStamp = [...stamp].map((d) => "abcdefghij"[Number(d)]).join("");
+// ใส่ชื่อโพสต์ลงในเนื้อหาด้วย เพราะโพสต์ที่เนื้อหาซ้ำกับโพสต์เดิมจะถูกส่งให้ผู้ดูแลตรวจแทนการเผยแพร่
+const promptBody = (title: string, body = `คุณคือบรรณาธิการข่าว ช่วยสรุปข่าว [วางข่าว] เรื่อง ${title} ให้เหลือ 3 บรรทัด ห้ามเพิ่มข้อมูลที่ไม่มีในข่าว`) => ({
   type: "prompt",
   title,
   body,
@@ -346,7 +351,7 @@ const cases: Case[] = [
     return { req: "GET /api/admin/queue (user)", res: r, checks: [S(r, 403)] };
   } },
   { id: "USR-24", group: "ผู้ใช้", title: "รายงานข้อผิดพลาดจากเบราว์เซอร์", needs: "login", run: async ({ call }) => {
-    const r = await call("user", "POST", "/api/client-errors", { body: { message: `TypeError: api-test ${stamp}`, path: "/test" } });
+    const r = await call("user", "POST", "/api/client-errors", { body: { message: `TypeError: api-test ${errStamp}`, path: "/test" } });
     return { req: "POST /api/client-errors", res: r, checks: [S(r, 202), ["ok = true", r.json?.ok === true]] };
   } },
 
@@ -362,7 +367,7 @@ const cases: Case[] = [
   } },
   { id: "ADM-03", group: "ผู้ดูแล", title: "ระบบแจ้งเตือนข้อผิดพลาดเห็นรายการจาก USR-24", needs: "admin", run: async ({ call }) => {
     const r = await call("admin", "GET", "/api/admin/errors");
-    return { req: "GET /api/admin/errors", res: { ...r, text: `items: ${r.json?.items?.length}, open: ${r.json?.summary?.open}` }, checks: [S(r, 200), ["พบข้อผิดพลาดที่ส่งมา", (r.json?.items ?? []).some((e: any) => String(e.message).includes(stamp))]] };
+    return { req: "GET /api/admin/errors", res: { ...r, text: `items: ${r.json?.items?.length}, open: ${r.json?.summary?.open}` }, checks: [S(r, 200), ["พบข้อผิดพลาดที่ส่งมา", (r.json?.items ?? []).some((e: any) => String(e.message).includes(errStamp))]] };
   } },
   { id: "ADM-04", group: "ผู้ดูแล", title: "รันงานบำรุงรักษาเอง", needs: "admin", run: async ({ call }) => {
     const r = await call("admin", "POST", "/api/admin/maintenance", { body: {} });
@@ -377,6 +382,12 @@ const cases: Case[] = [
 /* ---------------- ตัวรัน ---------------- */
 async function promoteAdmin() {
   const url = process.env.DATABASE_URL;
+  if (!url && process.env.ADMIN_BOOTSTRAP_TOKEN) {
+    // ฐานข้อมูลในเครื่อง (PGlite) ต่อจากภายนอกไม่ได้ → ตั้งผู้ดูแลผ่าน API ด้วยรหัสทดสอบเดียวกับที่เปิดเซิร์ฟเวอร์
+    await demoLogin("admin", `apiadmin-${stamp}`);
+    await call("admin", "PATCH", "/api/me", { body: { acceptTerms: true } });
+    return (await call("admin", "POST", "/api/admin/bootstrap", { body: { token: process.env.ADMIN_BOOTSTRAP_TOKEN } })).status === 200;
+  }
   if (!url) return false;
   const { default: postgres } = await import("postgres");
   const sql = postgres(url, { max: 1, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : "require", onnotice: () => {} });
@@ -416,8 +427,10 @@ async function main() {
       console.log(`  ${pass ? "✓" : "✗"} ${c.id} ${c.title} — HTTP ${res.status} ${res.ms} ms`);
       if (!pass) for (const [n, ok] of checks) if (!ok) console.log(`      ✗ ${n} | ${ex(res)}`);
     } catch (e) {
-      results.push({ id: c.id, group: c.group, title: c.title, result: "FAIL", error: (e as Error).message });
-      console.log(`  ✗ ${c.id} ${c.title} — ${(e as Error).message}`);
+      const cause = (e as { cause?: { code?: string; message?: string } }).cause;
+      const error = (e as Error).message + (cause ? ` (${cause.code ?? ""} ${cause.message ?? ""})` : "");
+      results.push({ id: c.id, group: c.group, title: c.title, result: "FAIL", error });
+      console.log(`  ✗ ${c.id} ${c.title} — ${error}`);
     }
     if (c.id === "USR-24" && !READONLY) adminOk = await promoteAdmin().catch(() => false);
   }

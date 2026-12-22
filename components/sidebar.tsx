@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, BriefcaseBusiness, Flame, Gift, Home, PenLine, Plus, Shield, Target, User, type LucideIcon } from "lucide-react";
+import { signOut } from "next-auth/react";
+import { Bookmark, BriefcaseBusiness, Flame, Gift, Home, LogOut, PenLine, Plus, Shield, Target, User, type LucideIcon } from "lucide-react";
 import { levelFor } from "@/lib/rewards";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -37,15 +38,17 @@ export function Sidebar() {
     <aside className="sticky top-[74px] hidden self-start md:block">
       <nav aria-label="เมนูหลัก" className="glass flex w-60 flex-col gap-1 rounded-2xl p-2">
         <Item icon={Home} label="หน้าแรก" href="/" onClick={goHome} active={pathname === "/"} />
+        <Item icon={Target} label="โหมดฝึกซ้อม" href="/practice" active={pathname === "/practice"} />
         <Item icon={Flame} label="มาแรง" href="/trending" active={pathname === "/trending"} />
         <Item icon={BriefcaseBusiness} label="Prompt ตามอาชีพ" onClick={openPicker} />
-        <Item icon={Target} label="โหมดฝึกซ้อม" href="/practice" active={pathname === "/practice"} />
-        <Item icon={Gift} label="รางวัล & อันดับ" href="/rewards" active={pathname === "/rewards"} />
-        <Item icon={User} label="โปรไฟล์" href={profileHref} active={pathname.startsWith("/u/") && pathname === profileHref} />
+        <div className="mx-1 my-1 h-px bg-border" />
         <Item icon={Bookmark} label="บันทึกไว้" href="/saved" active={pathname === "/saved"} />
+        <Item icon={User} label="โปรไฟล์" href={profileHref} active={pathname.startsWith("/u/") && pathname === profileHref} />
+        <Item icon={Gift} label="รางวัล & อันดับ" href="/rewards" active={pathname === "/rewards"} />
         {me?.isAdmin && <Item icon={Shield} label="ผู้ดูแลระบบ" href="/admin" active={pathname === "/admin"} />}
         <div className="mx-1 my-1 h-px bg-border" />
         <Item icon={PenLine} label="สร้างโพสต์" onClick={openCompose} />
+        {user && <Item icon={LogOut} label="ออกจากระบบ" onClick={() => void signOut({ callbackUrl: "/" })} />}
         {me && lvl && (
           <Link href="/rewards" className="mx-1 mt-1 rounded-xl border border-border bg-background/40 p-3 hover:border-primary/50">
             <div className="flex items-baseline justify-between text-xs">
@@ -77,11 +80,11 @@ export function BottomNav() {
   return (
     <nav aria-label="เมนูหลัก (มือถือ)" className="fixed inset-x-0 bottom-0 z-50 flex items-end border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       {link("/", Home, "หน้าแรก")}
-      {link("/trending", Flame, "มาแรง")}
+      {link("/practice", Target, "ฝึกซ้อม")}
       <button type="button" onClick={openCompose} aria-label="สร้างโพสต์" className="btn-glow mx-2 -mt-5 grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground">
         <Plus className="h-6 w-6" />
       </button>
-      {link("/rewards", Gift, "รางวัล")}
+      {link("/trending", Flame, "มาแรง")}
       {link(profileHref, User, "โปรไฟล์", pathname === profileHref)}
     </nav>
   );

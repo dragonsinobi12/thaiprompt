@@ -100,7 +100,7 @@ const MIST_SHADER = `
       vec3 tint = mix(vec3(0.05, 0.62, 0.40), vec3(0.2314, 0.8941, 0.5804), u_dark);
 
       // Exponent-sine bell curve to isolate mist into a beautiful center ribbon splaying dynamically
-      float mistFocus = pow(sin(mixer * PI), 4.2);
+      float mistFocus = pow(max(sin(mixer * PI), 0.0), 4.2);
 
       // Double-layer parallax mist density (blending broad background flow and fine parallax foreground)
       float fineMist = noise(uv * 3.5 - t * 1.3) * 0.4 + noise(uv * 1.5 + t * 0.85) * 0.6;
@@ -134,7 +134,7 @@ const MIST_SHADER = `
       col += tint * particles * mix(0.12, 0.32, u_dark);
 
       // Final contrast optimization
-      col = pow(col, vec3(0.92));
+      col = pow(max(col, 0.0), vec3(0.92));
 
       gl_FragColor = vec4(col, 1.0);
   }
@@ -236,7 +236,7 @@ const LAVA_SHADER = `
     col += edge * brightOrange * 0.18 * (1.0 - uv.y);
     
     // Contrast boost
-    col = pow(col, vec3(0.85));
+    col = pow(max(col, 0.0), vec3(0.85));
     
     gl_FragColor = vec4(col, 1.0);
   }

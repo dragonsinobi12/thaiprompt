@@ -1,33 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Loader2, X } from "lucide-react";
-import { useApp, type Sort, type Tab } from "@/lib/store";
+import { Loader2 } from "lucide-react";
+import type { PostView } from "@/lib/data";
+import { useApp } from "@/lib/store";
 import { usePosts } from "@/lib/client/use-posts";
 import { professionById } from "@/lib/professions";
 import { PostCard, PostCardSkeleton } from "@/components/post-card";
-import { CategoryTiles } from "@/components/category-tiles";
-import { ModeTabs } from "@/components/mode-tabs";
+import { FilterChip, FilterPanel, SORTS, TYPES } from "@/components/filter-panel";
 import { ProfessionIcon } from "@/components/profession-icon";
 import { Button } from "@/components/ui/button";
 
-const HEADS: Record<Tab, { h: string; s: string }> = {
-  all: { h: "แนะนำวันนี้", s: "เนื้อหาที่ชุมชนใช้บ่อยและให้คะแนนสูง — ส่วนเสริมอยู่ในแท็บ Extension แยกต่างหาก" },
-  prompt: { h: "Prompt", s: "ข้อความคำสั่งที่คัดลอกไปใช้กับ AI ได้ทันที" },
-  extension: { h: "Extension", s: "ส่วนเสริมและเครื่องมือประกอบการใช้ AI พร้อมวิธีติดตั้งแบบย่อ" },
-  ai: { h: "AI Insight", s: "เทคนิคที่ระบบรวบรวมและปรับปรุงให้เป็นปัจจุบัน ผ่านการตรวจโดยผู้ดูแลก่อนเผยแพร่" },
-};
+const PAGE = 9;
 
-const SORTS: [Sort, string][] = [
-  ["popular", "ยอดนิยม"],
-  ["trending", "มาแรง"],
-  ["rating", "คะแนนสูง"],
-  ["new", "ล่าสุด"],
-];
-
-export function Feed() {
-  const { tab, cat, profession, setProfession, sort, setSort, query, tags, clearSearch, openPicker, homeNonce } = useApp();
-  const { items, loading, error, hasMore, loadMore, reload } = usePosts({ tab, cat, profession, q: query, tags, sort });
+/** initial = การ์ดชุดแรกจากเซิร์ฟเวอร์ (มากับ HTML) — null เมื่อเซิร์ฟเวอร์ดึงข้อมูลไม่ได้ แล้วหน้าเว็บจะโหลดเอง */
+export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: number | null } | null }) {
+  const { tab, setTab, cat, setCat, profession, setProfession, sort, setSort, query, tags, removeTag, setQuery, clearSearch, homeNonce } = useApp();
+  // ใช้ข้อมูลจากเซิร์ฟเวอร์เฉพาะเมื่อยังไม่ได้ตั้งตัวกรอง (กลับมาหน้าแรกพร้อมตัวกรองเดิมต้องไม่เห็นรายการผิดชุด)
+  const pristine = tab === "all" && !cat && !profession && sort === "popular" && !query && !tags.length;
+  const { items, loading, error, hasMore, loadMore, reload } = usePosts(
+    { tab, cat, profession, q: query, tags, sort, limit: PAGE },
+    { initial: pristine && initial?.items.length ? initial.items : undefined, initialCursor: initial?.nextCursor },
+  );
   // กดโลโก้/หน้าแรกซ้ำ → โหลดโพสต์ล่าสุดใหม่
   const lastNonce = useRef(homeNonce);
   useEffect(() => {
@@ -36,65 +30,51 @@ export function Feed() {
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeNonce]);
-  const head = HEADS[tab];
+
   const prof = professionById(profession);
+  const typeLabel = TYPES.find(([k]) => k === tab)![1];
+  const sortLabel = SORTS.find(([k]) => k === sort)![1];
+  const searching = !!query || tags.length > 0;
+  const heading = searching ? "ผลการค้นหา" : prof ? `Prompt สำหรับ${prof.label}` : tab === "all" ? "Prompt แนะนำ" : typeLabel;
+  const clearAll = () => {
+    clearSearch();
+    setProfession(null);
+    setTab("all");
+    setSort("popular");
+  };
 
   return (
-    <div id="feed" className="scroll-mt-24">
-      <ModeTabs />
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="mb-1.5 font-display text-[clamp(26px,4vw,38px)] font-bold leading-tight tracking-tight">{head.h}</h1>
-          <p className="text-[15px] text-muted-foreground">{head.s}</p>
-        </div>
-        {prof ? (
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 py-1 pl-1 pr-2 text-sm font-semibold">
-            <ProfessionIcon p={prof} size={26} />
-            {prof.label}
-            <button onClick={() => setProfession(null)} aria-label="ล้างตัวกรองอาชีพ" className="rounded-full p-0.5 hover:bg-primary/20">
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </span>
-        ) : (
-          <Button size="sm" variant="outline" onClick={openPicker}>เลือกตามอาชีพ</Button>
-        )}
-      </div>
-
-      <CategoryTiles />
-
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        {(query || tags.length > 0) && (
-          <p className="text-[13.5px] text-muted-foreground">
-            {loading ? "กำลังค้นหา…" : `พบ ${items.length}${hasMore ? "+" : ""} รายการ`}
-            {query && ` สำหรับ “${query}”`}
-            {tags.length > 0 && ` ในแท็ก ${tags.join(", ")}`} ·{" "}
-            <button className="text-primary hover:underline" onClick={clearSearch}>ล้างเงื่อนไข</button>
+    <div>
+      <div className="relative mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-[clamp(22px,3vw,28px)] font-bold leading-tight tracking-tight">{heading}</h2>
+          <p className="mt-0.5 text-[13.5px] text-muted-foreground" aria-live="polite">
+            {loading && !items.length ? "กำลังโหลด…" : searching ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : `เรียงตาม: ${sortLabel}`}
           </p>
-        )}
-        <div role="radiogroup" aria-label="เรียงลำดับ" className="glass flex rounded-full p-1 sm:ml-auto">
-          {SORTS.map(([k, l]) => (
-            <button
-              key={k}
-              role="radio"
-              aria-checked={sort === k}
-              onClick={() => setSort(k)}
-              className={sort === k ? "rounded-full bg-primary px-3 py-1 text-[12.5px] font-semibold text-primary-foreground" : "rounded-full px-3 py-1 text-[12.5px] text-muted-foreground hover:text-foreground"}
-            >
-              {l}
-            </button>
-          ))}
         </div>
+        <FilterPanel />
       </div>
 
-      {error ? (
-        <div className="py-14 text-center text-muted-foreground">
-          <b className="mb-1 block text-base text-foreground/80">โหลดข้อมูลไม่สำเร็จ</b>
+      {(prof || cat || tab !== "all" || searching) && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {query && <FilterChip label={`“${query}”`} onRemove={() => setQuery("")} />}
+          {tags.map((t) => <FilterChip key={t} label={t} onRemove={() => removeTag(t)} />)}
+          {prof && <FilterChip label={prof.label} onRemove={() => setProfession(null)} icon={<ProfessionIcon p={prof} size={20} />} />}
+          {cat && <FilterChip label={cat} onRemove={() => setCat(null)} />}
+          {tab !== "all" && <FilterChip label={typeLabel} onRemove={() => setTab("all")} />}
+          <button type="button" onClick={clearAll} className="text-[13px] font-semibold text-primary hover:underline">ล้างทั้งหมด</button>
+        </div>
+      )}
+
+      {error && !items.length ? (
+        <div role="alert" className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">
+          <b className="mb-1 block text-base text-foreground/80">โหลดรายการ Prompt ไม่สำเร็จ</b>
           {error}
           <div className="mt-4"><Button size="sm" variant="outline" onClick={() => void reload()}>ลองใหม่</Button></div>
         </div>
       ) : items.length ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((p) => <PostCard key={p.id} post={p} />)}
           </div>
           {hasMore && (
@@ -106,15 +86,19 @@ export function Feed() {
           )}
         </>
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => <PostCardSkeleton key={i} />)}
+        <div role="status" aria-label="กำลังโหลดรายการ Prompt" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => <PostCardSkeleton key={i} />)}
         </div>
       ) : (
-        <div className="py-14 text-center text-muted-foreground">
-          <b className="mb-1 block text-base text-foreground/80">ยังไม่มีเนื้อหาที่ตรงเงื่อนไข</b>
-          ลองลบแท็กบางตัว เปลี่ยนอาชีพ หรือค้นด้วยคำที่กว้างขึ้น
-          <div className="mt-4">
-            <Button size="sm" variant="outline" onClick={() => { clearSearch(); setProfession(null); }}>ล้างเงื่อนไขทั้งหมด</Button>
+        <div className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">
+          <b className="mb-1 block text-base text-foreground/80">
+            {prof && cat ? `ยังไม่มี Prompt สำหรับ${prof.label} ในงานประเภท ${cat}` : "ยังไม่มีเนื้อหาที่ตรงเงื่อนไข"}
+          </b>
+          {prof && cat ? "ลองเอาตัวกรองออกหนึ่งอย่าง" : "ลองใช้คำค้นที่กว้างขึ้น หรือล้างตัวกรอง"}
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {prof && cat && <Button size="sm" variant="outline" onClick={() => setCat(null)}>ดูทุกประเภทงาน</Button>}
+            {prof && cat && <Button size="sm" variant="outline" onClick={() => setProfession(null)}>ดูทุกอาชีพ</Button>}
+            <Button size="sm" variant="outline" onClick={clearAll}>ล้างทั้งหมด</Button>
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 # หลักฐานการทดสอบระบบ ThaiPrompt
 
-สร้างอัตโนมัติด้วย `npm run test:report` เมื่อ 28 ตุลาคม 2569 เวลา 22:08
+สร้างอัตโนมัติด้วย `npm run test:report` เมื่อ 22 ธันวาคม 2569 เวลา 21:29
 
 ทุกตัวเลขในโฟลเดอร์นี้มาจากการรันจริง ไฟล์ดิบ (JSON / JUnit XML / ภาพหน้าจอ) อยู่ในโฟลเดอร์ย่อยเพื่อตรวจสอบย้อนกลับได้ ดูวิธีรันซ้ำและแผนการทดสอบที่ `docs/TEST_PLAN.md`
 
@@ -8,9 +8,9 @@
 
 | ประเภทการทดสอบ | เครื่องมือ | ผล | รายละเอียด | หลักฐาน |
 |---|---|---|---|---|
-| Unit & Integration | Vitest + PostgreSQL (PGlite) | **65/65 ผ่าน** | ครอบคลุมโค้ด lib/ 77.07% ของบรรทัด | [unit/junit.xml](unit/junit.xml) |
-| API Test | tests/api/run.ts (HTTP จริง) | **58/58 ผ่าน** | p95 17 ms · http://localhost:3100 | [api/report.md](api/report.md) |
-| End-to-End (UI) | Playwright · คอม + มือถือ | **20/20 ผ่าน** | ภาพหน้าจอ 28 ภาพ | [e2e/screenshots/](e2e/screenshots/) |
+| Unit & Integration | Vitest + PostgreSQL (PGlite) | **76/76 ผ่าน** | ครอบคลุมโค้ด lib/ 80.43% ของบรรทัด | [unit/junit.xml](unit/junit.xml) |
+| API Test | tests/api/run.ts (HTTP จริง) | **58/58 ผ่าน** | p95 22 ms · http://localhost:3132 | [api/report.md](api/report.md) |
+| End-to-End (UI) | Playwright · คอม + มือถือ | **26/26 ผ่าน** | ภาพหน้าจอ 36 ภาพ | [e2e/screenshots/](e2e/screenshots/) |
 | ความแม่นยำการคัดกรอง | ชุดข้อมูลติดป้าย (ชั้นกฎ) | **accuracy 90.0%** | false positive 4.4% · 60 ตัวอย่าง | [moderation/report.md](moderation/report.md) |
 | Performance | Apache JMeter (เว็บจริง) | **ผ่านเกณฑ์ทุกหน้า** | 14,459 คำขอ · p95 คำขอ 137/137/129 ms · error 0% | [perf/20261021-154928/report.md](perf/20261021-154928/report.md) |
 | Regression (ก่อน/หลังแก้) | Vitest | **ก่อนแก้: failed → หลังแก้: passed** | ผู้ใช้ 10 คนกดรับรางวัลที่มี stock = 3 พร้อมกัน | [regression/reward-race.json](regression/reward-race.json) |
@@ -19,56 +19,70 @@
 
 **tests/hardening.test.ts** — ผ่าน 9/9
 
-- ✅ image moderation happens before storage › a blocked image is rejected and nothing is stored (65 ms)
+- ✅ image moderation happens before storage › a blocked image is rejected and nothing is stored (209 ms)
 - ✅ image moderation happens before storage › an allowed image is stored with its moderation result (4 ms)
 - ✅ image moderation happens before storage › rejects files that are not real images even if they claim to be (1 ms)
-- ✅ maintenance job › removes expired rate limits and orphan uploads, keeps fresh and in-use data (20 ms)
-- ✅ limited rewards are claimed atomically › 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0 (92 ms)
-- ✅ limited rewards are claimed atomically › claiming twice does not consume stock (25 ms)
-- ✅ error monitoring › groups repeated errors by fingerprint and strips personal data (46 ms)
+- ✅ maintenance job › removes expired rate limits and orphan uploads, keeps fresh and in-use data (35 ms)
+- ✅ limited rewards are claimed atomically › 10 users pressing at the same time on a reward with stock 3 → exactly 3 winners, stock 0 (234 ms)
+- ✅ limited rewards are claimed atomically › claiming twice does not consume stock (26 ms)
+- ✅ error monitoring › groups repeated errors by fingerprint and strips personal data (54 ms)
 - ✅ error monitoring › never throws even when the database is unavailable (4 ms)
-- ✅ rescan of already-published content › moves published posts/comments that break the latest rules back to the review queue, skipping admin-approved ones (47 ms)
+- ✅ rescan of already-published content › moves published posts/comments that break the latest rules back to the review queue, skipping admin-approved ones (67 ms)
+
+**tests/improvements.test.ts** — ผ่าน 11/11
+
+- ✅ practice checker (Thai word boundaries) › does not count words hidden inside other Thai words (3 ms)
+- ✅ practice checker (Thai word boundaries) › recognises all four components, including Thai digits (0 ms)
+- ✅ practice checker (Thai word boundaries) › every task has a worked example that passes its own rubric, and the bare brief does not (2 ms)
+- ✅ practice checker (Thai word boundaries) › each ethics question has exactly one right answer (0 ms)
+- ✅ quality-weighted XP › a verified good post is worth more than several unverified posts (0 ms)
+- ✅ quality-weighted XP › awards the quality bonus once, only after enough good ratings (370 ms)
+- ✅ duplicate content › sends a copy of an existing post to review and gives no XP, even with different spacing (44 ms)
+- ✅ duplicate content › copying an official post is also caught (11 ms)
+- ✅ evidence shown on cards › shows the tested model only while the prompt is the version that was tested (51 ms)
+- ✅ evidence shown on cards › redeploying without content changes keeps the updated date (310 ms)
+- ✅ professions › covers the professions requested in the survey and every profession has content and an icon (1 ms)
 
 **tests/integration.test.ts** — ผ่าน 23/23
 
-- ✅ users › stores only an HMAC account key — never the raw provider id or email (7 ms)
-- ✅ users › re-login returns the same user and keeps custom name (6 ms)
+- ✅ users › stores only an HMAC account key — never the raw provider id or email (4 ms)
+- ✅ users › re-login returns the same user and keeps custom name (4 ms)
 - ✅ posts lifecycle › seeds official posts (6 ms)
-- ✅ posts lifecycle › publishes clean posts immediately and awards XP once (243 ms)
-- ✅ posts lifecycle › queues risky posts for admin review and hides them from the public feed (92 ms)
-- ✅ posts lifecycle › rejects blocked content without saving it (13 ms)
-- ✅ posts lifecycle › submitting the same post twice returns the first post instead of creating a duplicate (11 ms)
-- ✅ posts lifecycle › frame rewards are equipped on claim and can be removed (81 ms)
+- ✅ posts lifecycle › publishes clean posts immediately and awards XP once (395 ms)
+- ✅ posts lifecycle › queues risky posts for admin review and hides them from the public feed (108 ms)
+- ✅ posts lifecycle › rejects blocked content without saving it (14 ms)
+- ✅ posts lifecycle › submitting the same post twice returns the first post instead of creating a duplicate (19 ms)
+- ✅ posts lifecycle › frame rewards are equipped on claim and can be removed (53 ms)
 - ✅ posts lifecycle › only admins can create AI Insight (1 ms)
-- ✅ interactions › rating updates aggregates, can be changed, and cannot be self-rated (29 ms)
-- ✅ interactions › bookmark toggles and counts (22 ms)
-- ✅ interactions › copy counter dedupes the same visitor per day (18 ms)
-- ✅ interactions › comments are moderated; PII goes to pending and is visible only to its author (15 ms)
+- ✅ interactions › rating updates aggregates, can be changed, and cannot be self-rated (49 ms)
+- ✅ interactions › bookmark toggles and counts (41 ms)
+- ✅ interactions › copy counter dedupes the same visitor per day (36 ms)
+- ✅ interactions › comments are moderated; PII goes to pending and is visible only to its author (28 ms)
 - ✅ interactions › feed filters by profession, search and sort (24 ms)
-- ✅ rewards & community › daily visit XP is awarded once per day (5 ms)
-- ✅ rewards & community › practice pass gives XP once per task (8 ms)
-- ✅ rewards & community › level gates reward claims; sponsored rewards need stock (17 ms)
-- ✅ rewards & community › leaderboard excludes the system account (5 ms)
-- ✅ rewards & community › profile aggregates stats and follow toggles (10 ms)
-- ✅ rewards & community › rate limiter blocks after the limit within a window (3 ms)
-- ✅ rewards & community › reports: removing a post rewards the reporter (33 ms)
-- ✅ demo data (admin) › seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters (868 ms)
-- ✅ comment likes › likes a comment once per user and unlikes on second press (23 ms)
+- ✅ rewards & community › daily visit XP is awarded once per day (8 ms)
+- ✅ rewards & community › practice pass gives XP once per task (13 ms)
+- ✅ rewards & community › level gates reward claims; sponsored rewards need stock (20 ms)
+- ✅ rewards & community › leaderboard excludes the system account (6 ms)
+- ✅ rewards & community › profile aggregates stats and follow toggles (16 ms)
+- ✅ rewards & community › rate limiter blocks after the limit within a window (5 ms)
+- ✅ rewards & community › reports: removing a post rewards the reporter (45 ms)
+- ✅ demo data (admin) › seeds labelled demo users + image prompts that rise to the top, then removes everything and restores real counters (566 ms)
+- ✅ comment likes › likes a comment once per user and unlikes on second press (13 ms)
 
 **tests/moderation.test.ts** — ผ่าน 24/24
 
 - ✅ Thai PII detection › validates Thai national ID checksum (2 ms)
 - ✅ Thai PII detection › finds ID, phone, email but masks them (3 ms)
-- ✅ Thai PII detection › ignores placeholder emails and short numbers (1 ms)
+- ✅ Thai PII detection › ignores placeholder emails and short numbers (0 ms)
 - ✅ Thai PII detection › luhn works (0 ms)
-- ✅ knowledge-base rules › allows normal prompts (8 ms)
+- ✅ knowledge-base rules › allows normal prompts (6 ms)
 - ✅ knowledge-base rules › blocks gambling ads, even when spaced out (2 ms)
 - ✅ knowledge-base rules › softens to review for preventive/educational context (0 ms)
 - ✅ knowledge-base rules › blocks malware creation and account hacking (0 ms)
-- ✅ knowledge-base rules › flags jailbreak prompts for review (2 ms)
+- ✅ knowledge-base rules › flags jailbreak prompts for review (3 ms)
 - ✅ knowledge-base rules › blocks sexual content involving minors but not ordinary student prompts (1 ms)
 - ✅ knowledge-base rules › flags PII under PDPA (1 ms)
-- ✅ knowledge-base rules › does not flag any official seed post (15 ms)
+- ✅ knowledge-base rules › does not flag any official seed post (20 ms)
 - ✅ links › requires https and flags unknown hosts (0 ms)
 - ✅ OpenAI moderation interpretation › maps flagged categories to block/review (1 ms)
 - ✅ OpenAI moderation interpretation › blocks sexual/minors even below OpenAI threshold (0 ms)
@@ -76,90 +90,90 @@
 - ✅ profanity, rude language and gibberish (added Oct 2026) › blocks Thai and English profanity, including spaced-out and masked forms (1 ms)
 - ✅ profanity, rude language and gibberish (added Oct 2026) › sends rude or harassing language to admin review (1 ms)
 - ✅ profanity, rude language and gibberish (added Oct 2026) › does not flag normal words that share letters with profanity (2 ms)
-- ✅ profanity, rude language and gibberish (added Oct 2026) › flags gibberish and keyboard mashing for review (1 ms)
-- ✅ profanity, rude language and gibberish (added Oct 2026) › keeps markdown separators, numbers and normal prompts clean (1 ms)
-- ✅ PII detection — wider Thai formats (added Oct 2026) › catches test/fake ID numbers, landlines, Thai digits, +66, bank, address, passport and LINE ID (2 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › flags gibberish and keyboard mashing for review (3 ms)
+- ✅ profanity, rude language and gibberish (added Oct 2026) › keeps markdown separators, numbers and normal prompts clean (2 ms)
+- ✅ PII detection — wider Thai formats (added Oct 2026) › catches test/fake ID numbers, landlines, Thai digits, +66, bank, address, passport and LINE ID (6 ms)
 - ✅ PII detection — wider Thai formats (added Oct 2026) › does not flag money, years, ISBNs, coordinates, placeholders or timestamps (1 ms)
 - ✅ PII detection — wider Thai formats (added Oct 2026) › a post with PII is sent to review, never auto-published (0 ms)
 
 **tests/rewards.test.ts** — ผ่าน 9/9
 
 - ✅ levels › maps XP to level boundaries (2 ms)
-- ✅ levels › computes progress to next level (0 ms)
+- ✅ levels › computes progress to next level (1 ms)
 - ✅ badges › requires enough votes for popular creator (0 ms)
 - ✅ trending score › weights recent activity higher than old activity (0 ms)
 - ✅ trending score › bookmarks count more than copies (0 ms)
-- ✅ validation › accepts a valid prompt and trims control characters (3 ms)
+- ✅ validation › accepts a valid prompt and trims control characters (2 ms)
 - ✅ validation › rejects unknown categories and too many professions (1 ms)
 - ✅ validation › requires https links for extensions (1 ms)
 - ✅ validation › validates handles (0 ms)
 
-ความครอบคลุมโค้ด (lib/): บรรทัด 77.07% · ฟังก์ชัน 65.29% · เงื่อนไข 78.98%
+ความครอบคลุมโค้ด (lib/): บรรทัด 80.43% · ฟังก์ชัน 68.13% · เงื่อนไข 78.82%
 
 ## 2. API Test
 
-เป้าหมาย http://localhost:3100 · ผ่าน 58 · ไม่ผ่าน 0 · ข้าม 0 · มัธยฐาน 7 ms · p95 17 ms
+เป้าหมาย http://localhost:3132 · ผ่าน 58 · ไม่ผ่าน 0 · ข้าม 0 · มัธยฐาน 7 ms · p95 22 ms
 
 | รหัส | กลุ่ม | กรณีทดสอบ | HTTP | ms | ผล |
 |---|---|---|---|---|---|
-| SYS-01 | ระบบ | Health check: ฐานข้อมูลตอบสนอง | 200 | 17 | ✅ |
-| SYS-02 | ระบบ | Security headers ครบบนหน้าแรก | 200 | 14 | ✅ |
-| READ-01 | อ่านข้อมูล | ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ | 200 | 7 | ✅ |
-| READ-02 | อ่านข้อมูล | เรียงตามใหม่ล่าสุด | 200 | 36 | ✅ |
-| READ-03 | อ่านข้อมูล | เรียงตามคะแนน | 200 | 10 | ✅ |
-| READ-04 | อ่านข้อมูล | ค้นหาภาษาไทย 'สรุป' | 200 | 8 | ✅ |
-| READ-05 | อ่านข้อมูล | กรองตามอาชีพ (ครู) | 200 | 6 | ✅ |
-| READ-06 | อ่านข้อมูล | แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก | 200 | 6 | ✅ |
-| READ-07 | อ่านข้อมูล | รายละเอียดโพสต์ | 200 | 7 | ✅ |
-| READ-08 | อ่านข้อมูล | โพสต์ที่ไม่มีอยู่ → 404 | 404 | 4 | ✅ |
-| READ-09 | อ่านข้อมูล | ความคิดเห็นของโพสต์ | 200 | 5 | ✅ |
-| READ-10 | อ่านข้อมูล | อันดับรายสัปดาห์และตลอดกาล | 200 | 4 | ✅ |
-| READ-11 | อ่านข้อมูล | โปรไฟล์สาธารณะ @thaiprompt | 200 | 7 | ✅ |
+| SYS-01 | ระบบ | Health check: ฐานข้อมูลตอบสนอง | 200 | 6 | ✅ |
+| SYS-02 | ระบบ | Security headers ครบบนหน้าแรก | 200 | 74 | ✅ |
+| READ-01 | อ่านข้อมูล | ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ | 200 | 154 | ✅ |
+| READ-02 | อ่านข้อมูล | เรียงตามใหม่ล่าสุด | 200 | 13 | ✅ |
+| READ-03 | อ่านข้อมูล | เรียงตามคะแนน | 200 | 11 | ✅ |
+| READ-04 | อ่านข้อมูล | ค้นหาภาษาไทย 'สรุป' | 200 | 12 | ✅ |
+| READ-05 | อ่านข้อมูล | กรองตามอาชีพ (ครู) | 200 | 8 | ✅ |
+| READ-06 | อ่านข้อมูล | แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก | 200 | 10 | ✅ |
+| READ-07 | อ่านข้อมูล | รายละเอียดโพสต์ | 200 | 10 | ✅ |
+| READ-08 | อ่านข้อมูล | โพสต์ที่ไม่มีอยู่ → 404 | 404 | 3 | ✅ |
+| READ-09 | อ่านข้อมูล | ความคิดเห็นของโพสต์ | 200 | 9 | ✅ |
+| READ-10 | อ่านข้อมูล | อันดับรายสัปดาห์และตลอดกาล | 200 | 3 | ✅ |
+| READ-11 | อ่านข้อมูล | โปรไฟล์สาธารณะ @thaiprompt | 200 | 16 | ✅ |
 | READ-12 | อ่านข้อมูล | โปรไฟล์ที่ไม่มีอยู่ → 404 | 404 | 4 | ✅ |
-| READ-13 | อ่านข้อมูล | รายการรางวัล | 200 | 4 | ✅ |
-| READ-14 | อ่านข้อมูล | ผู้เยี่ยมชม /api/me → null | 200 | 2 | ✅ |
-| VAL-01 | ตรวจข้อมูลเข้า | limit เกิน 30 → 400 | 400 | 4 | ✅ |
+| READ-13 | อ่านข้อมูล | รายการรางวัล | 200 | 7 | ✅ |
+| READ-14 | อ่านข้อมูล | ผู้เยี่ยมชม /api/me → null | 200 | 5 | ✅ |
+| VAL-01 | ตรวจข้อมูลเข้า | limit เกิน 30 → 400 | 400 | 3 | ✅ |
 | VAL-02 | ตรวจข้อมูลเข้า | cursor ติดลบ → 400 | 400 | 3 | ✅ |
 | VAL-03 | ตรวจข้อมูลเข้า | คำค้นแบบ SQL injection ไม่ทำให้ระบบผิดพลาด | 200 | 5 | ✅ |
-| VAL-04 | ตรวจข้อมูลเข้า | รูปที่ไม่มีอยู่ → 404 | 404 | 4 | ✅ |
-| SEC-01 | ความปลอดภัย | CSRF: POST ไม่มี Origin → 403 | 403 | 7 | ✅ |
-| SEC-02 | ความปลอดภัย | CSRF: POST จากเว็บอื่น → 403 | 403 | 3 | ✅ |
+| VAL-04 | ตรวจข้อมูลเข้า | รูปที่ไม่มีอยู่ → 404 | 404 | 10 | ✅ |
+| SEC-01 | ความปลอดภัย | CSRF: POST ไม่มี Origin → 403 | 403 | 5 | ✅ |
+| SEC-02 | ความปลอดภัย | CSRF: POST จากเว็บอื่น → 403 | 403 | 6 | ✅ |
 | SEC-03 | ความปลอดภัย | ยังไม่ล็อกอินสร้างโพสต์ → 401 | 401 | 3 | ✅ |
 | SEC-04 | ความปลอดภัย | ยังไม่ล็อกอินให้ดาว → 401 | 401 | 3 | ✅ |
-| SEC-05 | ความปลอดภัย | ยังไม่ล็อกอินอัปโหลดรูป → 401 | 401 | 3 | ✅ |
-| SEC-06 | ความปลอดภัย | ยังไม่ล็อกอินเข้า API ผู้ดูแล → 401 | 401 | 3 | ✅ |
-| SEC-07 | ความปลอดภัย | เรียกงาน Cron โดยไม่มีรหัส → 401 | 401 | 3 | ✅ |
-| SEC-08 | ความปลอดภัย | Bootstrap ผู้ดูแลโดยไม่ล็อกอิน → 401 | 401 | 6 | ✅ |
-| USR-01 | ผู้ใช้ | ล็อกอิน (Demo) แล้วได้เซสชัน และต้องยอมรับเงื่อนไขก่อน | 200 | 4 | ✅ |
+| SEC-05 | ความปลอดภัย | ยังไม่ล็อกอินอัปโหลดรูป → 401 | 401 | 5 | ✅ |
+| SEC-06 | ความปลอดภัย | ยังไม่ล็อกอินเข้า API ผู้ดูแล → 401 | 401 | 5 | ✅ |
+| SEC-07 | ความปลอดภัย | เรียกงาน Cron โดยไม่มีรหัส → 401 | 401 | 5 | ✅ |
+| SEC-08 | ความปลอดภัย | Bootstrap ผู้ดูแลโดยไม่ล็อกอิน → 401 | 401 | 8 | ✅ |
+| USR-01 | ผู้ใช้ | ล็อกอิน (Demo) แล้วได้เซสชัน และต้องยอมรับเงื่อนไขก่อน | 200 | 5 | ✅ |
 | USR-02 | ผู้ใช้ | ยังไม่ยอมรับเงื่อนไข สร้างโพสต์ไม่ได้ → 403 | 403 | 4 | ✅ |
-| USR-03 | ผู้ใช้ | ยอมรับเงื่อนไขและตั้งอาชีพ | 200 | 13 | ✅ |
-| USR-04 | ผู้ใช้ | สร้างโพสต์ปกติ → เผยแพร่ทันที | 201 | 15 | ✅ |
-| USR-05 | ผู้ใช้ | ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่ | 201 | 8 | ✅ |
-| USR-06 | ผู้ใช้ | โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ | 201 | 10 | ✅ |
-| USR-07 | ผู้ใช้ | โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก | 422 | 10 | ✅ |
-| USR-08 | ผู้ใช้ | ชื่อโพสต์สั้นเกิน → 400 พร้อมระบุช่อง | 400 | 13 | ✅ |
-| RL-01 | จำกัดอัตรา | โพสต์เกิน 5 ครั้งใน 10 นาที → 429 | 429 | 7 | ✅ |
-| USR-09 | ผู้ใช้ | body ใหญ่เกิน 64 KB → 413 | 413 | 13 | ✅ |
-| USR-10 | ผู้ใช้ | JSON ผิดรูปแบบ → 400 | 400 | 10 | ✅ |
-| USR-11 | ผู้ใช้ | ให้ 5 ดาวโพสต์ของคนอื่น | 200 | 17 | ✅ |
-| USR-12 | ผู้ใช้ | ดาวนอกช่วง 1–5 → 400 | 400 | 7 | ✅ |
-| USR-13 | ผู้ใช้ | ให้ดาวโพสต์ตัวเองไม่ได้ → 400 | 400 | 13 | ✅ |
-| USR-14 | ผู้ใช้ | บันทึก/ยกเลิกบันทึก (toggle) | 200 | 13 | ✅ |
+| USR-03 | ผู้ใช้ | ยอมรับเงื่อนไขและตั้งอาชีพ | 200 | 15 | ✅ |
+| USR-04 | ผู้ใช้ | สร้างโพสต์ปกติ → เผยแพร่ทันที | 201 | 22 | ✅ |
+| USR-05 | ผู้ใช้ | ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่ | 201 | 6 | ✅ |
+| USR-06 | ผู้ใช้ | โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ | 201 | 12 | ✅ |
+| USR-07 | ผู้ใช้ | โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก | 422 | 8 | ✅ |
+| USR-08 | ผู้ใช้ | ชื่อโพสต์สั้นเกิน → 400 พร้อมระบุช่อง | 400 | 11 | ✅ |
+| RL-01 | จำกัดอัตรา | โพสต์เกิน 5 ครั้งใน 10 นาที → 429 | 429 | 6 | ✅ |
+| USR-09 | ผู้ใช้ | body ใหญ่เกิน 64 KB → 413 | 413 | 10 | ✅ |
+| USR-10 | ผู้ใช้ | JSON ผิดรูปแบบ → 400 | 400 | 5 | ✅ |
+| USR-11 | ผู้ใช้ | ให้ 5 ดาวโพสต์ของคนอื่น | 200 | 21 | ✅ |
+| USR-12 | ผู้ใช้ | ดาวนอกช่วง 1–5 → 400 | 400 | 5 | ✅ |
+| USR-13 | ผู้ใช้ | ให้ดาวโพสต์ตัวเองไม่ได้ → 400 | 400 | 7 | ✅ |
+| USR-14 | ผู้ใช้ | บันทึก/ยกเลิกบันทึก (toggle) | 200 | 7 | ✅ |
 | USR-15 | ผู้ใช้ | คัดลอกซ้ำในวันเดียวนับครั้งเดียว | 200 | 6 | ✅ |
-| USR-16 | ผู้ใช้ | แสดงความคิดเห็น | 201 | 11 | ✅ |
-| USR-17 | ผู้ใช้ | ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ | 201 | 9 | ✅ |
-| USR-18 | ผู้ใช้ | รายงานโพสต์ | 200 | 7 | ✅ |
-| USR-19 | ผู้ใช้ | ติดตามผู้ใช้ | 200 | 8 | ✅ |
-| USR-20 | ผู้ใช้ | โหมดฝึก: ตรวจคะแนนที่เซิร์ฟเวอร์ | 200 | 11 | ✅ |
-| USR-21 | ผู้ใช้ | อัปโหลดรูป PNG จริง | 201 | 9 | ✅ |
-| USR-22 | ผู้ใช้ | อัปโหลดไฟล์ปลอมนามสกุลรูป → 400 | 400 | 6 | ✅ |
-| USR-23 | ผู้ใช้ | ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403 | 403 | 7 | ✅ |
-| USR-24 | ผู้ใช้ | รายงานข้อผิดพลาดจากเบราว์เซอร์ | 202 | 7 | ✅ |
-| ADM-01 | ผู้ดูแล | คิวตรวจมีโพสต์ที่ติด PII | 200 | 12 | ✅ |
-| ADM-02 | ผู้ดูแล | อนุมัติโพสต์ → เผยแพร่ | 200 | 41 | ✅ |
+| USR-16 | ผู้ใช้ | แสดงความคิดเห็น | 201 | 12 | ✅ |
+| USR-17 | ผู้ใช้ | ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ | 201 | 7 | ✅ |
+| USR-18 | ผู้ใช้ | รายงานโพสต์ | 200 | 12 | ✅ |
+| USR-19 | ผู้ใช้ | ติดตามผู้ใช้ | 200 | 10 | ✅ |
+| USR-20 | ผู้ใช้ | โหมดฝึก: ตรวจคะแนนที่เซิร์ฟเวอร์ | 200 | 10 | ✅ |
+| USR-21 | ผู้ใช้ | อัปโหลดรูป PNG จริง | 201 | 6 | ✅ |
+| USR-22 | ผู้ใช้ | อัปโหลดไฟล์ปลอมนามสกุลรูป → 400 | 400 | 4 | ✅ |
+| USR-23 | ผู้ใช้ | ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403 | 403 | 4 | ✅ |
+| USR-24 | ผู้ใช้ | รายงานข้อผิดพลาดจากเบราว์เซอร์ | 202 | 11 | ✅ |
+| ADM-01 | ผู้ดูแล | คิวตรวจมีโพสต์ที่ติด PII | 200 | 16 | ✅ |
+| ADM-02 | ผู้ดูแล | อนุมัติโพสต์ → เผยแพร่ | 200 | 11 | ✅ |
 | ADM-03 | ผู้ดูแล | ระบบแจ้งเตือนข้อผิดพลาดเห็นรายการจาก USR-24 | 200 | 7 | ✅ |
-| ADM-04 | ผู้ดูแล | รันงานบำรุงรักษาเอง | 200 | 9 | ✅ |
-| ADM-05 | ผู้ดูแล | Vercel Cron พร้อมรหัสถูกต้อง | 200 | 6 | ✅ |
+| ADM-04 | ผู้ดูแล | รันงานบำรุงรักษาเอง | 200 | 10 | ✅ |
+| ADM-05 | ผู้ดูแล | Vercel Cron พร้อมรหัสถูกต้อง | 200 | 4 | ✅ |
 
 รายละเอียดคำขอ/คำตอบแต่ละกรณี: [api/report.md](api/report.md)
 
@@ -167,26 +181,32 @@
 
 | กรณีทดสอบ | อุปกรณ์ | ผล | เวลา |
 |---|---|---|---|
-| E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด | คอมพิวเตอร์ | ✅ | 2.6 s |
-| E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ | คอมพิวเตอร์ | ✅ | 2.2 s |
-| E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ | คอมพิวเตอร์ | ✅ | 4.2 s |
-| E2E-04 หน้ามาแรงแสดงอันดับ 1–3 | คอมพิวเตอร์ | ✅ | 1.7 s |
-| E2E-05 หน้ารางวัลและอันดับ | คอมพิวเตอร์ | ✅ | 1.3 s |
-| E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ | คอมพิวเตอร์ | ✅ | 1.5 s |
-| E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที | คอมพิวเตอร์ | ✅ | 1.8 s |
-| E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่ | คอมพิวเตอร์ | ✅ | 7.2 s |
-| E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ | คอมพิวเตอร์ | ✅ | 5.7 s |
-| E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้ | คอมพิวเตอร์ | ✅ | 8.5 s |
-| E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด | มือถือ (Pixel 7) | ✅ | 4.0 s |
-| E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ | มือถือ (Pixel 7) | ✅ | 3.7 s |
-| E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ | มือถือ (Pixel 7) | ✅ | 4.6 s |
-| E2E-04 หน้ามาแรงแสดงอันดับ 1–3 | มือถือ (Pixel 7) | ✅ | 2.1 s |
-| E2E-05 หน้ารางวัลและอันดับ | มือถือ (Pixel 7) | ✅ | 2.1 s |
-| E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ | มือถือ (Pixel 7) | ✅ | 2.4 s |
-| E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที | มือถือ (Pixel 7) | ✅ | 2.4 s |
-| E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่ | มือถือ (Pixel 7) | ✅ | 9.4 s |
-| E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ | มือถือ (Pixel 7) | ✅ | 6.7 s |
-| E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้ | มือถือ (Pixel 7) | ✅ | 6.4 s |
+| E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด | คอมพิวเตอร์ | ✅ | 3.4 s |
+| E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ | คอมพิวเตอร์ | ✅ | 3.9 s |
+| E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ | คอมพิวเตอร์ | ✅ | 5.2 s |
+| E2E-04 หน้ามาแรงแสดงอันดับ 1–3 | คอมพิวเตอร์ | ✅ | 2.7 s |
+| E2E-05 หน้ารางวัลและอันดับ | คอมพิวเตอร์ | ✅ | 2.2 s |
+| E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ | คอมพิวเตอร์ | ✅ | 2.1 s |
+| E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที | คอมพิวเตอร์ | ✅ | 1.7 s |
+| E2E-11 ค้นหาตามอาชีพ แล้วเปิดตัวกรองเพิ่มเติมและล้างได้ | คอมพิวเตอร์ | ✅ | 3.4 s |
+| E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ | คอมพิวเตอร์ | ✅ | 1.5 s |
+| E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง | คอมพิวเตอร์ | ✅ | 1.6 s |
+| E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่ | คอมพิวเตอร์ | ✅ | 8.3 s |
+| E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ | คอมพิวเตอร์ | ✅ | 6.8 s |
+| E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้ | คอมพิวเตอร์ | ✅ | 6.5 s |
+| E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด | มือถือ (Pixel 7) | ✅ | 3.2 s |
+| E2E-02 ค้นหาภาษาไทยแล้วได้ผลลัพธ์ | มือถือ (Pixel 7) | ✅ | 3.0 s |
+| E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ | มือถือ (Pixel 7) | ✅ | 5.5 s |
+| E2E-04 หน้ามาแรงแสดงอันดับ 1–3 | มือถือ (Pixel 7) | ✅ | 2.6 s |
+| E2E-05 หน้ารางวัลและอันดับ | มือถือ (Pixel 7) | ✅ | 1.6 s |
+| E2E-06 ผู้เยี่ยมชมกดสร้างโพสต์ → ถูกพาไปหน้าเข้าสู่ระบบ | มือถือ (Pixel 7) | ✅ | 1.5 s |
+| E2E-07 โหมดฝึกตรวจองค์ประกอบ Prompt ทันที | มือถือ (Pixel 7) | ✅ | 1.8 s |
+| E2E-11 ค้นหาตามอาชีพ แล้วเปิดตัวกรองเพิ่มเติมและล้างได้ | มือถือ (Pixel 7) | ✅ | 4.4 s |
+| E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ | มือถือ (Pixel 7) | ✅ | 1.5 s |
+| E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง | มือถือ (Pixel 7) | ✅ | 1.6 s |
+| E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่ | มือถือ (Pixel 7) | ✅ | 6.7 s |
+| E2E-09 โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ | มือถือ (Pixel 7) | ✅ | 6.1 s |
+| E2E-10 ให้ดาวและบันทึกโพสต์ แล้วเห็นในหน้าที่บันทึกไว้ | มือถือ (Pixel 7) | ✅ | 5.9 s |
 
 ภาพหน้าจอหลักฐาน:
 
@@ -204,6 +224,10 @@
 - [desktop-E2E-09-pending-review.png](e2e/screenshots/desktop-E2E-09-pending-review.png)
 - [desktop-E2E-10-rated-saved.png](e2e/screenshots/desktop-E2E-10-rated-saved.png)
 - [desktop-E2E-10-saved-list.png](e2e/screenshots/desktop-E2E-10-saved-list.png)
+- [desktop-E2E-11-filters.png](e2e/screenshots/desktop-E2E-11-filters.png)
+- [desktop-E2E-11-profession.png](e2e/screenshots/desktop-E2E-11-profession.png)
+- [desktop-E2E-12-guidelines.png](e2e/screenshots/desktop-E2E-12-guidelines.png)
+- [desktop-E2E-13-evidence.png](e2e/screenshots/desktop-E2E-13-evidence.png)
 - [mobile-E2E-01-home.png](e2e/screenshots/mobile-E2E-01-home.png)
 - [mobile-E2E-02-search.png](e2e/screenshots/mobile-E2E-02-search.png)
 - [mobile-E2E-03-lightbox.png](e2e/screenshots/mobile-E2E-03-lightbox.png)
@@ -218,6 +242,10 @@
 - [mobile-E2E-09-pending-review.png](e2e/screenshots/mobile-E2E-09-pending-review.png)
 - [mobile-E2E-10-rated-saved.png](e2e/screenshots/mobile-E2E-10-rated-saved.png)
 - [mobile-E2E-10-saved-list.png](e2e/screenshots/mobile-E2E-10-saved-list.png)
+- [mobile-E2E-11-filters.png](e2e/screenshots/mobile-E2E-11-filters.png)
+- [mobile-E2E-11-profession.png](e2e/screenshots/mobile-E2E-11-profession.png)
+- [mobile-E2E-12-guidelines.png](e2e/screenshots/mobile-E2E-12-guidelines.png)
+- [mobile-E2E-13-evidence.png](e2e/screenshots/mobile-E2E-13-evidence.png)
 
 ## 4. ความแม่นยำของระบบคัดกรอง
 

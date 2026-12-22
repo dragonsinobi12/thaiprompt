@@ -55,6 +55,11 @@ const summary = {
 
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "results.json"), JSON.stringify({ summary, matrix, rows }, null, 2));
+// สรุปสำหรับหน้า "แนวทางและเกณฑ์คัดกรอง" — ตัวเลขบนเว็บจึงตรงกับผลทดสอบล่าสุดเสมอ
+writeFileSync(
+  join("lib", "moderation", "eval-summary.json"),
+  JSON.stringify({ measuredAt: new Date().toISOString().slice(0, 10), samples: rows.length, correct: rows.filter((r) => r.ok).length, safe: safe.length, flaggedSafe, risky: risky.length, caught, hasBlockSamples: present.includes("block") }, null, 2) + "\n",
+);
 const pct = (x: number) => (x * 100).toFixed(1) + "%";
 const md = [
   "# ผลประเมินความแม่นยำระบบคัดกรองเนื้อหา (ชั้นกฎ / Knowledge Base)",

@@ -79,6 +79,9 @@ export async function syncOfficialContent(db: DB, opts: { log?: (s: string) => v
           imageUrl: sql`coalesce(${image}, ${posts.imageUrl})`,
           updatedAt: new Date(),
         },
+        // อัปเดตเฉพาะเมื่อเนื้อหาเปลี่ยนจริง ไม่เช่นนั้นวันที่ "อัปเดตล่าสุด" บนการ์ดจะเปลี่ยนทุกครั้งที่ deploy
+        setWhere: sql`(${posts.title}, ${posts.body}, ${posts.category}, ${posts.aiTag}, ${posts.professions}, ${posts.link}, ${posts.pros}, ${posts.cons}, ${posts.steps}, ${posts.difficulty}, ${posts.imageUrl})
+          is distinct from (excluded.title, excluded.body, excluded.category, excluded.ai_tag, excluded.professions, excluded.link, excluded.pros, excluded.cons, excluded.steps, excluded.difficulty, coalesce(excluded.image_url, ${posts.imageUrl}))`,
       })
       .returning({ inserted: sql<boolean>`(xmax = 0)` });
     if (r[0]?.inserted) created++;

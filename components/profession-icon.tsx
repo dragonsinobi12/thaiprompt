@@ -8,10 +8,12 @@ import {
   Code2,
   FlaskConical,
   GraduationCap,
+  Landmark,
   Megaphone,
   Palette,
   PenTool,
   Rocket,
+  Scale,
   School,
   Stethoscope,
   Store,
@@ -38,6 +40,8 @@ export const ICONS: Record<string, LucideIcon> = {
   Stethoscope,
   FlaskConical,
   Rocket,
+  Scale,
+  Landmark,
   Camera,
 };
 

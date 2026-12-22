@@ -35,7 +35,7 @@ npm run dev                    # http://localhost:3000
 | 2 | คัดกรองโพสต์ด้วย AI + คิวให้ Admin ตรวจ (อนุมัติ/ไม่อนุมัติพร้อมเหตุผล) | `/admin`, `lib/server/admin.ts` |
 | 3 | หน้าสร้างโพสต์แบบ 4 ขั้น: เทมเพลต, ปุ่มแทรกองค์ประกอบ, ตัวชี้วัดความครบของ Prompt, ตัวอย่างสด, บันทึกร่างอัตโนมัติ | `/create`, `components/create-wizard.tsx` |
 | 4 | โหมดกลางวัน/กลางคืน/ตามระบบ ปรับสีให้คอนทราสต์พอ และพื้นหลังแอนิเมชันเปลี่ยนตามธีม | `app/globals.css`, `components/theme-toggle.tsx` |
-| 5 | Popup เลือก Prompt ตามอาชีพ 15 อาชีพ ปัด/ลากไอคอนได้ + แถบอาชีพหน้าแรก | `components/profession-picker.tsx`, `lib/professions.ts` |
+| 5 | Popup เลือก Prompt ตามอาชีพ 17 อาชีพ ปัด/ลากไอคอนได้ + แถบอาชีพหน้าแรก | `components/profession-picker.tsx`, `lib/professions.ts` |
 | 6 | ล็อกอิน Google / Facebook / LINE แบบเก็บข้อมูลขั้นต่ำ (HMAC ของบัญชี ไม่เก็บอีเมล/token) | `lib/auth.ts`, `lib/server/users.ts` |
 | 7 | Back-end PostgreSQL (Neon) + RESTful API 30+ endpoints | `lib/db/schema.ts`, `app/api/**` |
 | 8 | Knowledge Base กฎหมายไทย + OpenAI Moderation (ข้อความและรูป) | `lib/moderation/*`, `/guidelines` |

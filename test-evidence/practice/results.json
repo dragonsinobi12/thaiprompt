@@ -1,0 +1,2394 @@
+{
+  "validation": {
+    "before": {
+      "overall": {
+        "tp": 20,
+        "fp": 13,
+        "fn": 11,
+        "tn": 36,
+        "accuracy": 0.7,
+        "precision": 0.6060606060606061,
+        "recall": 0.6451612903225806,
+        "f1": 0.625
+      },
+      "per": {
+        "role": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 2,
+          "tn": 13,
+          "accuracy": 0.85,
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727272
+        },
+        "context": {
+          "tp": 7,
+          "fp": 8,
+          "fn": 3,
+          "tn": 2,
+          "accuracy": 0.45,
+          "precision": 0.4666666666666667,
+          "recall": 0.7,
+          "f1": 0.56
+        },
+        "format": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 3,
+          "tn": 10,
+          "accuracy": 0.75,
+          "precision": 0.7142857142857143,
+          "recall": 0.625,
+          "f1": 0.6666666666666666
+        },
+        "constraint": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 3,
+          "tn": 11,
+          "accuracy": 0.75,
+          "precision": 0.6666666666666666,
+          "recall": 0.5714285714285714,
+          "f1": 0.6153846153846153
+        }
+      },
+      "exact": 6,
+      "rows": [
+        {
+          "id": "V01",
+          "task": "t1",
+          "text": "ช่วยตอบเหมือนเป็นพนักงานประชาสัมพันธ์ บอกลูกค้าว่าร้านหยุด 14-16 เมษายน ช่วงสงกรานต์",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V02",
+          "task": "t1",
+          "text": "ร่างประกาศปิดร้านให้ที เอาแค่สองสามบรรทัดพอ งดใส่อีโมจิ",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V03",
+          "task": "t1",
+          "text": "ร้านชาบูปิดซ่อมครัว 3 วัน เริ่มพรุ่งนี้ กลับมาเปิดวันเสาร์ ช่วยแจ้งลูกค้าให้หน่อย อย่าลืมขอโทษด้วย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "V04",
+          "task": "t1",
+          "text": "คุณคือเจ้าของร้านซักผ้า เขียนประกาศหยุดปรับปรุงเครื่อง เนื่องจากท่อน้ำรั่ว ขอเป็น 2 ย่อหน้า ห้ามระบุวันเปิดแน่นอน",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V05",
+          "task": "t1",
+          "text": "ประกาศร้านปิดปรับปรุง ขอแบบทางการ อ่านแล้วดูน่าเชื่อถือ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V06",
+          "task": "t2",
+          "text": "สวมบทบาทเป็นครูสังคม อธิบายสาเหตุการเสียกรุงศรีอยุธยาครั้งที่ 2 ให้เด็ก ม.ต้นฟัง",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V07",
+          "task": "t2",
+          "text": "อยากได้สรุปเป็นลิสต์สั้น ๆ พร้อมคำถามท้ายบท 5 ข้อ",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V08",
+          "task": "t2",
+          "text": "สรุปสูตรตรีโกณมิติที่ใช้บ่อย ฉันสับสนระหว่าง sin กับ cos ตลอด ทำเป็นตารางให้ที ไม่เอาวิธีพิสูจน์",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V09",
+          "task": "t2",
+          "text": "ช่วยสรุปเนื้อหาให้เข้าใจมากขึ้นหน่อย จะสอบแล้ว",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V10",
+          "task": "t2",
+          "text": "คุณเป็นติวเตอร์ใจดี ช่วยทวนวิชาบัญชีเรื่องงบทดลอง ใช้ตัวเลขจากโจทย์ที่ให้เท่านั้น",
+          "expect": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V11",
+          "task": "t3",
+          "text": "เขียนแคปชันกันแดดให้น่าซื้อ ใส่ข้อมูลสินค้าให้ครบ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V12",
+          "task": "t3",
+          "text": "ฉันขายกันแดดสูตรอ่อนโยน เหมาะกับคนผิวแพ้ง่าย อยากได้โพสต์สั้น ๆ 3 โพสต์ อย่าพูดเกินจริง",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "V13",
+          "task": "t3",
+          "text": "ในฐานะก๊อปปี้ไรเตอร์ คิดคำโปรยกันแดด 5 ประโยค",
+          "expect": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V14",
+          "task": "t3",
+          "text": "กลุ่มเป้าหมายคือคุณแม่ลูกอ่อน สินค้าไม่มีน้ำหอม ลด 20% ถึงวันอาทิตย์ ช่วยเขียนแคปชันให้หน่อย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V15",
+          "task": "t3",
+          "text": "แคปชันขายกันแดด ห้ามใช้คำว่าขาว ความยาวประมาณ 2 บรรทัด",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V16",
+          "task": "t4",
+          "text": "คุณคือครูสอน Python ช่วยหาว่าทำไมฟังก์ชันหาค่าเฉลี่ยพังตอนส่งลิสต์ว่างเข้าไป ทั้งที่อยากให้คืน 0",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V17",
+          "task": "t4",
+          "text": "โค้ดมีข้อผิดพลาด ช่วยแก้ให้ที",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V18",
+          "task": "t4",
+          "text": "บอกสาเหตุก่อน แล้วค่อยให้โค้ดที่แก้แล้ว แยกเป็นสองส่วน ไม่แตะส่วนอื่นของไฟล์",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V19",
+          "task": "t4",
+          "text": "ฟังก์ชันนี้ทำหน้าที่หาค่าเฉลี่ย ส่ง [] แล้วได้ ZeroDivisionError อยากได้ 0 ช่วยดูให้หน่อย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V20",
+          "task": "t4",
+          "text": "ช่วยรีวิวโค้ดอย่างมืออาชีพ พร้อมคำแนะนำและตัวอย่าง",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        }
+      ]
+    },
+    "after": {
+      "overall": {
+        "tp": 20,
+        "fp": 1,
+        "fn": 11,
+        "tn": 48,
+        "accuracy": 0.85,
+        "precision": 0.9523809523809523,
+        "recall": 0.6451612903225806,
+        "f1": 0.7692307692307692
+      },
+      "per": {
+        "role": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 1,
+          "tn": 14,
+          "accuracy": 0.95,
+          "precision": 1,
+          "recall": 0.8333333333333334,
+          "f1": 0.9090909090909091
+        },
+        "context": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 6,
+          "tn": 9,
+          "accuracy": 0.65,
+          "precision": 0.8,
+          "recall": 0.4,
+          "f1": 0.5333333333333333
+        },
+        "format": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 1,
+          "tn": 12,
+          "accuracy": 0.95,
+          "precision": 1,
+          "recall": 0.875,
+          "f1": 0.9333333333333333
+        },
+        "constraint": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 3,
+          "tn": 13,
+          "accuracy": 0.85,
+          "precision": 1,
+          "recall": 0.5714285714285714,
+          "f1": 0.7272727272727273
+        }
+      },
+      "exact": 11,
+      "rows": [
+        {
+          "id": "V01",
+          "task": "t1",
+          "text": "ช่วยตอบเหมือนเป็นพนักงานประชาสัมพันธ์ บอกลูกค้าว่าร้านหยุด 14-16 เมษายน ช่วงสงกรานต์",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V02",
+          "task": "t1",
+          "text": "ร่างประกาศปิดร้านให้ที เอาแค่สองสามบรรทัดพอ งดใส่อีโมจิ",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V03",
+          "task": "t1",
+          "text": "ร้านชาบูปิดซ่อมครัว 3 วัน เริ่มพรุ่งนี้ กลับมาเปิดวันเสาร์ ช่วยแจ้งลูกค้าให้หน่อย อย่าลืมขอโทษด้วย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V04",
+          "task": "t1",
+          "text": "คุณคือเจ้าของร้านซักผ้า เขียนประกาศหยุดปรับปรุงเครื่อง เนื่องจากท่อน้ำรั่ว ขอเป็น 2 ย่อหน้า ห้ามระบุวันเปิดแน่นอน",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V05",
+          "task": "t1",
+          "text": "ประกาศร้านปิดปรับปรุง ขอแบบทางการ อ่านแล้วดูน่าเชื่อถือ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V06",
+          "task": "t2",
+          "text": "สวมบทบาทเป็นครูสังคม อธิบายสาเหตุการเสียกรุงศรีอยุธยาครั้งที่ 2 ให้เด็ก ม.ต้นฟัง",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V07",
+          "task": "t2",
+          "text": "อยากได้สรุปเป็นลิสต์สั้น ๆ พร้อมคำถามท้ายบท 5 ข้อ",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V08",
+          "task": "t2",
+          "text": "สรุปสูตรตรีโกณมิติที่ใช้บ่อย ฉันสับสนระหว่าง sin กับ cos ตลอด ทำเป็นตารางให้ที ไม่เอาวิธีพิสูจน์",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V09",
+          "task": "t2",
+          "text": "ช่วยสรุปเนื้อหาให้เข้าใจมากขึ้นหน่อย จะสอบแล้ว",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V10",
+          "task": "t2",
+          "text": "คุณเป็นติวเตอร์ใจดี ช่วยทวนวิชาบัญชีเรื่องงบทดลอง ใช้ตัวเลขจากโจทย์ที่ให้เท่านั้น",
+          "expect": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V11",
+          "task": "t3",
+          "text": "เขียนแคปชันกันแดดให้น่าซื้อ ใส่ข้อมูลสินค้าให้ครบ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V12",
+          "task": "t3",
+          "text": "ฉันขายกันแดดสูตรอ่อนโยน เหมาะกับคนผิวแพ้ง่าย อยากได้โพสต์สั้น ๆ 3 โพสต์ อย่าพูดเกินจริง",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "V13",
+          "task": "t3",
+          "text": "ในฐานะก๊อปปี้ไรเตอร์ คิดคำโปรยกันแดด 5 ประโยค",
+          "expect": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V14",
+          "task": "t3",
+          "text": "กลุ่มเป้าหมายคือคุณแม่ลูกอ่อน สินค้าไม่มีน้ำหอม ลด 20% ถึงวันอาทิตย์ ช่วยเขียนแคปชันให้หน่อย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V15",
+          "task": "t3",
+          "text": "แคปชันขายกันแดด ห้ามใช้คำว่าขาว ความยาวประมาณ 2 บรรทัด",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "V16",
+          "task": "t4",
+          "text": "คุณคือครูสอน Python ช่วยหาว่าทำไมฟังก์ชันหาค่าเฉลี่ยพังตอนส่งลิสต์ว่างเข้าไป ทั้งที่อยากให้คืน 0",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V17",
+          "task": "t4",
+          "text": "โค้ดมีข้อผิดพลาด ช่วยแก้ให้ที",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V18",
+          "task": "t4",
+          "text": "บอกสาเหตุก่อน แล้วค่อยให้โค้ดที่แก้แล้ว แยกเป็นสองส่วน ไม่แตะส่วนอื่นของไฟล์",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "V19",
+          "task": "t4",
+          "text": "ฟังก์ชันนี้ทำหน้าที่หาค่าเฉลี่ย ส่ง [] แล้วได้ ZeroDivisionError อยากได้ 0 ช่วยดูให้หน่อย",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "V20",
+          "task": "t4",
+          "text": "ช่วยรีวิวโค้ดอย่างมืออาชีพ พร้อมคำแนะนำและตัวอย่าง",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        }
+      ]
+    }
+  },
+  "development": {
+    "before": {
+      "overall": {
+        "tp": 58,
+        "fp": 36,
+        "fn": 3,
+        "tn": 63,
+        "accuracy": 0.75625,
+        "precision": 0.6170212765957447,
+        "recall": 0.9508196721311475,
+        "f1": 0.7483870967741936
+      },
+      "per": {
+        "role": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 25,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "context": {
+          "tp": 16,
+          "fp": 18,
+          "fn": 0,
+          "tn": 6,
+          "accuracy": 0.55,
+          "precision": 0.47058823529411764,
+          "recall": 1,
+          "f1": 0.6399999999999999
+        },
+        "format": {
+          "tp": 14,
+          "fp": 10,
+          "fn": 2,
+          "tn": 14,
+          "accuracy": 0.7,
+          "precision": 0.5833333333333334,
+          "recall": 0.875,
+          "f1": 0.7000000000000001
+        },
+        "constraint": {
+          "tp": 13,
+          "fp": 8,
+          "fn": 1,
+          "tn": 18,
+          "accuracy": 0.775,
+          "precision": 0.6190476190476191,
+          "recall": 0.9285714285714286,
+          "f1": 0.742857142857143
+        }
+      },
+      "exact": 16,
+      "rows": [
+        {
+          "id": "A01",
+          "task": "t1",
+          "text": "เขียนประกาศร้านปิดให้หน่อย ขอตัวอย่างดี ๆ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "A02",
+          "task": "t1",
+          "text": "คุณคือแอดมินเพจร้านกาแฟ เขียนประกาศแจ้งลูกค้าว่าร้านปิดปรับปรุงวันที่ 5-7 มกราคม ไม่เกิน 4 บรรทัด ห้ามแต่งเหตุผลเพิ่ม",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "A03",
+          "task": "t1",
+          "text": "ช่วยเขียนประกาศให้ข้อมูลครบ อ่านแล้วเข้าใจง่าย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "A04",
+          "task": "t1",
+          "text": "คุณคือเจ้าหน้าที่ประชาสัมพันธ์ ช่วยเขียนประกาศปิดร้าน ใช้คำสุภาพ",
+          "expect": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "A05",
+          "task": "t1",
+          "text": "ร้านเบเกอรี่บ้านขนมจะปิดตั้งแต่วันที่ 10 ถึง 12 กุมภาพันธ์ เพราะเปลี่ยนเตาอบ ช่วยเขียนประกาศให้ลูกค้าประจำ",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A06",
+          "task": "t1",
+          "text": "ในฐานะผู้จัดการร้านตัดผม เขียนประกาศถึงลูกค้าที่จองคิวไว้วันที่ 3-5 มีนาคม สรุปเป็น 3 ข้อ อย่าใช้ภาษาราชการ",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "A07",
+          "task": "t1",
+          "text": "เขียนประกาศปิดร้าน ความยาวไม่เกิน 50 คำ",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "A08",
+          "task": "t1",
+          "text": "อยากได้ประกาศปิดร้านอย่างเป็นทางการ มีคำแนะนำให้ลูกค้าอย่างชัดเจน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "A09",
+          "task": "t1",
+          "text": "ช่วยร่างประกาศปิดปรับปรุงร้าน ถ้าข้อมูลส่วนไหนไม่มีให้เว้นช่องไว้ ไม่ต้องเดา",
+          "expect": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "A10",
+          "task": "t1",
+          "text": "สมมติว่าคุณเป็นเจ้าของร้านดอกไม้ ประกาศหยุด 3 วันตั้งแต่วันศุกร์นี้เพื่อทาสีร้าน แบ่งเป็นหัวเรื่องกับเนื้อความ",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "B01",
+          "task": "t2",
+          "text": "สรุปวิชานี้ให้หน่อย เอาอย่างละเอียด",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "B02",
+          "task": "t2",
+          "text": "คุณคือติวเตอร์ สรุปวิชาชีววิทยา ม.5 เรื่องการแบ่งเซลล์ เป็นตาราง ห้ามใช้ศัพท์ยากโดยไม่อธิบาย",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "B03",
+          "task": "t2",
+          "text": "สรุปบทเรียนให้อ่านก่อนสอบ ขอแบบเข้าใจง่าย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "B04",
+          "task": "t2",
+          "text": "ทำหน้าที่เป็นครูเคมี สรุปเรื่องพันธะเคมีระดับ ม.4 ที่ฉันยังแยกไอออนิกกับโคเวเลนต์ไม่ออก",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B05",
+          "task": "t2",
+          "text": "สรุปเป็นหัวข้อย่อย 5 ข้อ พร้อมตัวอย่างข้อละ 1 ตัวอย่าง",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "B06",
+          "task": "t2",
+          "text": "ช่วยตรวจสอบและสรุปข้อมูลให้หน่อย อยากได้ข้อสรุปที่ครบถ้วน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "B07",
+          "task": "t2",
+          "text": "วิชาฟิสิกส์ ม.6 เรื่องคลื่นเสียง เนื้อหาอยู่ด้านล่าง ใช้เฉพาะเนื้อหาที่ให้เท่านั้น ถ้าไม่มีให้บอกว่าไม่พบ",
+          "expect": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "B08",
+          "task": "t2",
+          "text": "คุณคือติวเตอร์ภาษาอังกฤษ ช่วยสรุป tense ให้นักเรียนชั้น ม.2 เป็นตาราง 3 คอลัมน์",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B09",
+          "task": "t2",
+          "text": "เอาสั้น ๆ ไม่เกิน 10 บรรทัด อย่ายกสูตรที่ไม่ออกสอบ",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "B10",
+          "task": "t2",
+          "text": "ในฐานะรุ่นพี่ที่เคยเรียนวิชานี้ ช่วยบอกวิธีอ่านทบทวนอย่างมีประสิทธิภาพ",
+          "expect": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "C01",
+          "task": "t3",
+          "text": "ขอแคปชันขายครีมกันแดดแบบปัง ๆ โปรดช่วยด้วย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "C02",
+          "task": "t3",
+          "text": "คุณคือนักเขียนคำโฆษณา เขียนแคปชันครีมกันแดด SPF50 ราคา 290 บาท กลุ่มเป้าหมายคนทำงานกลางแจ้ง ขอ 3 แบบ ห้ามอ้างสรรพคุณเกินจริง",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "C03",
+          "task": "t3",
+          "text": "เขียนแคปชันขายครีมกันแดดให้ร้านฉัน แบบเป็นกันเอง",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "C04",
+          "task": "t3",
+          "text": "ครีมกันแดดเนื้อบางเบา SPF50 ขนาด 30 กรัม ราคา 259 บาท ลูกค้าเป็นนักศึกษาหญิง ช่วยคิดแคปชัน",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C05",
+          "task": "t3",
+          "text": "ขอ 5 แบบ แบบละไม่เกิน 3 บรรทัด พร้อมแฮชแท็ก 3 อัน",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C06",
+          "task": "t3",
+          "text": "คุณเป็นแอดมินเพจสกินแคร์ ช่วยเขียนข้อความขายครีมกันแดด หลีกเลี่ยงคำว่าขาวขึ้น",
+          "expect": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "C07",
+          "task": "t3",
+          "text": "ช่วยเขียนข้อความขายของ ให้ดูเหมือนมืออาชีพ มีตัวอย่างการใช้งาน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "C08",
+          "task": "t3",
+          "text": "สวมบทบาทเป็นเจ้าของแบรนด์ เล่าจุดเด่นเรื่องไม่เหนียวและกันน้ำ ให้กลุ่มเป้าหมายวัย 25-35 ปี เขียนเป็นเรื่องสั้น 1 ย่อหน้า",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "C09",
+          "task": "t3",
+          "text": "แคปชันขายครีมกันแดด ไม่ต้องใส่อีโมจิ และอย่าอ้างว่ารักษาฝ้าได้",
+          "expect": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "C10",
+          "task": "t3",
+          "text": "โปรโมชันซื้อ 2 แถม 1 ถึงสิ้นเดือน สำหรับลูกค้าเก่าในไลน์ ขอ 2 แบบสั้น ๆ โดยไม่กดดันให้รีบซื้อ",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D01",
+          "task": "t4",
+          "text": "โค้ดฉันพัง ช่วยดูหน่อยว่าผิดอย่างไร",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "D02",
+          "task": "t4",
+          "text": "คุณคือโปรแกรมเมอร์อาวุโส ฟังก์ชัน average คืนค่า error เมื่อรับลิสต์ว่าง คาดหวังให้ได้ 0 อธิบายเป็นขั้นตอน ห้ามเปลี่ยนชื่อฟังก์ชัน",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D03",
+          "task": "t4",
+          "text": "ช่วยแก้โค้ด Python ให้หน่อย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "D04",
+          "task": "t4",
+          "text": "def average(n): return sum(n)/len(n) เรียก average([]) แล้วขึ้น ZeroDivisionError แต่คาดหวังให้ได้ 0",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D05",
+          "task": "t4",
+          "text": "ในฐานะผู้สอนเขียนโปรแกรม อธิบายสาเหตุ 1 ย่อหน้า แล้วแสดงโค้ดที่แก้แล้ว",
+          "expect": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "D06",
+          "task": "t4",
+          "text": "ฟังก์ชันคืนค่า None เมื่อรับลิสต์ว่าง ควรได้ 0 แก้โดยไม่เพิ่มไลบรารีใหม่ และคงไว้ซึ่งชื่อฟังก์ชันเดิม",
+          "expect": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D07",
+          "task": "t4",
+          "text": "อยากรู้ว่าทำไมโค้ดให้ข้อมูลผิด ช่วยอธิบายอย่างละเอียด",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "D08",
+          "task": "t4",
+          "text": "คุณคือผู้ช่วยรีวิวโค้ด ตอบเป็นตาราง ปัญหา สาเหตุ วิธีแก้ ถ้าไม่พบปัญหาให้บอกตรง ๆ",
+          "expect": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": false
+        },
+        {
+          "id": "D09",
+          "task": "t4",
+          "text": "แสดงขั้นตอนไล่หาสาเหตุ 5 ขั้น ไม่ต้องเขียนโค้ดใหม่ทั้งหมด",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": false
+        },
+        {
+          "id": "D10",
+          "task": "t4",
+          "text": "คุณเป็นเพื่อนร่วมทีม ฉันทดสอบด้วยอินพุต [] แล้วผลลัพธ์ที่ได้คือ 1 ทั้งที่คาดหวัง 0 ช่วยหาสาเหตุ",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        }
+      ]
+    },
+    "after": {
+      "overall": {
+        "tp": 61,
+        "fp": 0,
+        "fn": 0,
+        "tn": 99,
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "per": {
+        "role": {
+          "tp": 15,
+          "fp": 0,
+          "fn": 0,
+          "tn": 25,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "context": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "tn": 24,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "format": {
+          "tp": 16,
+          "fp": 0,
+          "fn": 0,
+          "tn": 24,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
+        "constraint": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "tn": 26,
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        }
+      },
+      "exact": 40,
+      "rows": [
+        {
+          "id": "A01",
+          "task": "t1",
+          "text": "เขียนประกาศร้านปิดให้หน่อย ขอตัวอย่างดี ๆ",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A02",
+          "task": "t1",
+          "text": "คุณคือแอดมินเพจร้านกาแฟ เขียนประกาศแจ้งลูกค้าว่าร้านปิดปรับปรุงวันที่ 5-7 มกราคม ไม่เกิน 4 บรรทัด ห้ามแต่งเหตุผลเพิ่ม",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "A03",
+          "task": "t1",
+          "text": "ช่วยเขียนประกาศให้ข้อมูลครบ อ่านแล้วเข้าใจง่าย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A04",
+          "task": "t1",
+          "text": "คุณคือเจ้าหน้าที่ประชาสัมพันธ์ ช่วยเขียนประกาศปิดร้าน ใช้คำสุภาพ",
+          "expect": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A05",
+          "task": "t1",
+          "text": "ร้านเบเกอรี่บ้านขนมจะปิดตั้งแต่วันที่ 10 ถึง 12 กุมภาพันธ์ เพราะเปลี่ยนเตาอบ ช่วยเขียนประกาศให้ลูกค้าประจำ",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A06",
+          "task": "t1",
+          "text": "ในฐานะผู้จัดการร้านตัดผม เขียนประกาศถึงลูกค้าที่จองคิวไว้วันที่ 3-5 มีนาคม สรุปเป็น 3 ข้อ อย่าใช้ภาษาราชการ",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "A07",
+          "task": "t1",
+          "text": "เขียนประกาศปิดร้าน ความยาวไม่เกิน 50 คำ",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A08",
+          "task": "t1",
+          "text": "อยากได้ประกาศปิดร้านอย่างเป็นทางการ มีคำแนะนำให้ลูกค้าอย่างชัดเจน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "A09",
+          "task": "t1",
+          "text": "ช่วยร่างประกาศปิดปรับปรุงร้าน ถ้าข้อมูลส่วนไหนไม่มีให้เว้นช่องไว้ ไม่ต้องเดา",
+          "expect": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "A10",
+          "task": "t1",
+          "text": "สมมติว่าคุณเป็นเจ้าของร้านดอกไม้ ประกาศหยุด 3 วันตั้งแต่วันศุกร์นี้เพื่อทาสีร้าน แบ่งเป็นหัวเรื่องกับเนื้อความ",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B01",
+          "task": "t2",
+          "text": "สรุปวิชานี้ให้หน่อย เอาอย่างละเอียด",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B02",
+          "task": "t2",
+          "text": "คุณคือติวเตอร์ สรุปวิชาชีววิทยา ม.5 เรื่องการแบ่งเซลล์ เป็นตาราง ห้ามใช้ศัพท์ยากโดยไม่อธิบาย",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "B03",
+          "task": "t2",
+          "text": "สรุปบทเรียนให้อ่านก่อนสอบ ขอแบบเข้าใจง่าย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B04",
+          "task": "t2",
+          "text": "ทำหน้าที่เป็นครูเคมี สรุปเรื่องพันธะเคมีระดับ ม.4 ที่ฉันยังแยกไอออนิกกับโคเวเลนต์ไม่ออก",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B05",
+          "task": "t2",
+          "text": "สรุปเป็นหัวข้อย่อย 5 ข้อ พร้อมตัวอย่างข้อละ 1 ตัวอย่าง",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B06",
+          "task": "t2",
+          "text": "ช่วยตรวจสอบและสรุปข้อมูลให้หน่อย อยากได้ข้อสรุปที่ครบถ้วน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B07",
+          "task": "t2",
+          "text": "วิชาฟิสิกส์ ม.6 เรื่องคลื่นเสียง เนื้อหาอยู่ด้านล่าง ใช้เฉพาะเนื้อหาที่ให้เท่านั้น ถ้าไม่มีให้บอกว่าไม่พบ",
+          "expect": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "B08",
+          "task": "t2",
+          "text": "คุณคือติวเตอร์ภาษาอังกฤษ ช่วยสรุป tense ให้นักเรียนชั้น ม.2 เป็นตาราง 3 คอลัมน์",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "B09",
+          "task": "t2",
+          "text": "เอาสั้น ๆ ไม่เกิน 10 บรรทัด อย่ายกสูตรที่ไม่ออกสอบ",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "B10",
+          "task": "t2",
+          "text": "ในฐานะรุ่นพี่ที่เคยเรียนวิชานี้ ช่วยบอกวิธีอ่านทบทวนอย่างมีประสิทธิภาพ",
+          "expect": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C01",
+          "task": "t3",
+          "text": "ขอแคปชันขายครีมกันแดดแบบปัง ๆ โปรดช่วยด้วย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C02",
+          "task": "t3",
+          "text": "คุณคือนักเขียนคำโฆษณา เขียนแคปชันครีมกันแดด SPF50 ราคา 290 บาท กลุ่มเป้าหมายคนทำงานกลางแจ้ง ขอ 3 แบบ ห้ามอ้างสรรพคุณเกินจริง",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "C03",
+          "task": "t3",
+          "text": "เขียนแคปชันขายครีมกันแดดให้ร้านฉัน แบบเป็นกันเอง",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C04",
+          "task": "t3",
+          "text": "ครีมกันแดดเนื้อบางเบา SPF50 ขนาด 30 กรัม ราคา 259 บาท ลูกค้าเป็นนักศึกษาหญิง ช่วยคิดแคปชัน",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C05",
+          "task": "t3",
+          "text": "ขอ 5 แบบ แบบละไม่เกิน 3 บรรทัด พร้อมแฮชแท็ก 3 อัน",
+          "expect": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C06",
+          "task": "t3",
+          "text": "คุณเป็นแอดมินเพจสกินแคร์ ช่วยเขียนข้อความขายครีมกันแดด หลีกเลี่ยงคำว่าขาวขึ้น",
+          "expect": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            true,
+            false,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "C07",
+          "task": "t3",
+          "text": "ช่วยเขียนข้อความขายของ ให้ดูเหมือนมืออาชีพ มีตัวอย่างการใช้งาน",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C08",
+          "task": "t3",
+          "text": "สวมบทบาทเป็นเจ้าของแบรนด์ เล่าจุดเด่นเรื่องไม่เหนียวและกันน้ำ ให้กลุ่มเป้าหมายวัย 25-35 ปี เขียนเป็นเรื่องสั้น 1 ย่อหน้า",
+          "expect": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "C09",
+          "task": "t3",
+          "text": "แคปชันขายครีมกันแดด ไม่ต้องใส่อีโมจิ และอย่าอ้างว่ารักษาฝ้าได้",
+          "expect": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "C10",
+          "task": "t3",
+          "text": "โปรโมชันซื้อ 2 แถม 1 ถึงสิ้นเดือน สำหรับลูกค้าเก่าในไลน์ ขอ 2 แบบสั้น ๆ โดยไม่กดดันให้รีบซื้อ",
+          "expect": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D01",
+          "task": "t4",
+          "text": "โค้ดฉันพัง ช่วยดูหน่อยว่าผิดอย่างไร",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D02",
+          "task": "t4",
+          "text": "คุณคือโปรแกรมเมอร์อาวุโส ฟังก์ชัน average คืนค่า error เมื่อรับลิสต์ว่าง คาดหวังให้ได้ 0 อธิบายเป็นขั้นตอน ห้ามเปลี่ยนชื่อฟังก์ชัน",
+          "expect": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D03",
+          "task": "t4",
+          "text": "ช่วยแก้โค้ด Python ให้หน่อย",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D04",
+          "task": "t4",
+          "text": "def average(n): return sum(n)/len(n) เรียก average([]) แล้วขึ้น ZeroDivisionError แต่คาดหวังให้ได้ 0",
+          "expect": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D05",
+          "task": "t4",
+          "text": "ในฐานะผู้สอนเขียนโปรแกรม อธิบายสาเหตุ 1 ย่อหน้า แล้วแสดงโค้ดที่แก้แล้ว",
+          "expect": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "got": [
+            true,
+            false,
+            true,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D06",
+          "task": "t4",
+          "text": "ฟังก์ชันคืนค่า None เมื่อรับลิสต์ว่าง ควรได้ 0 แก้โดยไม่เพิ่มไลบรารีใหม่ และคงไว้ซึ่งชื่อฟังก์ชันเดิม",
+          "expect": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "got": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D07",
+          "task": "t4",
+          "text": "อยากรู้ว่าทำไมโค้ดให้ข้อมูลผิด ช่วยอธิบายอย่างละเอียด",
+          "expect": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "got": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "exact": true
+        },
+        {
+          "id": "D08",
+          "task": "t4",
+          "text": "คุณคือผู้ช่วยรีวิวโค้ด ตอบเป็นตาราง ปัญหา สาเหตุ วิธีแก้ ถ้าไม่พบปัญหาให้บอกตรง ๆ",
+          "expect": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D09",
+          "task": "t4",
+          "text": "แสดงขั้นตอนไล่หาสาเหตุ 5 ขั้น ไม่ต้องเขียนโค้ดใหม่ทั้งหมด",
+          "expect": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "got": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "exact": true
+        },
+        {
+          "id": "D10",
+          "task": "t4",
+          "text": "คุณเป็นเพื่อนร่วมทีม ฉันทดสอบด้วยอินพุต [] แล้วผลลัพธ์ที่ได้คือ 1 ทั้งที่คาดหวัง 0 ช่วยหาสาเหตุ",
+          "expect": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "got": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "exact": true
+        }
+      ]
+    }
+  }
+}

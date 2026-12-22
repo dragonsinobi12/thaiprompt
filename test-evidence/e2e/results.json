@@ -1,9 +1,9 @@
 {
   "config": {
-    "configFile": "/home/claude/gh-thaiprompt/playwright.config.ts",
-    "rootDir": "/home/claude/gh-thaiprompt/tests/e2e",
+    "configFile": "D:\\PON\\Project007\\thaiprompt\\playwright.config.ts",
+    "rootDir": "D:/PON/Project007/thaiprompt/tests/e2e",
     "forbidOnly": false,
-    "fullyParallel": false,
+    "fullyParallel": true,
     "globalSetup": null,
     "globalTeardown": null,
     "globalTimeout": 0,
@@ -11,7 +11,7 @@
     "grepInvert": null,
     "maxFailures": 0,
     "metadata": {
-      "actualWorkers": 1
+      "actualWorkers": 4
     },
     "preserveOutput": "always",
     "reporter": [
@@ -33,15 +33,15 @@
     "quiet": false,
     "projects": [
       {
-        "outputDir": "/home/claude/gh-thaiprompt/test-results/e2e",
+        "outputDir": "D:/PON/Project007/thaiprompt/test-results/e2e",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 4
         },
         "id": "desktop",
         "name": "desktop",
-        "testDir": "/home/claude/gh-thaiprompt/tests/e2e",
+        "testDir": "D:/PON/Project007/thaiprompt/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -49,15 +49,15 @@
         "timeout": 60000
       },
       {
-        "outputDir": "/home/claude/gh-thaiprompt/test-results/e2e",
+        "outputDir": "D:/PON/Project007/thaiprompt/test-results/e2e",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
-          "actualWorkers": 1
+          "actualWorkers": 4
         },
         "id": "mobile",
         "name": "mobile",
-        "testDir": "/home/claude/gh-thaiprompt/tests/e2e",
+        "testDir": "D:/PON/Project007/thaiprompt/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -69,7 +69,7 @@
     "updateSnapshots": "missing",
     "updateSourceMethod": "patch",
     "version": "1.56.0",
-    "workers": 1,
+    "workers": 4,
     "webServer": null
   },
   "suites": [
@@ -91,7 +91,7 @@
               "annotations": [
                 {
                   "type": "load-ms",
-                  "description": "1024"
+                  "description": "1417"
                 }
               ],
               "expectedStatus": "passed",
@@ -102,23 +102,23 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2558,
+                  "duration": 3410,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:25:58.681Z",
+                  "startTime": "2026-12-22T14:28:24.064Z",
                   "annotations": [
                     {
                       "type": "load-ms",
-                      "description": "1024"
+                      "description": "1417"
                     }
                   ],
                   "attachments": [
                     {
                       "name": "home",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-desktop/attachments/home-0d23c8cd0f16ff9bec55bf34bc1cc2c3a1ab8798.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-desktop\\attachments\\home-c5831e0f77e6f6dc7ccdf7e666331a0a64042f6a.png"
                     }
                   ]
                 }
@@ -128,7 +128,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-fa430dc2aa3863633ff4",
           "file": "site.spec.ts",
-          "line": 10,
+          "line": 13,
           "column": 5
         },
         {
@@ -146,21 +146,21 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2203,
+                  "duration": 3874,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:01.352Z",
+                  "startTime": "2026-12-22T14:28:24.060Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "search",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-desktop/attachments/search-1aa698e16953e25fc29535a0c69b38dad423ca03.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-desktop\\attachments\\search-812bace034cc12ca2c2b4b8a63ba6b64aa311371.png"
                     }
                   ]
                 }
@@ -170,7 +170,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-5584333310d5c7cf991c",
           "file": "site.spec.ts",
-          "line": 24,
+          "line": 30,
           "column": 5
         },
         {
@@ -188,26 +188,26 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 4179,
+                  "duration": 5225,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:03.584Z",
+                  "startTime": "2026-12-22T14:28:24.057Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "post-copied",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop/attachments/post-copied-d69170c72944836baa893074fe8f1eaa268afc8e.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop\\attachments\\post-copied-508204b14eda7f1df5b537b329687c2b0aea8a72.png"
                     },
                     {
                       "name": "lightbox",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop/attachments/lightbox-a7c3a0227a1a9c9b926fd4a32664e8d8fb0fd971.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-desktop\\attachments\\lightbox-e1c96221d568e859ffe3502fde1a68965464a6fe.png"
                     }
                   ]
                 }
@@ -217,7 +217,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-5dfbb49e91d375074f0e",
           "file": "site.spec.ts",
-          "line": 33,
+          "line": 39,
           "column": 5
         },
         {
@@ -235,21 +235,21 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1658,
+                  "duration": 2691,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:07.797Z",
+                  "startTime": "2026-12-22T14:28:24.088Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "trending",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-desktop/attachments/trending-fd5bb7cdc6bfe8193d8421a7c3a8f5af5be7fb41.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-desktop\\attachments\\trending-816f73f1c67038a424666af8f13f15c33d3ccde1.png"
                     }
                   ]
                 }
@@ -259,7 +259,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-e59c94258c7951557326",
           "file": "site.spec.ts",
-          "line": 59,
+          "line": 65,
           "column": 5
         },
         {
@@ -277,21 +277,21 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 1330,
+                  "duration": 2234,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:09.468Z",
+                  "startTime": "2026-12-22T14:28:27.180Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "rewards",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-05-หน้ารางวัลและอันดับ-readonly-desktop/attachments/rewards-10073f8274981447871ae5d0318575eecbdb10a7.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-05-หน้ารางวัลและอันดับ-readonly-desktop\\attachments\\rewards-70f44a3481ea412a33869d3f7eef073dd9cbd87c.png"
                     }
                   ]
                 }
@@ -301,7 +301,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-8bb718da95c9ceb4b409",
           "file": "site.spec.ts",
-          "line": 67,
+          "line": 73,
           "column": 5
         },
         {
@@ -322,18 +322,18 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1541,
+                  "duration": 2147,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:10.812Z",
+                  "startTime": "2026-12-22T14:28:27.756Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "login-required",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-desktop/attachments/login-required-6037b35b1e8c267017fbbda71947ec78d9b85fa3.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-desktop\\attachments\\login-required-8a4fd21fade2e4652fd59ed10e7adecefffdf1f1.png"
                     }
                   ]
                 }
@@ -343,7 +343,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-242217ec612be3fbae83",
           "file": "site.spec.ts",
-          "line": 74,
+          "line": 80,
           "column": 5
         },
         {
@@ -361,21 +361,21 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 1752,
+                  "duration": 1710,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:12.366Z",
+                  "startTime": "2026-12-22T14:28:28.232Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "practice",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-desktop/attachments/practice-4b9cfbf3053085c31a25faf122958da4f8222009.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-desktop\\attachments\\practice-7620d5a634520f7295f580bb391ebdcaa1a03aad.png"
                     }
                   ]
                 }
@@ -385,7 +385,138 @@
           ],
           "id": "5c02723ad68c2a0d50c5-7ea654f78a1c56f4b270",
           "file": "site.spec.ts",
-          "line": 81,
+          "line": 87,
+          "column": 5
+        },
+        {
+          "title": "E2E-11 ค้นหาตามอาชีพ แล้วเปิดตัวกรองเพิ่มเติมและล้างได้ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:29.443Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "profession",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-11-ค้นหาตามอาชีพ--4cee6-พิ่มเติมและล้างได้-readonly-desktop\\attachments\\profession-82582fb1ecf2036694ccc15618caef73851b0c29.png"
+                    },
+                    {
+                      "name": "filters",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-11-ค้นหาตามอาชีพ--4cee6-พิ่มเติมและล้างได้-readonly-desktop\\attachments\\filters-d955ecfa3f4776b7c4f438a0f93011fdea35d63e.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-25ebd49d6d79a167043e",
+          "file": "site.spec.ts",
+          "line": 97,
+          "column": 5
+        },
+        {
+          "title": "E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1504,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:29.529Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "guidelines",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-12-หน้าเกณฑ์คัดกร-bb3a6-ัดสินและความแม่นยำ-readonly-desktop\\attachments\\guidelines-ca3c3ce7c9f598904c7c2acea8526b683ed4ca32.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-5fe0d7907cb72ce9617f",
+          "file": "site.spec.ts",
+          "line": 113,
+          "column": 5
+        },
+        {
+          "title": "E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1564,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:29.920Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "evidence",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-13-โพสต์ที่ทดสอบแ-ac57e-่น-AI-และคำตอบจริง-readonly-desktop\\attachments\\evidence-4d75282b0bcad1cf3c94814ed732020f0c45827e.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-ec8a9aa76bb16e4c0f11",
+          "file": "site.spec.ts",
+          "line": 121,
           "column": 5
         },
         {
@@ -401,31 +532,31 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 7240,
+                  "duration": 8299,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:14.143Z",
+                  "startTime": "2026-12-22T14:28:29.974Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "wizard-content",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/wizard-content-4fbe76ed7a56a6fef42d5b698e947d0e49de4831.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop\\attachments\\wizard-content-c4cc82040505a9c61bdcc92e6accbbcac44b8ac1.png"
                     },
                     {
                       "name": "wizard-review",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/wizard-review-6dc81fe7160d008e0dfed9a5cf381144b13ca335.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop\\attachments\\wizard-review-adf87b495f453d3ae898067204839232ffdae869.png"
                     },
                     {
                       "name": "published",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop/attachments/published-8c63215d6649b344c0bf63e6171997dde734f097.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-desktop\\attachments\\published-4c90ff95d5ac142a92ea941d0925eeeaa1504d74.png"
                     }
                   ]
                 }
@@ -435,7 +566,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-348235815381c2cd5123",
           "file": "site.spec.ts",
-          "line": 92,
+          "line": 129,
           "column": 5
         },
         {
@@ -451,21 +582,21 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 5724,
+                  "duration": 6761,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:21.397Z",
+                  "startTime": "2026-12-22T14:28:31.073Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "pending-review",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-desktop/attachments/pending-review-bcc108327da4b75180bb53378186e005be64ba70.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-desktop\\attachments\\pending-review-963780b7b74e7b58fa7eaf854bea60b0444494ed.png"
                     }
                   ]
                 }
@@ -475,7 +606,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-e4c25a48261250896a9e",
           "file": "site.spec.ts",
-          "line": 113,
+          "line": 150,
           "column": 5
         },
         {
@@ -494,23 +625,23 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8472,
+                  "duration": 6512,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:27.135Z",
+                  "startTime": "2026-12-22T14:28:31.521Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "rated-saved",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop/attachments/rated-saved-5f2481caceabc394fab7956c112ccf017a730379.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop\\attachments\\rated-saved-103de6e3483c1916af37412c89f686698d0cc8fc.png"
                     },
                     {
                       "name": "saved-list",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop/attachments/saved-list-eb2fea594c93b70adc808c40f207773dfed92547.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-desktop\\attachments\\saved-list-9a51753478090ee31254768a1b83e71851b119d3.png"
                     }
                   ]
                 }
@@ -520,7 +651,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-a962049fc60f48a21d55",
           "file": "site.spec.ts",
-          "line": 132,
+          "line": 169,
           "column": 5
         },
         {
@@ -535,7 +666,7 @@
               "annotations": [
                 {
                   "type": "load-ms",
-                  "description": "1171"
+                  "description": "674"
                 }
               ],
               "expectedStatus": "passed",
@@ -543,26 +674,26 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 4037,
+                  "duration": 3210,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:36.383Z",
+                  "startTime": "2026-12-22T14:28:38.569Z",
                   "annotations": [
                     {
                       "type": "load-ms",
-                      "description": "1171"
+                      "description": "674"
                     }
                   ],
                   "attachments": [
                     {
                       "name": "home",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-mobile/attachments/home-16e8b4749e2fa8c0039f4c70afaf66f6d6121415.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-01-หน้าแรกแสดงฟีด-6807f-และไม่มีข้อผิดพลาด-readonly-mobile\\attachments\\home-54166f6edddd7ac3580448dd88c2b9514beee07b.png"
                     }
                   ]
                 }
@@ -572,7 +703,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-8a3e8b2b355748fb1cf0",
           "file": "site.spec.ts",
-          "line": 10,
+          "line": 13,
           "column": 5
         },
         {
@@ -590,21 +721,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 3724,
+                  "duration": 3028,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:40.536Z",
+                  "startTime": "2026-12-22T14:28:39.705Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "search",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-mobile/attachments/search-58ba7d5bff196691985f103859ded4e898e09cac.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-02-ค้นหาภาษาไทยแล้วได้ผลลัพธ์-readonly-mobile\\attachments\\search-e258c90e8e09d05882d7c0731368078881f1a597.png"
                     }
                   ]
                 }
@@ -614,7 +745,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-b04f3e956431ad4990b3",
           "file": "site.spec.ts",
-          "line": 24,
+          "line": 30,
           "column": 5
         },
         {
@@ -632,26 +763,26 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 6,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4581,
+                  "duration": 5501,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:44.275Z",
+                  "startTime": "2026-12-22T14:28:39.727Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "post-copied",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile/attachments/post-copied-8873758e8f76ded02bb7e6717c4d0356170a4ed4.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile\\attachments\\post-copied-bd96992c66662ddcd297e311ad20290f99197c70.png"
                     },
                     {
                       "name": "lightbox",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile/attachments/lightbox-eaf0bb2a4f7338bc74d941978449b81ca8cde003.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-03-เปิดโพสต์-คัดลอก-Prompt-และดูรูปเต็มจอ-readonly-mobile\\attachments\\lightbox-9e5e7462abeb4124806a598ac05eb306cbc65f9f.png"
                     }
                   ]
                 }
@@ -661,7 +792,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-5d5d3a0f3b562f2cbd5c",
           "file": "site.spec.ts",
-          "line": 33,
+          "line": 39,
           "column": 5
         },
         {
@@ -679,21 +810,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 7,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2119,
+                  "duration": 2595,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:48.888Z",
+                  "startTime": "2026-12-22T14:28:39.843Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "trending",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-mobile/attachments/trending-9bb45d8536ca13a6bc7c8f4205cc5c9663ddd767.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-04-หน้ามาแรงแสดงอันดับ-1–3-readonly-mobile\\attachments\\trending-452cc6a5965de78cac9ff8d8bcc25bb4cb38c261.png"
                     }
                   ]
                 }
@@ -703,7 +834,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-b6d12b39fd9cae78692d",
           "file": "site.spec.ts",
-          "line": 59,
+          "line": 65,
           "column": 5
         },
         {
@@ -721,21 +852,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 2119,
+                  "duration": 1621,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:51.029Z",
+                  "startTime": "2026-12-22T14:28:42.022Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "rewards",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-05-หน้ารางวัลและอันดับ-readonly-mobile/attachments/rewards-6e753d7a26121d0d21756e95d8db92083232ad04.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-05-หน้ารางวัลและอันดับ-readonly-mobile\\attachments\\rewards-7741c462a18b4e18b96fe5b8c48b85f67a347a2a.png"
                     }
                   ]
                 }
@@ -745,7 +876,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-332442e0b8b520c9ac59",
           "file": "site.spec.ts",
-          "line": 67,
+          "line": 73,
           "column": 5
         },
         {
@@ -763,21 +894,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 7,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 2391,
+                  "duration": 1516,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:53.162Z",
+                  "startTime": "2026-12-22T14:28:42.938Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "login-required",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-mobile/attachments/login-required-97d6b97fd10afe080cb45c8c8adc3ebfa39eecdd.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-06-ผู้เยี่ยมชมกดส-b228f-าไปหน้าเข้าสู่ระบบ-readonly-mobile\\attachments\\login-required-cf890e9fc360d9e34fe08862401c2081a1431410.png"
                     }
                   ]
                 }
@@ -787,7 +918,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-98e30553cc7722c10dc2",
           "file": "site.spec.ts",
-          "line": 74,
+          "line": 80,
           "column": 5
         },
         {
@@ -805,21 +936,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 2424,
+                  "duration": 1828,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:55.569Z",
+                  "startTime": "2026-12-22T14:28:42.975Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "practice",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-mobile/attachments/practice-48ea215df53b15eb52880abb5e0b431e6972b3f9.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-07-โหมดฝึกตรวจองค์ประกอบ-Prompt-ทันที-readonly-mobile\\attachments\\practice-50d697e699727cce733c3f35bbcc83c2459310e0.png"
                     }
                   ]
                 }
@@ -829,7 +960,138 @@
           ],
           "id": "5c02723ad68c2a0d50c5-8308c4d80fde35b58865",
           "file": "site.spec.ts",
-          "line": 81,
+          "line": 87,
+          "column": 5
+        },
+        {
+          "title": "E2E-11 ค้นหาตามอาชีพ แล้วเปิดตัวกรองเพิ่มเติมและล้างได้ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4384,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:43.664Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "profession",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-11-ค้นหาตามอาชีพ--4cee6-พิ่มเติมและล้างได้-readonly-mobile\\attachments\\profession-9721c3799fc950f4f0e195c6850d12006f65039b.png"
+                    },
+                    {
+                      "name": "filters",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-11-ค้นหาตามอาชีพ--4cee6-พิ่มเติมและล้างได้-readonly-mobile\\attachments\\filters-90c09dd1645cd24d2784ced8cb3f308a49924b37.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-f4042157316ea1759031",
+          "file": "site.spec.ts",
+          "line": 97,
+          "column": 5
+        },
+        {
+          "title": "E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1470,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:44.469Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "guidelines",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-12-หน้าเกณฑ์คัดกร-bb3a6-ัดสินและความแม่นยำ-readonly-mobile\\attachments\\guidelines-30e031690a3777661eed24ab6a6b8f87f950b59c.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-001ef08eca80f308940b",
+          "file": "site.spec.ts",
+          "line": 113,
+          "column": 5
+        },
+        {
+          "title": "E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง @readonly",
+          "ok": true,
+          "tags": [
+            "readonly"
+          ],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1596,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T14:28:44.818Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "evidence",
+                      "contentType": "image/png",
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-13-โพสต์ที่ทดสอบแ-ac57e-่น-AI-และคำตอบจริง-readonly-mobile\\attachments\\evidence-f2f8427ec3f25c4a8b927a1e882a2636e080a739.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-468235555f2103f5b2d4",
+          "file": "site.spec.ts",
+          "line": 121,
           "column": 5
         },
         {
@@ -845,31 +1107,31 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 6,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9416,
+                  "duration": 6704,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:26:58.007Z",
+                  "startTime": "2026-12-22T14:28:45.508Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "wizard-content",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/wizard-content-0fd9eef84b210f351faaf870a8368ff528e79bfa.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile\\attachments\\wizard-content-399d8831a3782eab3d7d725b8c0c20fa755b538b.png"
                     },
                     {
                       "name": "wizard-review",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/wizard-review-67e200727ae3be9b6b419029ce3d84dd878623b7.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile\\attachments\\wizard-review-06d6c970de77da05b87cfa7c11a43aa4d5078b29.png"
                     },
                     {
                       "name": "published",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile/attachments/published-e51b4f90bf93f67372b1be93115e8946070289d0.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-08-สมัคร-→-ยอมรับ-cc5cb-่านตัวช่วย-4-ขั้น-→-เผยแพร่-mobile\\attachments\\published-8040f896fe3efc4e739da017ef8fd39e9ae408ba.png"
                     }
                   ]
                 }
@@ -879,7 +1141,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-d4f52e91449ce3ce079d",
           "file": "site.spec.ts",
-          "line": 92,
+          "line": 129,
           "column": 5
         },
         {
@@ -895,21 +1157,21 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 7,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 6712,
+                  "duration": 6103,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:27:07.439Z",
+                  "startTime": "2026-12-22T14:28:45.962Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "pending-review",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-mobile/attachments/pending-review-bafa04b0c001eb01aee62c209a0db390509aa0ef.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-09-โพสต์ที่มีข้อมูลส่วนบุคคลถูกส่งให้ผู้ดูแลตรวจ-mobile\\attachments\\pending-review-93e1ad6735fbd969114ba44de1180da41d07ee54.png"
                     }
                   ]
                 }
@@ -919,7 +1181,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-9ee1474fc363e1985073",
           "file": "site.spec.ts",
-          "line": 113,
+          "line": 150,
           "column": 5
         },
         {
@@ -935,26 +1197,26 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
+                  "workerIndex": 5,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 6419,
+                  "duration": 5854,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-26T18:27:14.162Z",
+                  "startTime": "2026-12-22T14:28:46.427Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "rated-saved",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile/attachments/rated-saved-c06c965a97ba8cd9de965a7a8812f6e99d3eb7ff.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile\\attachments\\rated-saved-81264b6678fd7cd68d8ce5eaff2451ef1e92aa2a.png"
                     },
                     {
                       "name": "saved-list",
                       "contentType": "image/png",
-                      "path": "/home/claude/gh-thaiprompt/test-results/e2e/site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile/attachments/saved-list-06e62f9911372052bf85d8a1a2977fe45c3f77bd.png"
+                      "path": "D:\\PON\\Project007\\thaiprompt\\test-results\\e2e\\site-E2E-10-ให้ดาวและบันทึกโพสต์-แล้วเห็นในหน้าที่บันทึกไว้-mobile\\attachments\\saved-list-29928b5057fe691df5ff0e700b98cba18207592a.png"
                     }
                   ]
                 }
@@ -964,7 +1226,7 @@
           ],
           "id": "5c02723ad68c2a0d50c5-e9b89cdbd9fe2a49c6e6",
           "file": "site.spec.ts",
-          "line": 132,
+          "line": 169,
           "column": 5
         }
       ]
@@ -972,9 +1234,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-26T18:25:57.968Z",
-    "duration": 82738.142,
-    "expected": 20,
+    "startTime": "2026-12-22T14:28:23.124Z",
+    "duration": 29563.192000000003,
+    "expected": 26,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

@@ -17,11 +17,11 @@ export interface PostQuery {
 }
 
 /** ดึงรายการโพสต์แบบแบ่งหน้า (โหลดเพิ่มได้) และยกเลิกคำขอเก่าเมื่อเงื่อนไขเปลี่ยน */
-export function usePosts(query: PostQuery, opts: { enabled?: boolean; initial?: PostView[] } = {}) {
+export function usePosts(query: PostQuery, opts: { enabled?: boolean; initial?: PostView[]; initialCursor?: number | null } = {}) {
   const enabled = opts.enabled ?? true;
   const key = JSON.stringify(query);
   const [items, setItems] = useState<PostView[]>(opts.initial ?? []);
-  const [cursor, setCursor] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<number | null>(opts.initial ? (opts.initialCursor ?? null) : null);
   const [loading, setLoading] = useState(enabled && !opts.initial);
   const [error, setError] = useState<string | null>(null);
   const ctrl = useRef<AbortController | null>(null);
@@ -55,7 +55,7 @@ export function usePosts(query: PostQuery, opts: { enabled?: boolean; initial?: 
   useEffect(() => {
     if (!enabled) return;
     if (first.current) {
-      // มีข้อมูลจากเซิร์ฟเวอร์แล้ว ข้ามการโหลดรอบแรก แต่ยังต้องรู้ว่ามีหน้าถัดไปไหม
+      // มีข้อมูลจากเซิร์ฟเวอร์แสดงอยู่แล้ว โหลดเบื้องหลังเพื่อเติมข้อมูลเฉพาะผู้ใช้ (บันทึกไว้/ดาวของฉัน) — ถ้าพลาดก็ยังเห็นรายการเดิม
       first.current = false;
       void load(0, true);
       return;
