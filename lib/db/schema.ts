@@ -61,6 +61,7 @@ export const users = pgTable(
 );
 
 export type PostStatus = "published" | "pending" | "rejected" | "removed";
+/** extension = Skill ของ AI (คงชื่อเดิมในฐานข้อมูลไว้ ไม่ต้องย้ายข้อมูล) */
 export type PostType = "prompt" | "extension" | "ai";
 
 export interface ModerationReason {

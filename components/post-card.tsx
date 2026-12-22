@@ -75,7 +75,7 @@ export function PostCard({ post }: { post: PostView }) {
               <Stars rating={p.rating} />
               <span className="text-[12.5px] text-muted-foreground">
                 <b className="font-semibold text-foreground/80">{p.votes ? p.rating.toFixed(1) : "ยังไม่มีคะแนน"}</b>
-                {p.votes ? ` (${p.votes})` : ""} · คัดลอก {p.copies.toLocaleString()} ครั้ง
+                {p.votes ? ` (${p.votes})` : ""}{!isExt && ` · คัดลอก ${p.copies.toLocaleString()} ครั้ง`}
               </span>
             </div>
           ) : (

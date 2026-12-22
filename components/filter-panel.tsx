@@ -2,16 +2,16 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { CATEGORIES } from "@/lib/data";
+import { CATEGORIES, SKILL_LABEL } from "@/lib/data";
 import { useApp, type Sort, type Tab } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export const TYPES: [Tab, string, string][] = [
-  ["all", "Prompt และเคล็ดลับ", "ข้อความคำสั่งพร้อมใช้ และเทคนิคการใช้ AI"],
+  ["all", "ทุกชนิด", `Prompt ${SKILL_LABEL} และเคล็ดลับการใช้ AI`],
   ["prompt", "Prompt อย่างเดียว", "ข้อความคำสั่งที่คัดลอกไปวางใน AI ได้"],
   ["ai", "เคล็ดลับ AI", "เทคนิคการเขียน Prompt โดยทีมงาน"],
-  ["extension", "ส่วนเสริมเบราว์เซอร์", "โปรแกรมเสริม (Extension) ที่ติดตั้งใน Chrome หรือ Edge เพื่อใช้คู่กับ AI"],
+  ["extension", SKILL_LABEL, "แนะนำ Skill ที่ติดตั้งให้ AI ครั้งเดียว แล้ว AI เรียกใช้เองเมื่องานตรงกัน"],
 ];
 export const SORTS: [Sort, string][] = [
   ["popular", "คัดลอกมากที่สุด"],

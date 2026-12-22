@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
-import type { PostView } from "@/lib/data";
+import { SKILL_LABEL, type PostView } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { usePosts } from "@/lib/client/use-posts";
 import { professionById } from "@/lib/professions";
@@ -35,7 +35,7 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
   const typeLabel = TYPES.find(([k]) => k === tab)![1];
   const sortLabel = SORTS.find(([k]) => k === sort)![1];
   const searching = !!query || tags.length > 0;
-  const heading = searching ? "ผลการค้นหา" : prof ? `Prompt สำหรับ${prof.label}` : tab === "all" ? "Prompt แนะนำ" : typeLabel;
+  const heading = searching ? "ผลการค้นหา" : prof ? `Prompt สำหรับ${prof.label}` : tab === "all" ? `Prompt และ${SKILL_LABEL} แนะนำ` : typeLabel;
   const clearAll = () => {
     clearSearch();
     setProfession(null);

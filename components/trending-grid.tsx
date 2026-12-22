@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Copy, Crown, Flame, Medal, Plus, Star, type LucideIcon } from "lucide-react";
+import { Copy, Crown, Flame, Medal, Star, type LucideIcon } from "lucide-react";
 import type { PostView } from "@/lib/data";
 import { PROFESSIONS } from "@/lib/professions";
 import { useApp } from "@/lib/store";
@@ -41,9 +41,9 @@ const PODIUM: { label: string; Icon: LucideIcon; badge: string; frame: string; h
   },
 ];
 
-/** หน้า Trending แบบตารางภาพ: การ์ดใหญ่มีป้ายชื่อบนภาพ + อันดับ (แรงบันดาลใจจากแกลเลอรีเทมเพลต) */
-export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string }) {
-  const { openCompose, setProfession } = useApp();
+/** หน้า Trending แบบตารางภาพ: ทุกการ์ดขนาดเท่ากัน แถวละ 4 (มือถือแถวละ 2) อันดับ 1-3 เด่นด้วยกรอบสี */
+export function TrendingGrid({ items, sort, visualFirst }: { items: PostView[]; sort: string; visualFirst?: boolean }) {
+  const { setProfession } = useApp();
   return (
     <div>
       <div className="mb-5 text-center">
@@ -53,7 +53,9 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
           </span>
           วันนี้ใช้ Prompt อะไรดี?
         </h1>
-        <p className="mt-1 text-[15px] text-muted-foreground">คำนวณจากการคัดลอก บันทึก และให้คะแนนในช่วง 14 วัน — ของใหม่มีน้ำหนักมากกว่า</p>
+        <p className="mt-1 text-[15px] text-muted-foreground">{visualFirst
+            ? "ช่วงเปิดตัว จัดโพสต์ภาพขึ้นก่อน แล้วเรียงตามการคัดลอก บันทึก และคะแนนใน 14 วัน"
+            : "คำนวณจากการคัดลอก บันทึก และให้คะแนนในช่วง 14 วัน — ของใหม่มีน้ำหนักมากกว่า"}</p>
       </div>
 
       <nav aria-label="มุมมอง" className="mb-5 flex justify-center">
@@ -72,14 +74,6 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
       </nav>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <button
-          type="button"
-          onClick={openCompose}
-          className="group flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border bg-card/60 p-4 text-center transition-colors hover:border-primary/60 hover:bg-primary/5"
-        >
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-secondary transition-transform group-hover:scale-110"><Plus className="h-7 w-7 text-muted-foreground" /></span>
-          <span className="text-sm font-semibold text-muted-foreground">แบ่งปัน Prompt ของคุณ</span>
-        </button>
         {items.map((p, i) => {
           const meta = TYPE_META[p.type];
           const hot = sort === "trending";
@@ -89,13 +83,11 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
               key={p.id}
               href={`/post/${p.id}`}
               className={cn(
-                "group relative overflow-hidden rounded-3xl bg-secondary transition-shadow",
-                // อันดับ 1 การ์ดใหญ่: มือถือเต็มแถว, จอใหญ่กว้าง 2 ช่อง สูง 2 แถว
-                hot && i === 0 ? "order-first col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto" : "aspect-[4/5]",
+                "group relative aspect-[4/5] overflow-hidden rounded-3xl bg-secondary transition-shadow",
                 podium ? podium.frame : "ring-1 ring-border/50 hover:shadow-[0_18px_40px_-18px_hsl(var(--primary)/0.55)]",
               )}
             >
-              <PostCover post={p} tall={!(hot && i === 0)} className="transition-transform duration-500 group-hover:scale-105" />
+              <PostCover post={p} tall className="transition-transform duration-500 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
               {podium && <div className={cn("pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b to-transparent", podium.heat)} />}
               {podium ? (
@@ -111,17 +103,18 @@ export function TrendingGrid({ items, sort }: { items: PostView[]; sort: string 
               <span className={cn("absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white")}>
                 <meta.Icon className="h-3 w-3" /> {meta.label}
               </span>
-              <div className={cn("absolute inset-x-0 bottom-0 text-white", hot && i === 0 ? "p-4 sm:p-5" : "p-3.5")}>
+              <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
                 {podium && (
                   <p className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold text-amber-200">
                     <Flame className="h-3 w-3" /> {podium.label}
                   </p>
                 )}
-                <p className={cn("line-clamp-2 font-bold leading-snug drop-shadow", hot && i === 0 ? "text-[19px] sm:text-[22px]" : "text-[15px]")}>{p.title}</p>
+                <p className="line-clamp-2 text-[15px] font-bold leading-snug drop-shadow">{p.title}</p>
                 <p className="mt-1.5 flex items-center gap-3 text-[11.5px] text-white/75">
-                  <span className="inline-flex items-center gap-1"><Copy className="h-3 w-3" /> {p.copies.toLocaleString()}</span>
+                  {p.type !== "extension" && <span className="inline-flex items-center gap-1"><Copy className="h-3 w-3" /> {p.copies.toLocaleString()}</span>}
                   {p.votes > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-current text-yellow-300" /> {p.rating.toFixed(1)}</span>}
                   <span className="truncate">{p.ai}</span>
+                  {p.author.demo && <span className="shrink-0 rounded-full border border-dashed border-white/50 px-1.5 text-[10.5px]" title="บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง">จำลอง</span>}
                 </p>
               </div>
             </Link>

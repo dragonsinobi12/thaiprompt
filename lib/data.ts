@@ -103,6 +103,8 @@ export interface EthicsQ {
 
 export const TAGS_AI = ["ChatGPT", "Claude", "Gemini", "Midjourney", "Copilot", "DeepSeek", "Grok", "Stable Diffusion", "อื่น ๆ"];
 export const CATEGORIES = ["งาน/เอกสาร", "การตลาด", "เขียนโค้ด", "รูปภาพ", "การเรียน", "แปลภาษา", "วิดีโอ/คอนเทนต์", "ธุรกิจ"];
+/** ชื่อที่ผู้ใช้เห็นของโพสต์ชนิด extension: แนะนำ Agent Skill ที่ติดตั้งให้ AI (เปลี่ยนคำที่นี่ที่เดียว) */
+export const SKILL_LABEL = "สกิลเสริม AI";
 export const TITLE_MAX = 70;
 export const TITLE_WARN = 56;
 export const BODY_MAX = 6000;

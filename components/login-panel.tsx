@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check } from "lucide-react";
+import { SKILL_LABEL } from "@/lib/data";
 import { AnimatedGradient } from "@/components/ui/animated-gradient";
 import { Logo } from "@/components/logo";
 import { SocialButtons } from "@/components/social-buttons";
@@ -18,7 +19,7 @@ const ERRORS: Record<string, string> = {
   Configuration: "ยังตั้งค่าผู้ให้บริการไม่ครบ (ตรวจ NEXTAUTH_SECRET / OAuth keys)",
 };
 
-const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", "แบ่งปัน Prompt หรือส่วนเสริมที่คุณใช้", "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
+const PERKS = ["ให้คะแนนดาวและบันทึกโพสต์ที่ชอบ", `แบ่งปัน Prompt หรือ${SKILL_LABEL} ที่คุณใช้`, "สะสม XP เลื่อนเลเวล และรับรางวัล", "ไม่เก็บอีเมล ไม่เก็บรหัสผ่าน"];
 
 export function LoginPanel({ callbackUrl, error }: { callbackUrl: string; error?: string }) {
   const { data: session } = useSession();

@@ -7,7 +7,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-4 text-sm text-muted-foreground">
         <div className="flex items-center gap-3">
           <Logo className="scale-90" />
-          <span className="hidden sm:inline">เรียนรู้และแบ่งปันการเขียน Prompt ภาษาไทย</span>
+          <span className="hidden sm:inline">แหล่งเรียนรู้และรวม Prompt สำหรับคนไทย</span>
         </div>
         <nav aria-label="ลิงก์ท้ายเว็บ" className="flex flex-wrap gap-x-4 gap-y-1">
           <Link href="/practice" className="hover:text-foreground">โหมดฝึกซ้อม</Link>

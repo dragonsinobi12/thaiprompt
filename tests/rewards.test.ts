@@ -48,11 +48,11 @@ describe("validation", () => {
     expect(postInput.safeParse({ ...ok, category: "อื่น" }).success).toBe(false);
     expect(postInput.safeParse({ ...ok, professions: ["office", "student", "teacher", "hr"] }).success).toBe(false);
   });
-  it("requires https links for extensions", () => {
+  it("requires https links for AI skill posts", () => {
     const ext = { ...ok, type: "extension", pros: ["ดี"], steps: ["ติดตั้ง"], difficulty: 1 };
     expect(postInput.safeParse({ ...ext, link: "javascript:alert(1)" }).success).toBe(false);
     expect(postInput.safeParse({ ...ext, link: "http://a.com" }).success).toBe(false);
-    expect(postInput.safeParse({ ...ext, link: "https://chromewebstore.google.com/detail/x" }).success).toBe(true);
+    expect(postInput.safeParse({ ...ext, link: "https://github.com/anthropics/skills" }).success).toBe(true);
   });
   it("validates handles", () => {
     expect(profileInput.safeParse({ handle: "Pon_007" }).success).toBe(true);

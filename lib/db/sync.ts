@@ -4,10 +4,10 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import type { DB } from "./index";
 import { posts, rewards, users } from "./schema";
-import { SEED_POSTS, SEED_REWARDS } from "../../scripts/seed-data";
+import { RETIRED_POST_IDS, SEED_POSTS, SEED_REWARDS } from "../../scripts/seed-data";
 import { DEMO_POSTS } from "../demo/data";
 
 export const SYSTEM_KEY = "system:thaiprompt";
@@ -86,6 +86,14 @@ export async function syncOfficialContent(db: DB, opts: { log?: (s: string) => v
       .returning({ inserted: sql<boolean>`(xmax = 0)` });
     if (r[0]?.inserted) created++;
   }
+
+  // จำกัดเฉพาะโพสต์ของบัญชีทางการ จะไม่แตะโพสต์ของผู้ใช้
+  const retired = await db
+    .update(posts)
+    .set({ status: "removed" })
+    .where(and(inArray(posts.id, RETIRED_POST_IDS), eq(posts.authorId, sys.id), ne(posts.status, "removed")))
+    .returning({ id: posts.id });
+  if (retired.length) log(`retired official posts: ${retired.map((r) => r.id).join(", ")}`);
 
   for (const rw of SEED_REWARDS) {
     await db

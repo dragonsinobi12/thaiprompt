@@ -45,6 +45,9 @@ export function sameVersion(body: string, sentPrompt: string) {
   return true;
 }
 
+/** โพสต์ทางการที่คำตอบเป็นข้อความ (รูปประกอบคือภาพคำตอบ ไม่ใช่ภาพที่ AI สร้าง) */
+export const textResultIds = () => [...load().keys()];
+
 export function testedWith(id: string, body: string): TestedWith | null {
   const r = load().get(id);
   return r && sameVersion(body, r.prompt!) ? { model: r.model!, at: r.createdAt! } : null;

@@ -63,12 +63,14 @@
 | `p21.webp` | ChatGPT | สวนสาธารณะ 16:30-17:30 · กล้องมิเรอร์เลส + เลนส์ 50mm · ลุคธรรมชาติ |
 | `p22.webp` | ChatGPT | ตำแหน่ง: Customer Success · ทักษะ: การสื่อสาร การแก้ปัญหา |
 
-## C. Extension และ AI Insight
+## C. สกิลเสริม AI และ AI Insight
 
 | ไฟล์ | สิ่งที่ต้องแคป |
 |---|---|
-| `e1.webp` | หน้าจอ Claude in Chrome ขณะเปิดแผงด้านข้างสรุปหน้าเว็บ |
-| `e2.webp` | หน้าจอ Grammarly ขีดเส้นใต้คำผิดในช่องพิมพ์อีเมล |
+| `k1.webp`–`k4.webp` | ไฟล์ที่ได้จริงจาก Skill (Word, PowerPoint, Excel, PDF) |
+| `k5.webp` | หน้าจอ Claude ขณะใช้ skill-creator ถามรายละเอียดของงาน |
+| `k6.webp` | หน้า Skills ใน ChatGPT |
+| `k7.webp` | หน้าจอ Gemini CLI หลังสั่ง `/skills list` |
 | `a1.webp` | (ไม่บังคับ) ภาพเปรียบเทียบคำตอบ 2 แบบ "ไม่ระบุรูปแบบ" vs "ระบุเป็นตาราง" |
 | `a2.webp` | (ไม่บังคับ) แคปหน้าจอที่ AI ถามกลับ 3 คำถามก่อนตอบ |
 

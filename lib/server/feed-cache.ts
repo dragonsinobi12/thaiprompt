@@ -13,7 +13,7 @@ import { listPosts, personalize } from "./posts";
  * - โพสต์ใหม่/แก้ไข/ลบ/อนุมัติ จะล้างแคชทันที (invalidatePosts)
  */
 
-const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v3"], {
+const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v4"], {
   revalidate: 30,
   tags: [POSTS_TAG],
 });

@@ -5,26 +5,30 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Mode = "system" | "light" | "dark";
-const NEXT: Record<Mode, Mode> = { system: "light", light: "dark", dark: "system" };
+const NEXT: Record<Mode, Mode> = { dark: "light", light: "system", system: "dark" };
 const LABEL: Record<Mode, string> = { system: "ตามระบบ", light: "โหมดกลางวัน", dark: "โหมดกลางคืน" };
 
 function apply(mode: Mode) {
   const sys = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const d = document.documentElement;
-  d.classList.toggle("dark", mode === "dark" || (mode === "system" && sys));
+  const dark = mode === "dark" || (mode === "system" && sys);
+  d.classList.toggle("dark", dark);
   d.dataset.theme = mode;
+  // สีแถบเบราว์เซอร์บนมือถือให้ตรงกับธีมที่ใช้อยู่
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#050505" : "#f4f8f6");
 }
 
-/** สลับธีม 3 แบบ: ตามระบบ → กลางวัน → กลางคืน */
+/** สลับธีม 3 แบบ: กลางคืน (ค่าเริ่มต้น) → กลางวัน → ตามระบบ */
 export function ThemeToggle() {
-  const [mode, setMode] = useState<Mode>("system");
+  const [mode, setMode] = useState<Mode>("dark");
 
   useEffect(() => {
-    const m = (document.documentElement.dataset.theme as Mode) || "system";
+    const m = (document.documentElement.dataset.theme as Mode) || "dark";
     setMode(m);
+    apply(m);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      if ((document.documentElement.dataset.theme || "system") === "system") apply("system");
+      if (document.documentElement.dataset.theme === "system") apply("system");
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);

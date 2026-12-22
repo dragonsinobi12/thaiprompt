@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, Clock, ImagePlus, Loader2, Minus, Plus, Puzzle, ShieldCheck, Sparkles, Wand2, X } from "lucide-react";
-import { CATEGORIES, TAGS_AI, TITLE_MAX, TITLE_WARN, type PostView } from "@/lib/data";
+import { SKILL_LABEL, CATEGORIES, TAGS_AI, TITLE_MAX, TITLE_WARN, type PostView } from "@/lib/data";
 import type { ModerationResult } from "@/lib/db/schema";
 import { PROFESSIONS } from "@/lib/professions";
 import { evaluateRubric, GENERIC_RUBRIC } from "@/lib/practice";
@@ -291,7 +291,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
               <div className="grid gap-3 sm:grid-cols-2">
                 {([
                   ["prompt", Sparkles, "Prompt", "ข้อความคำสั่งที่คนอื่นคัดลอกไปใช้กับ AI ได้ทันที"],
-                  ["extension", Puzzle, "ส่วนเสริม", "แนะนำส่วนเสริมของเบราว์เซอร์ (Extension) พร้อมวิธีติดตั้งแบบย่อ"],
+                  ["extension", Puzzle, SKILL_LABEL, "แนะนำ Skill ที่ติดตั้งให้ AI เช่น Claude หรือ ChatGPT พร้อมวิธีติดตั้ง"],
                   ...(isAdmin ? [["ai", Bot, "เคล็ดลับ AI", "เทคนิคการใช้ AI (เฉพาะผู้ดูแล)"] as const] : []),
                 ] as const).map(([k, Icon, l, desc]) => (
                   <button
@@ -343,7 +343,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
               )}
               <div>
                 <label htmlFor="cTitle" className="mb-1.5 block text-sm font-semibold">ชื่อโพสต์ <span className="ml-1 text-xs font-normal text-muted-foreground">สั้น กระชับ บอกว่าใช้ทำอะไร</span></label>
-                <input id="cTitle" className={field} value={d.title} maxLength={TITLE_MAX} onChange={(e) => set("title", e.target.value)} placeholder={d.type === "extension" ? "เช่น ส่วนเสริมสรุปหน้าเว็บด้วย AI" : "เช่น สรุปรายงานประชุมเป็นหัวข้อย่อย"} />
+                <input id="cTitle" className={field} value={d.title} maxLength={TITLE_MAX} onChange={(e) => set("title", e.target.value)} placeholder={d.type === "extension" ? "เช่น Skill สร้างสไลด์ PowerPoint ใน Claude" : "เช่น สรุปรายงานประชุมเป็นหัวข้อย่อย"} />
                 <div className={cn("mt-1 flex justify-between text-xs", d.title.length >= TITLE_MAX ? "font-semibold text-destructive" : d.title.length >= TITLE_WARN ? "text-primary" : "text-muted-foreground")}>
                   <span>{d.title.length >= TITLE_WARN ? "ใกล้ถึงความยาวสูงสุด ชื่อยาวจะถูกตัดบนการ์ด" : ""}</span>
                   <span>{d.title.length}/{TITLE_MAX}</span>
@@ -352,7 +352,7 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
 
               <div>
                 <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
-                  <label htmlFor="cBody" className="text-sm font-semibold">{d.type === "extension" ? "ส่วนเสริมนี้ช่วยอะไร" : d.type === "ai" ? "เนื้อหาเทคนิค" : "เนื้อหา Prompt"}</label>
+                  <label htmlFor="cBody" className="text-sm font-semibold">{d.type === "extension" ? "Skill นี้ช่วยอะไร" : d.type === "ai" ? "เนื้อหาเทคนิค" : "เนื้อหา Prompt"}</label>
                   <span className="text-xs text-muted-foreground">{d.body.length.toLocaleString()} ตัวอักษร</span>
                 </div>
                 {d.type === "prompt" && (
@@ -370,19 +370,20 @@ export function CreateWizard({ isAdmin, existing }: { isAdmin: boolean; existing
                   className={cn(field, "min-h-[200px] resize-y font-mono text-[14px] leading-7")}
                   value={d.body}
                   onChange={(e) => set("body", e.target.value)}
-                  placeholder={d.type === "extension" ? "อธิบายว่าส่วนเสริมนี้แก้ปัญหาอะไร เหมาะกับใคร" : "คุณคือ...\n\nช่วย...\n\nตอบเป็น...\nห้าม..."}
+                  placeholder={d.type === "extension" ? "อธิบายว่า Skill นี้ทำให้ AI ทำอะไรได้ เหมาะกับใคร และสั่งใช้อย่างไร" : "คุณคือ...\n\nช่วย...\n\nตอบเป็น...\nห้าม..."}
                 />
               </div>
 
               {d.type === "extension" && (
                 <>
                   <div>
-                    <label htmlFor="cLink" className="mb-1.5 block text-sm font-semibold">ลิงก์ดาวน์โหลดอย่างเป็นทางการ <span className="ml-1 text-xs font-normal text-muted-foreground">https:// เท่านั้น เช่น Chrome Web Store</span></label>
-                    <input id="cLink" inputMode="url" className={field} value={d.link} onChange={(e) => set("link", e.target.value.trim())} placeholder="https://chromewebstore.google.com/detail/..." />
+                    <label htmlFor="cLink" className="mb-1.5 block text-sm font-semibold">ลิงก์ Skill หรือคู่มือทางการ <span className="ml-1 text-xs font-normal text-muted-foreground">https:// เท่านั้น ลิงก์จากแหล่งอื่นจะให้ผู้ดูแลตรวจก่อน</span></label>
+                    <input id="cLink" inputMode="url" className={field} value={d.link} onChange={(e) => set("link", e.target.value.trim())} placeholder="https://github.com/anthropics/skills/..." />
+                    <p className="mt-1.5 text-xs text-muted-foreground">Skill อาจมีโค้ดที่ AI สั่งรันได้ เปิดอ่านไฟล์ SKILL.md และเช็กผู้พัฒนาก่อนแนะนำให้คนอื่นติดตั้ง</p>
                   </div>
-                  <ListEditor label="ข้อดี" hint="ไม่เกิน 3 ข้อ" max={3} items={d.pros} onChange={(v) => set("pros", v)} placeholder="เช่น ใช้ฟรี ไม่ต้องสมัคร" />
-                  <ListEditor label="ข้อจำกัดที่ควรรู้" hint="ไม่บังคับ" max={3} items={d.cons} onChange={(v) => set("cons", v)} placeholder="เช่น ใช้ได้เฉพาะ Chrome" />
-                  <ListEditor label="ขั้นตอนติดตั้ง" hint="เรียงตามลำดับ" max={8} numbered items={d.steps} onChange={(v) => set("steps", v)} placeholder="เช่น เปิด Chrome Web Store" />
+                  <ListEditor label="ข้อดี" hint="ไม่เกิน 3 ข้อ" max={3} items={d.pros} onChange={(v) => set("pros", v)} placeholder="เช่น ได้ไฟล์ที่เปิดแก้ต่อได้ทันที" />
+                  <ListEditor label="ข้อจำกัดที่ควรรู้" hint="ไม่บังคับ" max={3} items={d.cons} onChange={(v) => set("cons", v)} placeholder="เช่น ใช้ได้เฉพาะบางแพ็กเกจ" />
+                  <ListEditor label="ขั้นตอนติดตั้ง" hint="เรียงตามลำดับ" max={8} numbered items={d.steps} onChange={(v) => set("steps", v)} placeholder="เช่น เปิดหน้า Skills แล้วกด Add" />
                   <div>
                     <span className="mb-1.5 block text-sm font-semibold">ความยากของการติดตั้ง</span>
                     <div className="flex flex-wrap gap-2">

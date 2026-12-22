@@ -15,6 +15,7 @@ import {
   Rocket,
   Scale,
   School,
+  Shapes,
   Stethoscope,
   Store,
   Users,
@@ -43,6 +44,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Scale,
   Landmark,
   Camera,
+  Shapes,
 };
 
 /** ไอคอนอาชีพแบบกระเบื้องนูน (ใช้รูปจริงถ้ามีใน lib/profession-images.ts) */

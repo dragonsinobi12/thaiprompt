@@ -1,5 +1,5 @@
 import { Bot, Puzzle, Sparkles, type LucideIcon } from "lucide-react";
-import type { PostType } from "@/lib/data";
+import { SKILL_LABEL, type PostType } from "@/lib/data";
 
 export const TYPE_META: Record<
   PostType,
@@ -13,7 +13,7 @@ export const TYPE_META: Record<
     border: "border-l-type-prompt",
   },
   extension: {
-    label: "ส่วนเสริม",
+    label: SKILL_LABEL,
     Icon: Puzzle,
     text: "text-type-ext",
     bg: "bg-type-ext/12",

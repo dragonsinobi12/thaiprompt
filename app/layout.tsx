@@ -11,24 +11,21 @@ import { Toaster } from "@/components/toaster";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")),
-  title: { default: "ThaiPrompt — เรียนรู้และแบ่งปันการเขียน Prompt ภาษาไทย", template: "%s · ThaiPrompt" },
-  description: "ฝึกเขียน Prompt ภาษาไทยพร้อมตัวตรวจองค์ประกอบ และค้นหา Prompt ตามอาชีพที่มีผลทดสอบกับ AI จริงให้ดู",
-  openGraph: { title: "ThaiPrompt", description: "เรียนรู้และแบ่งปันการเขียน Prompt ภาษาไทย", locale: "th_TH", type: "website" },
+  title: { default: "ThaiPrompt — แหล่งเรียนรู้และรวม Prompt สำหรับคนไทย", template: "%s · ThaiPrompt" },
+  description: "ค้นหา Prompt ภาษาไทยตามอาชีพ ฝึกเขียนเองทีละโจทย์พร้อมตัวช่วยแนะนำ และดูผลทดสอบกับ AI จริง",
+  openGraph: { title: "ThaiPrompt", description: "แหล่งเรียนรู้และรวม Prompt สำหรับคนไทย", locale: "th_TH", type: "website" },
 };
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#050505" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f8f6" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#050505",
+  colorScheme: "dark light",
 };
 
-// กันหน้าจอกะพริบ: ตั้งธีมก่อน hydrate — "system" (ค่าเริ่มต้น) ตามการตั้งค่าเครื่อง, หรือ "light" / "dark" ที่ผู้ใช้เลือก
-const themeScript = `(function(){var d=document.documentElement,t="system";try{t=localStorage.getItem("tp-theme")||"system"}catch(e){}var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;d.classList.toggle("dark",t==="dark"||(t==="system"&&m));d.dataset.theme=t})()`;
+// กันหน้าจอกะพริบ: ตั้งธีมก่อน hydrate — ค่าเริ่มต้นคือโทนมืด ถ้าผู้ใช้เคยเลือก "light" / "dark" / "system" ไว้จะใช้ค่านั้น
+const themeScript = `(function(){var d=document.documentElement,t="dark";try{t=localStorage.getItem("tp-theme")||"dark"}catch(e){}var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;d.classList.toggle("dark",t==="dark"||(t==="system"&&m));d.dataset.theme=t})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" suppressHydrationWarning>
+    <html lang="th" className="dark" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/anuphan-thai-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

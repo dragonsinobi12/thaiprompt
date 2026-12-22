@@ -3,7 +3,7 @@
  * ใช้ Knowledge Base ใน kb.ts + ตัวตรวจข้อมูลส่วนบุคคล (PII) ตามรูปแบบข้อมูลของไทย
  */
 import type { ModerationReason } from "@/lib/db/schema";
-import { PII_POLICY, POLICIES, TRUSTED_LINK_HOSTS } from "./kb";
+import { PII_POLICY, POLICIES, TRUSTED_GITHUB_OWNERS, TRUSTED_LINK_HOSTS } from "./kb";
 
 const ZERO_WIDTH = /[​-‍⁠﻿]/g;
 
@@ -128,12 +128,15 @@ export function checkLink(link: string | null | undefined): ModerationReason | n
     return { source: "rule", code: "link_insecure", label: "ลิงก์ต้องขึ้นต้นด้วย https://", severity: "block" };
   }
   const host = u.hostname.toLowerCase();
-  const trusted = TRUSTED_LINK_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  const trusted =
+    host === "github.com"
+      ? TRUSTED_GITHUB_OWNERS.includes(u.pathname.split("/")[1]?.toLowerCase() ?? "")
+      : TRUSTED_LINK_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
   if (!trusted) {
     return {
       source: "rule",
       code: "link_untrusted",
-      label: "ลิงก์ไม่ได้อยู่ในรายชื่อแหล่งดาวน์โหลดทางการ — รอผู้ดูแลตรวจสอบ",
+      label: "ลิงก์ไม่ได้อยู่ในรายชื่อแหล่งทางการ — รอผู้ดูแลตรวจสอบ",
       severity: "review",
       excerpt: host,
     };

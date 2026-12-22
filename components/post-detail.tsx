@@ -252,13 +252,16 @@ export function PostDetail({ initial, isAdmin, evidence }: { initial: PostView; 
 
           <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {p.type !== "ai" && (<><Stat v={p.votes ? p.rating.toFixed(1) : "–"} l="คะแนนเฉลี่ย" /><Stat v={p.votes} l="คนให้คะแนน" /></>)}
-            <Stat v={p.copies.toLocaleString()} l="ครั้งที่คัดลอก" />
+            {!isExt && <Stat v={p.copies.toLocaleString()} l="ครั้งที่คัดลอก" />}
             <Stat v={comments?.length ?? p.commentCount} l="ความคิดเห็น" />
           </div>
 
           {isExt ? (
             <>
-              <p className="mb-5 text-[15px] text-muted-foreground">{p.body}</p>
+              <p className="mb-4 whitespace-pre-line text-[15px] leading-7">{p.body}</p>
+              <p className="mb-5 rounded-2xl bg-type-ext/10 px-4 py-3 text-[13.5px] text-muted-foreground">
+                <b className="text-foreground">Skill คืออะไร</b> ชุดคำสั่งและไฟล์ประกอบที่ติดตั้งให้ AI ครั้งเดียว จากนั้น AI จะเรียกใช้เองเมื่องานตรงกับ Skill โดยไม่ต้องวาง Prompt ซ้ำ
+              </p>
               <h3 className="mb-2 text-[15px] font-semibold">ข้อดีโดยสรุป</h3>
               <ul className="mb-5 space-y-1.5 text-[14.5px]">{p.pros.map((x) => <li key={x} className="flex gap-2"><span className="text-type-prompt">✓</span>{x}</li>)}</ul>
               {!!p.cons.length && (<>
@@ -278,11 +281,11 @@ export function PostDetail({ initial, isAdmin, evidence }: { initial: PostView; 
               </div>
               {p.link && (
                 <a href={p.link} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-b from-primary to-primary/80 px-5 text-sm font-semibold text-primary-foreground btn-glow">
-                  ไปหน้าดาวน์โหลดอย่างเป็นทางการ <ExternalLink className="h-4 w-4" />
+                  เปิดหน้า Skill หรือคู่มือทางการ <ExternalLink className="h-4 w-4" />
                 </a>
               )}
               <p className="mt-3 text-[12.5px] text-muted-foreground">
-                ลิงก์ปลายทาง: <span className="font-mono">{p.link ? new URL(p.link).hostname : "-"}</span> — ThaiPrompt เป็นผู้รวบรวมคำแนะนำ ไม่ใช่ผู้เผยแพร่ส่วนเสริม โปรดตรวจสอบผู้พัฒนาก่อนติดตั้งทุกครั้ง
+                ลิงก์ปลายทาง: <span className="font-mono">{p.link ? new URL(p.link).hostname : "-"}</span> — ThaiPrompt เป็นผู้รวบรวมคำแนะนำ ไม่ใช่ผู้พัฒนา Skill บาง Skill มีโค้ดที่ AI สั่งรันได้ โปรดอ่านไฟล์และตรวจสอบผู้พัฒนาก่อนติดตั้งทุกครั้ง
               </p>
             </>
           ) : (

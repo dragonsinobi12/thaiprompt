@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ilike, inArray, lt, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, lt, ne, or, sql, type SQL, isNotNull, notInArray } from "drizzle-orm";
 import { cache } from "react";
 import { getDb, type DB } from "@/lib/db";
 import {
@@ -22,7 +22,7 @@ import { isQualityPost, levelFor } from "@/lib/rewards";
 import { moderate, summarize } from "@/lib/moderation";
 import type { ListQuery, PostInput } from "@/lib/validation";
 import { randomId } from "./crypto";
-import { testedWith } from "./evidence";
+import { testedWith, textResultIds } from "./evidence";
 import { ApiError, bad, forbidden, notFound } from "./http";
 import { hit } from "./ratelimit";
 import { awardXp } from "./xp";
@@ -126,7 +126,27 @@ async function decorate(db: DB, rows: Row[], viewer?: Viewer | null): Promise<Po
   return rows.map((r) => toView(r, { bookmarked: bm.has(r.id), myRating: my.get(r.id) ?? 0, viewer }));
 }
 
-export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{ items: PostView[]; nextCursor: number | null; authorIds?: (string | null)[] }> {
+/** จำนวนสมาชิกจริงที่ใช้งานใน 14 วัน ซึ่งถือว่าพอให้อันดับมาแรงสะท้อนการใช้งานจริง */
+export const LAUNCH_MEMBERS = 100;
+
+/** ช่วงเปิดตัว = สมาชิกจริงที่ใช้งานล่าสุดยังไม่ถึงเกณฑ์ (ไม่นับบัญชีจำลองและบัญชีทางการ) */
+export async function isLaunchPhase(): Promise<boolean> {
+  const db = await getDb();
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(users)
+    .where(and(sql`${users.provider} not in ('seed', 'system', 'demo')`, sql`${users.lastSeenAt} > now() - interval '14 days'`));
+  return n < LAUNCH_MEMBERS;
+}
+
+/** โพสต์สร้างภาพที่มีรูปผลลัพธ์จริง (ไม่รวม Prompt ในหมวดรูปภาพที่ AI ตอบเป็นข้อความ) */
+const isVisual = () => {
+  const ok = and(eq(posts.type, "prompt"), eq(posts.category, "รูปภาพ"), isNotNull(posts.imageUrl), notInArray(posts.id, ["-", ...textResultIds()]));
+  return sql`(case when ${ok} then 1 else 0 end)`;
+};
+
+/** visualFirst: จัดโพสต์ภาพขึ้นก่อนแล้วจึงเรียงตาม sort — เปลี่ยนเฉพาะลำดับ ไม่แก้ยอดใด ๆ */
+export async function listPosts(q: ListQuery, viewer?: Viewer | null, opts: { visualFirst?: boolean } = {}): Promise<{ items: PostView[]; nextCursor: number | null; authorIds?: (string | null)[] }> {
   const db = await getDb();
   const where: SQL[] = [];
   let ownView = false;
@@ -140,9 +160,7 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{
   // เจ้าของโปรไฟล์เห็นโพสต์ที่รอตรวจ/ถูกปฏิเสธของตัวเองด้วย คนอื่นเห็นเฉพาะที่เผยแพร่
   where.push(ownView ? ne(posts.status, "removed") : eq(posts.status, "published"));
 
-  if (q.tab === "all") {
-    if (!q.author && !q.saved) where.push(ne(posts.type, "extension"));
-  } else where.push(eq(posts.type, q.tab));
+  if (q.tab !== "all") where.push(eq(posts.type, q.tab));
 
   if (q.cat) where.push(eq(posts.category, q.cat));
   if (q.profession) where.push(sql`${q.profession} = any(${posts.professions})`);
@@ -177,7 +195,7 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null): Promise<{
   }
   const rows = (await base
     .where(and(...where))
-    .orderBy(...order, desc(posts.id))
+    .orderBy(...(opts.visualFirst ? [desc(isVisual())] : []), ...order, desc(posts.id))
     .limit(q.limit + 1)
     .offset(q.cursor)) as Row[];
 

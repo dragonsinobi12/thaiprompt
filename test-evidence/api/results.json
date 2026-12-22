@@ -1,14 +1,14 @@
 {
   "summary": {
-    "base": "http://localhost:3132",
+    "base": "http://localhost:3151",
     "readonly": false,
-    "startedAt": "2026-12-22T14:29:42.396Z",
+    "startedAt": "2026-12-22T16:29:10.961Z",
     "total": 58,
     "pass": 58,
     "fail": 0,
     "skip": 0,
     "medianMs": 7,
-    "p95Ms": 22
+    "p95Ms": 23
   },
   "results": [
     {
@@ -41,7 +41,7 @@
       "title": "Security headers ครบบนหน้าแรก",
       "request": "GET /",
       "status": 200,
-      "ms": 74,
+      "ms": 30,
       "checks": [
         {
           "name": "HTTP 200",
@@ -77,7 +77,7 @@
       "title": "ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ",
       "request": "GET /api/posts?sort=popular&limit=12",
       "status": 200,
-      "ms": 154,
+      "ms": 46,
       "checks": [
         {
           "name": "HTTP 200",
@@ -92,7 +92,7 @@
           "ok": true
         }
       ],
-      "response": "{\"items\":[{\"id\":\"p2\",\"type\":\"prompt\",\"title\":\"ปรับสำนวนอีเมลให้สุภาพแต่ไม่แข็งทื่อ\",\"body\":\"ช่วยตรวจคำผิดและปรับสำนวนอีเมลต่อไปนี้ให้สุภาพ เป็นทางการ แต่ยังคงคว…",
+      "response": "{\"items\":[{\"id\":\"p9\",\"type\":\"prompt\",\"title\":\"ติวเตอร์ถามกลับ ช่วยทบทวนก่อนสอบ\",\"body\":\"คุณคือติวเตอร์ที่ใช้วิธีถาม-ตอบแบบโสเครตีส\\n\\nฉันกำลังทบทวนวิชา [ชื่อวิช…",
       "result": "PASS"
     },
     {
@@ -101,7 +101,7 @@
       "title": "เรียงตามใหม่ล่าสุด",
       "request": "GET /api/posts?sort=new&limit=5",
       "status": 200,
-      "ms": 13,
+      "ms": 8,
       "checks": [
         {
           "name": "HTTP 200",
@@ -112,7 +112,7 @@
           "ok": true
         }
       ],
-      "response": "{\"items\":[{\"id\":\"k3tnjhmahs\",\"type\":\"prompt\",\"title\":\"ร่างข้อความติดต่อลูกค้า 702460\",\"body\":\"คุณคือแอดมินร้าน ช่วยร่างข้อความถึงลูกค้า โทรกลับที่ 0812345678 ห้…",
+      "response": "{\"items\":[{\"id\":\"a2\",\"type\":\"ai\",\"title\":\"รวมวิธีเขียน Prompt ให้ AI ถามกลับก่อนตอบ\",\"body\":\"เมื่องานมีรายละเอียดที่ AI เดาไม่ได้ การให้ AI ถามกลับก่อนช่วยลดการ…",
       "result": "PASS"
     },
     {
@@ -121,14 +121,14 @@
       "title": "เรียงตามคะแนน",
       "request": "GET /api/posts?sort=rating",
       "status": 200,
-      "ms": 11,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 200",
           "ok": true
         }
       ],
-      "response": "{\"items\":[{\"id\":\"p1\",\"type\":\"prompt\",\"title\":\"สรุปเอกสารยาวให้อ่านง่ายใน 5 บรรทัด\",\"body\":\"คุณคือผู้ช่วยสรุปเอกสารมืออาชีพ\\n\\nช่วยสรุปเนื้อหาต่อไปนี้ให้เหลือ 5 …",
+      "response": "{\"items\":[{\"id\":\"p9\",\"type\":\"prompt\",\"title\":\"ติวเตอร์ถามกลับ ช่วยทบทวนก่อนสอบ\",\"body\":\"คุณคือติวเตอร์ที่ใช้วิธีถาม-ตอบแบบโสเครตีส\\n\\nฉันกำลังทบทวนวิชา [ชื่อวิช…",
       "result": "PASS"
     },
     {
@@ -137,7 +137,7 @@
       "title": "ค้นหาภาษาไทย 'สรุป'",
       "request": "GET /api/posts?q=สรุป",
       "status": 200,
-      "ms": 12,
+      "ms": 10,
       "checks": [
         {
           "name": "HTTP 200",
@@ -148,7 +148,7 @@
           "ok": true
         }
       ],
-      "response": "{\"items\":[{\"id\":\"p1\",\"type\":\"prompt\",\"title\":\"สรุปเอกสารยาวให้อ่านง่ายใน 5 บรรทัด\",\"body\":\"คุณคือผู้ช่วยสรุปเอกสารมืออาชีพ\\n\\nช่วยสรุปเนื้อหาต่อไปนี้ให้เหลือ 5 …",
+      "response": "{\"items\":[{\"id\":\"p9\",\"type\":\"prompt\",\"title\":\"ติวเตอร์ถามกลับ ช่วยทบทวนก่อนสอบ\",\"body\":\"คุณคือติวเตอร์ที่ใช้วิธีถาม-ตอบแบบโสเครตีส\\n\\nฉันกำลังทบทวนวิชา [ชื่อวิช…",
       "result": "PASS"
     },
     {
@@ -173,7 +173,7 @@
       "title": "แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก",
       "request": "GET /api/posts?cursor=…",
       "status": 200,
-      "ms": 10,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200",
@@ -184,16 +184,16 @@
           "ok": true
         }
       ],
-      "response": "{\"items\":[{\"id\":\"p46\",\"type\":\"prompt\",\"title\":\"สคริปต์คลิป TikTok Shop 45 วินาที ไม่อวดอ้างเกินจริง\",\"body\":\"คุณคือครีเอเตอร์ที่ทำคลิปขายของบน TikTok Shop ให้ร้…",
+      "response": "{\"items\":[{\"id\":\"k3\",\"type\":\"extension\",\"title\":\"Skill Excel — ให้ Claude สร้างและจัดการตาราง .xlsx\",\"body\":\"Skill ทางการของ Claude สำหรับสร้างและจัดการไฟล์ Exc…",
       "result": "PASS"
     },
     {
       "id": "READ-07",
       "group": "อ่านข้อมูล",
       "title": "รายละเอียดโพสต์",
-      "request": "GET /api/posts/p2",
+      "request": "GET /api/posts/p9",
       "status": 200,
-      "ms": 10,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 200",
@@ -204,7 +204,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"p2\",\"type\":\"prompt\",\"title\":\"ปรับสำนวนอีเมลให้สุภาพแต่ไม่แข็งทื่อ\",\"body\":\"ช่วยตรวจคำผิดและปรับสำนวนอีเมลต่อไปนี้ให้สุภาพ เป็นทางการ แต่ยังคงความเป็นกันเ…",
+      "response": "{\"id\":\"p9\",\"type\":\"prompt\",\"title\":\"ติวเตอร์ถามกลับ ช่วยทบทวนก่อนสอบ\",\"body\":\"คุณคือติวเตอร์ที่ใช้วิธีถาม-ตอบแบบโสเครตีส\\n\\nฉันกำลังทบทวนวิชา [ชื่อวิชา] เรื่อง …",
       "result": "PASS"
     },
     {
@@ -233,7 +233,7 @@
       "title": "ความคิดเห็นของโพสต์",
       "request": "GET /api/posts/:id/comments",
       "status": 200,
-      "ms": 9,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 200",
@@ -277,7 +277,7 @@
       "title": "โปรไฟล์สาธารณะ @thaiprompt",
       "request": "GET /api/users/thaiprompt",
       "status": 200,
-      "ms": 16,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200",
@@ -288,7 +288,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"3d162557-a292-4e44-80e3-30408fcdee9f\",\"name\":\"ทีม ThaiPrompt\",\"handle\":\"thaiprompt\",\"image\":null,\"bio\":\"บัญชีทางการ รวม Prompt คัดสรรและเทคนิคประจำสัปดาห…",
+      "response": "{\"id\":\"ae918c4d-4f04-4cd7-96c3-37e82404fea7\",\"name\":\"ทีม ThaiPrompt\",\"handle\":\"thaiprompt\",\"image\":null,\"bio\":\"บัญชีทางการ รวม Prompt คัดสรรและเทคนิคประจำสัปดาห…",
       "result": "PASS"
     },
     {
@@ -313,7 +313,7 @@
       "title": "รายการรางวัล",
       "request": "GET /api/rewards",
       "status": 200,
-      "ms": 7,
+      "ms": 6,
       "checks": [
         {
           "name": "HTTP 200",
@@ -369,7 +369,7 @@
       "title": "cursor ติดลบ → 400",
       "request": "GET /api/posts?cursor=-5",
       "status": 400,
-      "ms": 3,
+      "ms": 5,
       "checks": [
         {
           "name": "HTTP 400",
@@ -385,7 +385,7 @@
       "title": "คำค้นแบบ SQL injection ไม่ทำให้ระบบผิดพลาด",
       "request": "GET /api/posts?q=' OR 1=1; DROP TABLE posts; --",
       "status": 200,
-      "ms": 5,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200",
@@ -405,7 +405,7 @@
       "title": "รูปที่ไม่มีอยู่ → 404",
       "request": "GET /api/images/nope…",
       "status": 404,
-      "ms": 10,
+      "ms": 20,
       "checks": [
         {
           "name": "HTTP 404",
@@ -521,7 +521,7 @@
       "title": "เรียกงาน Cron โดยไม่มีรหัส → 401",
       "request": "GET /api/cron/maintenance (รหัสผิด)",
       "status": 401,
-      "ms": 5,
+      "ms": 4,
       "checks": [
         {
           "name": "HTTP 401",
@@ -537,7 +537,7 @@
       "title": "Bootstrap ผู้ดูแลโดยไม่ล็อกอิน → 401",
       "request": "POST /api/admin/bootstrap (guest)",
       "status": 401,
-      "ms": 8,
+      "ms": 6,
       "checks": [
         {
           "name": "HTTP 401",
@@ -572,7 +572,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"e0870df4-4bb8-477a-9de6-0b345d33f995\",\"name\":\"apitest-781517\",\"handle\":\"uvwkfqww\",\"image\":null,\"bio\":null,\"profession\":null,\"provider\":\"demo\",\"frame\":nul…",
+      "response": "{\"id\":\"3b5aefd2-2690-44ff-a709-742a33e2357d\",\"name\":\"apitest-950318\",\"handle\":\"uu5hzude\",\"image\":null,\"bio\":null,\"profession\":null,\"provider\":\"demo\",\"frame\":nul…",
       "result": "PASS"
     },
     {
@@ -601,14 +601,14 @@
       "title": "ยอมรับเงื่อนไขและตั้งอาชีพ",
       "request": "PATCH /api/me {acceptTerms:true}",
       "status": 200,
-      "ms": 15,
+      "ms": 12,
       "checks": [
         {
           "name": "HTTP 200",
           "ok": true
         }
       ],
-      "response": "{\"id\":\"e0870df4-4bb8-477a-9de6-0b345d33f995\",\"name\":\"apitest-781517\",\"handle\":\"uvwkfqww\",\"image\":null,\"bio\":null,\"profession\":\"office\",\"provider\":\"demo\",\"frame\"…",
+      "response": "{\"id\":\"3b5aefd2-2690-44ff-a709-742a33e2357d\",\"name\":\"apitest-950318\",\"handle\":\"uu5hzude\",\"image\":null,\"bio\":null,\"profession\":\"office\",\"provider\":\"demo\",\"frame\"…",
       "result": "PASS"
     },
     {
@@ -617,7 +617,7 @@
       "title": "สร้างโพสต์ปกติ → เผยแพร่ทันที",
       "request": "POST /api/posts",
       "status": 201,
-      "ms": 22,
+      "ms": 23,
       "checks": [
         {
           "name": "HTTP 201",
@@ -632,7 +632,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"vuxz6b3d9e\",\"status\":\"published\",\"moderation\":{\"decision\":\"allow\",\"reasons\":[],\"ai\":null,\"checkedAt\":\"2026-12-22T14:29:42.094Z\"}}",
+      "response": "{\"id\":\"nfytpen2gt\",\"status\":\"published\",\"moderation\":{\"decision\":\"allow\",\"reasons\":[],\"ai\":null,\"checkedAt\":\"2026-12-22T16:29:10.711Z\"}}",
       "result": "PASS"
     },
     {
@@ -641,7 +641,7 @@
       "title": "ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่",
       "request": "POST /api/posts (ซ้ำ)",
       "status": 201,
-      "ms": 6,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 201",
@@ -656,7 +656,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"vuxz6b3d9e\",\"status\":\"published\",\"moderation\":{\"ai\":null,\"reasons\":[],\"decision\":\"allow\",\"checkedAt\":\"2026-12-22T14:29:42.094Z\"},\"duplicate\":true}",
+      "response": "{\"id\":\"nfytpen2gt\",\"status\":\"published\",\"moderation\":{\"ai\":null,\"reasons\":[],\"decision\":\"allow\",\"checkedAt\":\"2026-12-22T16:29:10.711Z\"},\"duplicate\":true}",
       "result": "PASS"
     },
     {
@@ -665,7 +665,7 @@
       "title": "โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ",
       "request": "POST /api/posts (มีเบอร์โทร)",
       "status": 201,
-      "ms": 12,
+      "ms": 8,
       "checks": [
         {
           "name": "HTTP 201",
@@ -680,7 +680,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"w79248d3kd\",\"status\":\"pending\",\"moderation\":{\"decision\":\"review\",\"reasons\":[{\"source\":\"rule\",\"code\":\"pii\",\"label\":\"ข้อมูลส่วนบุคคล: เบอร์โทรศัพท์\",\"sever…",
+      "response": "{\"id\":\"t3wkke5v2d\",\"status\":\"pending\",\"moderation\":{\"decision\":\"review\",\"reasons\":[{\"source\":\"rule\",\"code\":\"pii\",\"label\":\"ข้อมูลส่วนบุคคล: เบอร์โทรศัพท์\",\"sever…",
       "result": "PASS"
     },
     {
@@ -689,7 +689,7 @@
       "title": "โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก",
       "request": "POST /api/posts (โฆษณาพนัน)",
       "status": 422,
-      "ms": 8,
+      "ms": 6,
       "checks": [
         {
           "name": "HTTP 422",
@@ -713,7 +713,7 @@
       "title": "ชื่อโพสต์สั้นเกิน → 400 พร้อมระบุช่อง",
       "request": "POST /api/posts {title:'ก'}",
       "status": 400,
-      "ms": 11,
+      "ms": 5,
       "checks": [
         {
           "name": "HTTP 400",
@@ -733,7 +733,7 @@
       "title": "โพสต์เกิน 5 ครั้งใน 10 นาที → 429",
       "request": "POST /api/posts (ครั้งที่ 6)",
       "status": 429,
-      "ms": 6,
+      "ms": 4,
       "checks": [
         {
           "name": "HTTP 429",
@@ -753,7 +753,7 @@
       "title": "body ใหญ่เกิน 64 KB → 413",
       "request": "PATCH /api/me (70 KB)",
       "status": 413,
-      "ms": 10,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 413",
@@ -769,7 +769,7 @@
       "title": "JSON ผิดรูปแบบ → 400",
       "request": "PATCH /api/me '{not json'",
       "status": 400,
-      "ms": 5,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 400",
@@ -785,7 +785,7 @@
       "title": "ให้ 5 ดาวโพสต์ของคนอื่น",
       "request": "POST /api/posts/p1/rate {stars:5}",
       "status": 200,
-      "ms": 21,
+      "ms": 13,
       "checks": [
         {
           "name": "HTTP 200",
@@ -821,7 +821,7 @@
       "title": "ให้ดาวโพสต์ตัวเองไม่ได้ → 400",
       "request": "POST /api/posts/:myPost/rate",
       "status": 400,
-      "ms": 7,
+      "ms": 6,
       "checks": [
         {
           "name": "HTTP 400",
@@ -837,7 +837,7 @@
       "title": "บันทึก/ยกเลิกบันทึก (toggle)",
       "request": "POST /api/posts/p1/bookmark ×2",
       "status": 200,
-      "ms": 7,
+      "ms": 8,
       "checks": [
         {
           "name": "HTTP 200",
@@ -885,14 +885,14 @@
       "title": "แสดงความคิดเห็น",
       "request": "POST /api/posts/p1/comments",
       "status": 201,
-      "ms": 12,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 201",
           "ok": true
         }
       ],
-      "response": "{\"id\":\"07cdaca3-2f93-453d-9ec8-4bfc2cd250fc\",\"status\":\"published\"}",
+      "response": "{\"id\":\"bcff474f-4539-4809-b519-4dd1059a3397\",\"status\":\"published\"}",
       "result": "PASS"
     },
     {
@@ -912,7 +912,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"b3ec8072-1cbc-41a4-8dee-4d745042a93c\",\"status\":\"pending\"}",
+      "response": "{\"id\":\"15f97f8f-d831-480a-ae56-ef0a50c47ee6\",\"status\":\"pending\"}",
       "result": "PASS"
     },
     {
@@ -921,7 +921,7 @@
       "title": "รายงานโพสต์",
       "request": "POST /api/posts/p3/report",
       "status": 200,
-      "ms": 12,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200/201",
@@ -937,7 +937,7 @@
       "title": "ติดตามผู้ใช้",
       "request": "POST /api/users/thaiprompt/follow",
       "status": 200,
-      "ms": 10,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200",
@@ -957,7 +957,7 @@
       "title": "โหมดฝึก: ตรวจคะแนนที่เซิร์ฟเวอร์",
       "request": "POST /api/practice",
       "status": 200,
-      "ms": 10,
+      "ms": 9,
       "checks": [
         {
           "name": "HTTP 200",
@@ -977,7 +977,7 @@
       "title": "อัปโหลดรูป PNG จริง",
       "request": "POST /api/upload (PNG 1×1)",
       "status": 201,
-      "ms": 6,
+      "ms": 5,
       "checks": [
         {
           "name": "HTTP 201",
@@ -988,7 +988,7 @@
           "ok": true
         }
       ],
-      "response": "{\"id\":\"x7nsngx93ex7xk6e\",\"url\":\"/api/images/x7nsngx93ex7xk6e\",\"review\":false}",
+      "response": "{\"id\":\"hmyjuv4izsdtw5un\",\"url\":\"/api/images/hmyjuv4izsdtw5un\",\"review\":false}",
       "result": "PASS"
     },
     {
@@ -997,7 +997,7 @@
       "title": "อัปโหลดไฟล์ปลอมนามสกุลรูป → 400",
       "request": "POST /api/upload (SVG ปลอม)",
       "status": 400,
-      "ms": 4,
+      "ms": 5,
       "checks": [
         {
           "name": "HTTP 400",
@@ -1013,7 +1013,7 @@
       "title": "ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403",
       "request": "GET /api/admin/queue (user)",
       "status": 403,
-      "ms": 4,
+      "ms": 3,
       "checks": [
         {
           "name": "HTTP 403",
@@ -1029,7 +1029,7 @@
       "title": "รายงานข้อผิดพลาดจากเบราว์เซอร์",
       "request": "POST /api/client-errors",
       "status": 202,
-      "ms": 11,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 202",
@@ -1049,7 +1049,7 @@
       "title": "คิวตรวจมีโพสต์ที่ติด PII",
       "request": "GET /api/admin/queue (admin)",
       "status": 200,
-      "ms": 16,
+      "ms": 11,
       "checks": [
         {
           "name": "HTTP 200",
@@ -1069,7 +1069,7 @@
       "title": "อนุมัติโพสต์ → เผยแพร่",
       "request": "POST /api/admin/posts/:id {approve}",
       "status": 200,
-      "ms": 11,
+      "ms": 10,
       "checks": [
         {
           "name": "HTTP 200",
@@ -1089,7 +1089,7 @@
       "title": "ระบบแจ้งเตือนข้อผิดพลาดเห็นรายการจาก USR-24",
       "request": "GET /api/admin/errors",
       "status": 200,
-      "ms": 7,
+      "ms": 6,
       "checks": [
         {
           "name": "HTTP 200",
@@ -1109,7 +1109,7 @@
       "title": "รันงานบำรุงรักษาเอง",
       "request": "POST /api/admin/maintenance",
       "status": 200,
-      "ms": 10,
+      "ms": 7,
       "checks": [
         {
           "name": "HTTP 200",

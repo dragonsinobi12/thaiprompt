@@ -79,13 +79,13 @@ export function Hero() {
 
       <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-4 pb-8 pt-8 md:pt-10 lg:grid-cols-[1.1fr_1fr] lg:pb-10">
         <div className="text-foreground dark:text-white">
-          <h1 className="font-display text-[clamp(30px,4.6vw,50px)] font-bold leading-[1.15] tracking-tight">
-            <span className="text-gradient">เขียน Prompt ให้เป็น</span>
+          <h1 className="font-display text-[clamp(28px,4.2vw,46px)] font-bold leading-[1.2] tracking-tight">
+            <span className="text-gradient">แหล่งเรียนรู้และรวม Prompt</span>
             <br />
-            ไม่ใช่แค่คัดลอกไปวาง
+            สำหรับคนไทย
           </h1>
           <p className="mt-3.5 max-w-xl text-[16px] leading-relaxed text-foreground/75 dark:text-white/75">
-            ฝึกเขียนคำสั่ง AI ภาษาไทยทีละโจทย์ พร้อมตัวตรวจที่บอกว่ายังขาดอะไร หรือเริ่มจาก Prompt ตามอาชีพของคุณ
+            ค้นหา Prompt ภาษาไทยที่เข้ากับอาชีพของคุณ แล้วค่อย ๆ ฝึกเขียนเองทีละโจทย์ มีตัวช่วยแนะนำทุกขั้น
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link href="/practice" className={buttonVariants({ size: "lg" })}>

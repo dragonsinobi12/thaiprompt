@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Ban, Check, Eye } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Prose } from "@/components/prose";
-import { PII_POLICY, POLICIES, TRUSTED_LINK_HOSTS } from "@/lib/moderation/kb";
+import { SKILL_LABEL } from "@/lib/data";
+import { PII_POLICY, POLICIES, TRUSTED_GITHUB_OWNERS, TRUSTED_LINK_HOSTS } from "@/lib/moderation/kb";
 import { TERMS_UPDATED_TH } from "@/lib/terms";
 import { decide, openAIModerationEnabled } from "@/lib/moderation";
 import { checkRules } from "@/lib/moderation/rules";
@@ -75,8 +76,8 @@ export default function GuidelinesPage() {
             </section>
           ))}
         </div>
-        <h2>ลิงก์ส่วนเสริม</h2>
-        <p>ลิงก์ต้องเป็น https:// และมาจากแหล่งทางการ เช่น {TRUSTED_LINK_HOSTS.slice(0, 5).join(", ")} ลิงก์จากเว็บอื่นหรือลิงก์ย่อจะถูกส่งให้ผู้ดูแลตรวจก่อน</p>
+        <h2>ลิงก์{SKILL_LABEL}</h2>
+        <p>ลิงก์ต้องเป็น https:// และมาจากแหล่งทางการ เช่น {TRUSTED_LINK_HOSTS.slice(0, 5).join(", ")} สำหรับ GitHub เผยแพร่ทันทีเฉพาะบัญชีของผู้พัฒนา AI ({TRUSTED_GITHUB_OWNERS.join(", ")}) ลิงก์จากบัญชีอื่น เว็บอื่น หรือลิงก์ย่อจะถูกส่งให้ผู้ดูแลตรวจก่อน เพราะ Skill อาจมีโค้ดที่ AI สั่งรันได้</p>
         <h2>หากพบเนื้อหาไม่เหมาะสม</h2>
         <p>กดไอคอนธงบนหน้าโพสต์เพื่อรายงาน ผู้ดูแลจะตรวจสอบ และผู้รายงานที่ถูกต้องจะได้รับ XP</p>
         <p className="rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">ข้อมูลกฎหมายในหน้านี้ใช้เป็นแนวทางในการคัดกรอง ไม่ใช่คำแนะนำทางกฎหมาย</p>

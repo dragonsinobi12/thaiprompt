@@ -63,11 +63,19 @@ describe("knowledge-base rules", () => {
 
 describe("links", () => {
   it("requires https and flags unknown hosts", () => {
-    expect(checkLink("http://chromewebstore.google.com/x")?.severity).toBe("block");
+    expect(checkLink("http://claude.com/x")?.severity).toBe("block");
     expect(checkLink("javascript:alert(1)")?.severity).toBe("block");
     expect(checkLink("https://evil.example/x")?.severity).toBe("review");
-    expect(checkLink("https://chromewebstore.google.com/detail/abc")).toBeNull();
-    expect(checkLink("https://chromewebstore.google.com.evil.io/detail")?.severity).toBe("review");
+    expect(checkLink("https://support.claude.com/en/articles/1")).toBeNull();
+    expect(checkLink("https://help.openai.com/en/articles/1")).toBeNull();
+    expect(checkLink("https://claude.com.evil.io/skills")?.severity).toBe("review");
+  });
+  it("trusts GitHub skills only from the AI developers' own accounts", () => {
+    expect(checkLink("https://github.com/anthropics/skills/tree/main/skills/pdf")).toBeNull();
+    expect(checkLink("https://github.com/Anthropics/skills")).toBeNull();
+    for (const u of ["https://github.com/someone/skills", "https://github.com/anthropics-fake/skills", "https://github.com/", "https://raw.github.com/anthropics/skills", "https://github.com//anthropics/skills"]) {
+      expect(checkLink(u)?.severity, u).toBe("review");
+    }
   });
 });
 

@@ -2,7 +2,7 @@
  * ทดสอบสิ่งที่ปรับปรุงหลังได้รับความเห็นจากแบบสอบถามและผู้ทรงคุณวุฒิ (ธ.ค. 2569)
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { createPglite, setDbForTests, type DB } from "@/lib/db";
 import { syncOfficialContent } from "@/lib/db/sync";
 import { posts, users, xpEvents } from "@/lib/db/schema";
@@ -10,6 +10,7 @@ import { ETHICS, PRACTICE_TASKS } from "@/lib/data";
 import { evaluateRubric, GENERIC_RUBRIC } from "@/lib/practice";
 import { PROFESSIONS } from "@/lib/professions";
 import { isQualityPost, XP_RULES } from "@/lib/rewards";
+import { postInput } from "@/lib/validation";
 import { SEED_POSTS } from "@/scripts/seed-data";
 import { ICONS } from "@/components/profession-icon";
 
@@ -119,9 +120,66 @@ describe("professions", () => {
   it("covers the professions requested in the survey and every profession has content and an icon", () => {
     const ids = PROFESSIONS.map((p) => p.id);
     expect(ids).toEqual(expect.arrayContaining(["legal", "government"]));
+    // คนที่อาชีพไม่เข้ากลุ่มหลักต้องมีหมวดของตัวเอง อยู่ท้ายรายการ และมี Prompt ให้ใช้จริง
+    expect(PROFESSIONS.at(-1)).toMatchObject({ id: "other", label: "อาชีพอื่นๆ" });
+    expect(SEED_POSTS.filter((s) => s.type === "prompt" && s.professions.includes("other")).length).toBeGreaterThanOrEqual(3);
     for (const p of PROFESSIONS) {
       expect(ICONS[p.icon], p.icon).toBeDefined();
       expect(SEED_POSTS.some((s) => s.professions.includes(p.id)), p.id).toBe(true);
     }
+  });
+});
+
+describe("AI skill posts", () => {
+  it("official skill posts pass the same validation as member posts", () => {
+    const skills = SEED_POSTS.filter((p) => p.type === "extension");
+    expect(skills.length).toBeGreaterThanOrEqual(5);
+    for (const p of skills) {
+      const r = postInput.safeParse(p);
+      expect(r.success ? null : r.error.issues, p.id).toBeNull();
+      expect(`${p.title} ${p.body}`, p.id).toMatch(/skill/i);
+    }
+  });
+  it("shows skills in the main feed, and under their own type", async () => {
+    const { listPosts } = await import("@/lib/server/posts");
+    const all = await listPosts({ tab: "all", profession: "other", sort: "popular", cursor: 0, limit: 30 });
+    expect(all.items.map((p) => p.id)).toEqual(expect.arrayContaining(["p49", "k5"]));
+    // หน้าแรกยังนำด้วย Prompt แม้ยังไม่มีใครคัดลอกเลย
+    const home = await listPosts({ tab: "all", sort: "popular", cursor: 0, limit: 30 });
+    expect(home.items.every((p) => p.type === "prompt")).toBe(true);
+    const only = await listPosts({ tab: "extension", sort: "popular", cursor: 0, limit: 30 });
+    expect(only.items.every((p) => p.type === "extension")).toBe(true);
+  });
+  it("hides retired browser add-ons but never a member's post", async () => {
+    const [sys] = await db.select({ id: posts.authorId }).from(posts).where(eq(posts.id, "p1"));
+    const old = { type: "extension" as const, title: "ส่วนเสริมเดิม", body: "ส่วนเสริมของเบราว์เซอร์", category: "งาน/เอกสาร", aiTag: "Claude", professions: ["office"], status: "published" as const };
+    await db.insert(posts).values([{ ...old, id: "e1", authorId: sys.id }, { ...old, id: "e2", authorId: null }]);
+    await syncOfficialContent(db);
+    const status = async (id: string) => (await db.select({ s: posts.status }).from(posts).where(eq(posts.id, id)))[0].s;
+    expect(await status("e1")).toBe("removed");
+    expect(await status("e2")).toBe("published");
+    await db.delete(posts).where(inArray(posts.id, ["e1", "e2"]));
+  });
+});
+
+describe("launch-phase trending", () => {
+  it("puts image posts first without touching any counter, and stops once enough real members are active", async () => {
+    const { isLaunchPhase, LAUNCH_MEMBERS, listPosts } = await import("@/lib/server/posts");
+    const q = { tab: "all" as const, sort: "trending" as const, cursor: 0, limit: 30 };
+    const copies = async () => (await db.select({ id: posts.id, c: posts.copyCount }).from(posts)).map((x) => `${x.id}:${x.c}`).sort();
+    const before = await copies();
+    expect(await isLaunchPhase()).toBe(true);
+    const items = (await listPosts(q, null, { visualFirst: true })).items;
+    const visual = items.map((p) => p.cat === "รูปภาพ" && !!p.image && !p.tested);
+    expect(visual[0]).toBe(true);
+    expect(visual.lastIndexOf(true)).toBeLessThan(visual.indexOf(false));
+    expect(await copies()).toEqual(before);
+
+    const member = (provider: string, i: number) => ({ accountKey: `${provider}:launch${i}`, provider, name: `m${i}`, handle: `${provider}_launch${i}` });
+    // บัญชีจำลองไม่นับเป็นสมาชิกจริง
+    await db.insert(users).values(Array.from({ length: LAUNCH_MEMBERS }, (_, i) => member("seed", i)));
+    expect(await isLaunchPhase()).toBe(true);
+    await db.insert(users).values(Array.from({ length: LAUNCH_MEMBERS }, (_, i) => member("google", i)));
+    expect(await isLaunchPhase()).toBe(false);
   });
 });

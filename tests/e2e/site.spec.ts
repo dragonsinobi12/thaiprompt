@@ -14,6 +14,8 @@ test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม�
   const errors = watchConsole(page);
   const t0 = Date.now();
   await page.goto("/");
+  // เปิดครั้งแรกต้องเป็นโทนมืด แม้เครื่องตั้งโทนสว่างไว้ (Playwright จำลองเครื่องโทนสว่าง)
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("link", { name: /ThaiPrompt — หน้าแรก/ }).first()).toBeVisible();
   const cards = page.locator('a[href^="/post/"]');
   await expect(cards.first()).toBeVisible();
@@ -65,7 +67,17 @@ test("E2E-03 เปิดโพสต์ คัดลอก Prompt และด�
 test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @readonly", async ({ page }, info) => {
   await page.goto("/trending");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("วันนี้ใช้ Prompt อะไรดี");
-  await expect(page.locator('a[href^="/post/"]').first()).toBeVisible();
+  const cards = page.locator('a[href^="/post/"]');
+  await expect(cards.first()).toBeVisible();
+  // ทุกอันดับขนาดเท่ากัน อันดับ 1-4 อยู่แถวเดียวกันบนคอม และไม่มีกล่องชวนโพสต์คั่น
+  const boxes = await Promise.all([0, 1, 2, 3, 4].map((i) => cards.nth(i).boundingBox()));
+  for (const b of boxes) expect(Math.abs(b!.width - boxes[0]!.width) + Math.abs(b!.height - boxes[0]!.height)).toBeLessThan(2);
+  if (info.project.name === "desktop") {
+    for (const b of boxes.slice(0, 4)) expect(Math.abs(b!.y - boxes[0]!.y)).toBeLessThan(2);
+    expect(boxes[4]!.y).toBeGreaterThan(boxes[0]!.y + 50);
+  }
+  for (const n of [1, 2, 3]) await expect(page.getByText(`มาแรงอันดับ ${n}`).last()).toBeVisible();
+  await expect(page.getByText("แบ่งปัน Prompt ของคุณ")).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await evidence(page, info, "trending");
 });
@@ -106,8 +118,34 @@ test("E2E-11 ค้นหาตามอาชีพ แล้วเปิดต
   await page.getByRole("button", { name: "ดูผลลัพธ์" }).click();
   await expect(page.getByRole("button", { name: "เลิกกรอง งาน/เอกสาร" })).toBeVisible();
   await page.getByRole("button", { name: "ล้างทั้งหมด" }).first().click();
-  await expect(page.getByRole("heading", { name: "Prompt แนะนำ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prompt และสกิลเสริม AI แนะนำ" })).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+test("E2E-15 เปลี่ยนเป็นโทนสว่างแล้วระบบจำไว้ @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^ธีม: โหมดกลางคืน/ }).first().click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await expect(page.getByRole("button", { name: /^ธีม: โหมดกลางวัน/ }).first()).toBeVisible();
+  await evidence(page, info, "light-theme");
+});
+
+test("E2E-14 เลือกอาชีพอื่นๆ แล้วเปิดโพสต์สกิลเสริม AI เห็นวิธีติดตั้ง @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  await page.locator('section[aria-labelledby="prof-h"]').getByRole("button", { name: "อาชีพอื่นๆ" }).click();
+  await expect(page.getByRole("heading", { name: "Prompt สำหรับอาชีพอื่นๆ" })).toBeVisible();
+  await expect(page.locator('#feed a[href="/post/p49"]').first()).toBeVisible();
+  await page.getByRole("button", { name: /ตัวกรองเพิ่มเติม/ }).click();
+  await page.getByRole("radio", { name: "สกิลเสริม AI" }).click();
+  await page.getByRole("button", { name: "ดูผลลัพธ์" }).click();
+  await evidence(page, info, "other-profession-skill");
+  await page.locator('#feed a[href="/post/k5"]').first().click();
+  await expect(page.getByRole("heading", { name: "วิธีติดตั้งแบบง่าย" })).toBeVisible();
+  await expect(page.getByText("Skill คืออะไร")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await evidence(page, info, "skill-post");
 });
 
 test("E2E-12 หน้าเกณฑ์คัดกรองแสดงตัวอย่างผลตัดสินและความแม่นยำ @readonly", async ({ page }, info) => {

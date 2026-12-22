@@ -176,26 +176,25 @@ export const POLICIES: Policy[] = [
   },
 ];
 
-/** เว็บไซต์ที่อนุญาตให้ใส่เป็นลิงก์ดาวน์โหลด Extension ได้ทันที (นอกนั้นส่งให้ผู้ดูแลตรวจ) */
+/** เว็บทางการที่ใส่เป็นลิงก์ของสกิลเสริม AI ได้ทันที (นอกนั้นส่งให้ผู้ดูแลตรวจ) */
 export const TRUSTED_LINK_HOSTS = [
-  "chromewebstore.google.com",
-  "chrome.google.com",
-  "microsoftedge.microsoft.com",
-  "addons.mozilla.org",
-  "apps.apple.com",
-  "play.google.com",
-  "github.com",
-  "marketplace.visualstudio.com",
-  "support.claude.com",
+  "claude.com",
   "claude.ai",
   "openai.com",
   "chatgpt.com",
+  "geminicli.com",
   "gemini.google.com",
   "support.google.com",
+  "agentskills.io",
+  "anthropic.com",
   "microsoft.com",
-  "copilot.microsoft.com",
-  "grammarly.com",
 ];
+
+/**
+ * GitHub เปิดให้ใครก็อัปโหลด Skill ได้ และ Skill มีโค้ดที่ AI สั่งรันได้
+ * จึงเชื่อถือเฉพาะบัญชีของผู้พัฒนา AI และผู้ดูแลมาตรฐาน Agent Skills
+ */
+export const TRUSTED_GITHUB_OWNERS = ["anthropics", "openai", "google-gemini", "agentskills"];
 
 export const PII_POLICY = {
   code: "pii",
