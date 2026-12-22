@@ -78,6 +78,8 @@ test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @re
   }
   for (const n of [1, 2, 3]) await expect(page.getByText(`มาแรงอันดับ ${n}`).last()).toBeVisible();
   await expect(page.getByText("แบ่งปัน Prompt ของคุณ")).toHaveCount(0);
+  // ชื่อ AI บนการ์ดต้องอ่านได้เต็ม ไม่ถูกตัดเป็น "Chat…"
+  expect(await cards.locator("span.truncate").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([]);
   await expectNoHorizontalScroll(page);
   await evidence(page, info, "trending");
 });

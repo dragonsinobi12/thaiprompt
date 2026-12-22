@@ -94,14 +94,15 @@ export function TrendingGrid({ items, sort, visualFirst }: { items: PostView[]; 
                 <span className={cn("absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-3 font-display text-[13px] font-bold shadow-lg", podium.badge)}>
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-white/45"><podium.Icon className="h-4 w-4" /></span>
                   #{i + 1}
-                  <Flame className={cn("h-3.5 w-3.5", i === 0 && "animate-flicker")} aria-hidden />
+                  <Flame className={cn("hidden h-3.5 w-3.5 sm:block", i === 0 && "animate-flicker")} aria-hidden />
                   <span className="sr-only">{podium.label}</span>
                 </span>
               ) : (
                 hot && <span className="absolute left-3 top-3 grid h-7 min-w-7 place-items-center rounded-full bg-black/60 px-1.5 font-display text-[12px] font-bold text-white">#{i + 1}</span>
               )}
-              <span className={cn("absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white")}>
-                <meta.Icon className="h-3 w-3" /> {meta.label}
+              <span className="absolute right-3 top-3 flex flex-col items-end gap-1 text-[10.5px] font-bold text-white">
+                <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5"><meta.Icon className="hidden h-3 w-3 sm:block" /> {meta.label}</span>
+                {p.author.demo && <span className="rounded-full border border-dashed border-white/60 bg-black/55 px-2 py-px" title="บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง">จำลอง</span>}
               </span>
               <div className="absolute inset-x-0 bottom-0 p-3.5 text-white">
                 {podium && (
@@ -110,11 +111,10 @@ export function TrendingGrid({ items, sort, visualFirst }: { items: PostView[]; 
                   </p>
                 )}
                 <p className="line-clamp-2 text-[15px] font-bold leading-snug drop-shadow">{p.title}</p>
-                <p className="mt-1.5 flex items-center gap-3 text-[11.5px] text-white/75">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-white/75 sm:gap-x-3">
                   {p.type !== "extension" && <span className="inline-flex items-center gap-1"><Copy className="h-3 w-3" /> {p.copies.toLocaleString()}</span>}
                   {p.votes > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-current text-yellow-300" /> {p.rating.toFixed(1)}</span>}
-                  <span className="truncate">{p.ai}</span>
-                  {p.author.demo && <span className="shrink-0 rounded-full border border-dashed border-white/50 px-1.5 text-[10.5px]" title="บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง">จำลอง</span>}
+                  <span className="max-w-full truncate">{p.ai}</span>
                 </p>
               </div>
             </Link>
