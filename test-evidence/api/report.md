@@ -1,70 +1,70 @@
 # ผลการทดสอบ API
 
 - เป้าหมาย: http://localhost:3151
-- เวลา: 23/12/2569 00:04:13
+- เวลา: 23/12/2569 00:16:41
 - ผล: **ผ่าน 58** · ไม่ผ่าน 0 · ข้าม 0 จาก 58 กรณี
-- เวลาตอบสนอง: มัธยฐาน 10 ms · p95 37 ms
+- เวลาตอบสนอง: มัธยฐาน 10 ms · p95 33 ms
 
 | รหัส | กลุ่ม | กรณีทดสอบ | คำขอ | HTTP | ms | ผล |
 |---|---|---|---|---|---|---|
-| SYS-01 | ระบบ | Health check: ฐานข้อมูลตอบสนอง | GET /api/health | 200 | 7 | ✅ ผ่าน |
-| SYS-02 | ระบบ | Security headers ครบบนหน้าแรก | GET / | 200 | 37 | ✅ ผ่าน |
-| READ-01 | อ่านข้อมูล | ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ | GET /api/posts?sort=popular&limit=12 | 200 | 61 | ✅ ผ่าน |
-| READ-02 | อ่านข้อมูล | เรียงตามใหม่ล่าสุด | GET /api/posts?sort=new&limit=5 | 200 | 8 | ✅ ผ่าน |
-| READ-03 | อ่านข้อมูล | เรียงตามคะแนน | GET /api/posts?sort=rating | 200 | 8 | ✅ ผ่าน |
-| READ-04 | อ่านข้อมูล | ค้นหาภาษาไทย 'สรุป' | GET /api/posts?q=สรุป | 200 | 13 | ✅ ผ่าน |
-| READ-05 | อ่านข้อมูล | กรองตามอาชีพ (ครู) | GET /api/posts?profession=teacher | 200 | 12 | ✅ ผ่าน |
-| READ-06 | อ่านข้อมูล | แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก | GET /api/posts?cursor=… | 200 | 10 | ✅ ผ่าน |
-| READ-07 | อ่านข้อมูล | รายละเอียดโพสต์ | GET /api/posts/p9 | 200 | 13 | ✅ ผ่าน |
-| READ-08 | อ่านข้อมูล | โพสต์ที่ไม่มีอยู่ → 404 | GET /api/posts/not-exist-zz | 404 | 5 | ✅ ผ่าน |
+| SYS-01 | ระบบ | Health check: ฐานข้อมูลตอบสนอง | GET /api/health | 200 | 8 | ✅ ผ่าน |
+| SYS-02 | ระบบ | Security headers ครบบนหน้าแรก | GET / | 200 | 33 | ✅ ผ่าน |
+| READ-01 | อ่านข้อมูล | ฟีดหน้าแรก (ยอดนิยม) คืนโพสต์ไม่เกิน 12 รายการ | GET /api/posts?sort=popular&limit=12 | 200 | 65 | ✅ ผ่าน |
+| READ-02 | อ่านข้อมูล | เรียงตามใหม่ล่าสุด | GET /api/posts?sort=new&limit=5 | 200 | 9 | ✅ ผ่าน |
+| READ-03 | อ่านข้อมูล | เรียงตามคะแนน | GET /api/posts?sort=rating | 200 | 9 | ✅ ผ่าน |
+| READ-04 | อ่านข้อมูล | ค้นหาภาษาไทย 'สรุป' | GET /api/posts?q=สรุป | 200 | 15 | ✅ ผ่าน |
+| READ-05 | อ่านข้อมูล | กรองตามอาชีพ (ครู) | GET /api/posts?profession=teacher | 200 | 10 | ✅ ผ่าน |
+| READ-06 | อ่านข้อมูล | แบ่งหน้า: หน้าที่ 2 ไม่ซ้ำหน้าแรก | GET /api/posts?cursor=… | 200 | 18 | ✅ ผ่าน |
+| READ-07 | อ่านข้อมูล | รายละเอียดโพสต์ | GET /api/posts/p9 | 200 | 11 | ✅ ผ่าน |
+| READ-08 | อ่านข้อมูล | โพสต์ที่ไม่มีอยู่ → 404 | GET /api/posts/not-exist-zz | 404 | 4 | ✅ ผ่าน |
 | READ-09 | อ่านข้อมูล | ความคิดเห็นของโพสต์ | GET /api/posts/:id/comments | 200 | 10 | ✅ ผ่าน |
-| READ-10 | อ่านข้อมูล | อันดับรายสัปดาห์และตลอดกาล | GET /api/leaderboard?period=week\|all | 200 | 6 | ✅ ผ่าน |
-| READ-11 | อ่านข้อมูล | โปรไฟล์สาธารณะ @thaiprompt | GET /api/users/thaiprompt | 200 | 12 | ✅ ผ่าน |
-| READ-12 | อ่านข้อมูล | โปรไฟล์ที่ไม่มีอยู่ → 404 | GET /api/users/nobody_… | 404 | 5 | ✅ ผ่าน |
-| READ-13 | อ่านข้อมูล | รายการรางวัล | GET /api/rewards | 200 | 7 | ✅ ผ่าน |
-| READ-14 | อ่านข้อมูล | ผู้เยี่ยมชม /api/me → null | GET /api/me (guest) | 200 | 7 | ✅ ผ่าน |
+| READ-10 | อ่านข้อมูล | อันดับรายสัปดาห์และตลอดกาล | GET /api/leaderboard?period=week\|all | 200 | 5 | ✅ ผ่าน |
+| READ-11 | อ่านข้อมูล | โปรไฟล์สาธารณะ @thaiprompt | GET /api/users/thaiprompt | 200 | 16 | ✅ ผ่าน |
+| READ-12 | อ่านข้อมูล | โปรไฟล์ที่ไม่มีอยู่ → 404 | GET /api/users/nobody_… | 404 | 8 | ✅ ผ่าน |
+| READ-13 | อ่านข้อมูล | รายการรางวัล | GET /api/rewards | 200 | 6 | ✅ ผ่าน |
+| READ-14 | อ่านข้อมูล | ผู้เยี่ยมชม /api/me → null | GET /api/me (guest) | 200 | 5 | ✅ ผ่าน |
 | VAL-01 | ตรวจข้อมูลเข้า | limit เกิน 30 → 400 | GET /api/posts?limit=500 | 400 | 4 | ✅ ผ่าน |
-| VAL-02 | ตรวจข้อมูลเข้า | cursor ติดลบ → 400 | GET /api/posts?cursor=-5 | 400 | 7 | ✅ ผ่าน |
-| VAL-03 | ตรวจข้อมูลเข้า | คำค้นแบบ SQL injection ไม่ทำให้ระบบผิดพลาด | GET /api/posts?q=' OR 1=1; DROP TABLE posts; -- | 200 | 12 | ✅ ผ่าน |
-| VAL-04 | ตรวจข้อมูลเข้า | รูปที่ไม่มีอยู่ → 404 | GET /api/images/nope… | 404 | 13 | ✅ ผ่าน |
-| SEC-01 | ความปลอดภัย | CSRF: POST ไม่มี Origin → 403 | POST /api/posts (ไม่มี Origin) | 403 | 10 | ✅ ผ่าน |
-| SEC-02 | ความปลอดภัย | CSRF: POST จากเว็บอื่น → 403 | POST /api/posts/p1/rate (Origin: evil.example) | 403 | 9 | ✅ ผ่าน |
+| VAL-02 | ตรวจข้อมูลเข้า | cursor ติดลบ → 400 | GET /api/posts?cursor=-5 | 400 | 4 | ✅ ผ่าน |
+| VAL-03 | ตรวจข้อมูลเข้า | คำค้นแบบ SQL injection ไม่ทำให้ระบบผิดพลาด | GET /api/posts?q=' OR 1=1; DROP TABLE posts; -- | 200 | 10 | ✅ ผ่าน |
+| VAL-04 | ตรวจข้อมูลเข้า | รูปที่ไม่มีอยู่ → 404 | GET /api/images/nope… | 404 | 6 | ✅ ผ่าน |
+| SEC-01 | ความปลอดภัย | CSRF: POST ไม่มี Origin → 403 | POST /api/posts (ไม่มี Origin) | 403 | 9 | ✅ ผ่าน |
+| SEC-02 | ความปลอดภัย | CSRF: POST จากเว็บอื่น → 403 | POST /api/posts/p1/rate (Origin: evil.example) | 403 | 8 | ✅ ผ่าน |
 | SEC-03 | ความปลอดภัย | ยังไม่ล็อกอินสร้างโพสต์ → 401 | POST /api/posts (guest) | 401 | 4 | ✅ ผ่าน |
-| SEC-04 | ความปลอดภัย | ยังไม่ล็อกอินให้ดาว → 401 | POST /api/posts/p1/rate (guest) | 401 | 5 | ✅ ผ่าน |
+| SEC-04 | ความปลอดภัย | ยังไม่ล็อกอินให้ดาว → 401 | POST /api/posts/p1/rate (guest) | 401 | 4 | ✅ ผ่าน |
 | SEC-05 | ความปลอดภัย | ยังไม่ล็อกอินอัปโหลดรูป → 401 | POST /api/upload (guest) | 401 | 8 | ✅ ผ่าน |
-| SEC-06 | ความปลอดภัย | ยังไม่ล็อกอินเข้า API ผู้ดูแล → 401 | GET /api/admin/queue (guest) | 401 | 6 | ✅ ผ่าน |
-| SEC-07 | ความปลอดภัย | เรียกงาน Cron โดยไม่มีรหัส → 401 | GET /api/cron/maintenance (รหัสผิด) | 401 | 8 | ✅ ผ่าน |
+| SEC-06 | ความปลอดภัย | ยังไม่ล็อกอินเข้า API ผู้ดูแล → 401 | GET /api/admin/queue (guest) | 401 | 7 | ✅ ผ่าน |
+| SEC-07 | ความปลอดภัย | เรียกงาน Cron โดยไม่มีรหัส → 401 | GET /api/cron/maintenance (รหัสผิด) | 401 | 7 | ✅ ผ่าน |
 | SEC-08 | ความปลอดภัย | Bootstrap ผู้ดูแลโดยไม่ล็อกอิน → 401 | POST /api/admin/bootstrap (guest) | 401 | 11 | ✅ ผ่าน |
-| USR-01 | ผู้ใช้ | ล็อกอิน (Demo) แล้วได้เซสชัน และต้องยอมรับเงื่อนไขก่อน | POST /api/auth/callback/demo → GET /api/me | 200 | 8 | ✅ ผ่าน |
-| USR-02 | ผู้ใช้ | ยังไม่ยอมรับเงื่อนไข สร้างโพสต์ไม่ได้ → 403 | POST /api/posts (ยังไม่ยอมรับเงื่อนไข) | 403 | 5 | ✅ ผ่าน |
-| USR-03 | ผู้ใช้ | ยอมรับเงื่อนไขและตั้งอาชีพ | PATCH /api/me {acceptTerms:true} | 200 | 17 | ✅ ผ่าน |
-| USR-04 | ผู้ใช้ | สร้างโพสต์ปกติ → เผยแพร่ทันที | POST /api/posts | 201 | 37 | ✅ ผ่าน |
+| USR-01 | ผู้ใช้ | ล็อกอิน (Demo) แล้วได้เซสชัน และต้องยอมรับเงื่อนไขก่อน | POST /api/auth/callback/demo → GET /api/me | 200 | 9 | ✅ ผ่าน |
+| USR-02 | ผู้ใช้ | ยังไม่ยอมรับเงื่อนไข สร้างโพสต์ไม่ได้ → 403 | POST /api/posts (ยังไม่ยอมรับเงื่อนไข) | 403 | 6 | ✅ ผ่าน |
+| USR-03 | ผู้ใช้ | ยอมรับเงื่อนไขและตั้งอาชีพ | PATCH /api/me {acceptTerms:true} | 200 | 21 | ✅ ผ่าน |
+| USR-04 | ผู้ใช้ | สร้างโพสต์ปกติ → เผยแพร่ทันที | POST /api/posts | 201 | 33 | ✅ ผ่าน |
 | USR-05 | ผู้ใช้ | ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่ | POST /api/posts (ซ้ำ) | 201 | 11 | ✅ ผ่าน |
 | USR-06 | ผู้ใช้ | โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ | POST /api/posts (มีเบอร์โทร) | 201 | 15 | ✅ ผ่าน |
-| USR-07 | ผู้ใช้ | โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก | POST /api/posts (โฆษณาพนัน) | 422 | 11 | ✅ ผ่าน |
+| USR-07 | ผู้ใช้ | โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก | POST /api/posts (โฆษณาพนัน) | 422 | 10 | ✅ ผ่าน |
 | USR-08 | ผู้ใช้ | ชื่อโพสต์สั้นเกิน → 400 พร้อมระบุช่อง | POST /api/posts {title:'ก'} | 400 | 9 | ✅ ผ่าน |
-| RL-01 | จำกัดอัตรา | โพสต์เกิน 5 ครั้งใน 10 นาที → 429 | POST /api/posts (ครั้งที่ 6) | 429 | 8 | ✅ ผ่าน |
-| USR-09 | ผู้ใช้ | body ใหญ่เกิน 64 KB → 413 | PATCH /api/me (70 KB) | 413 | 13 | ✅ ผ่าน |
-| USR-10 | ผู้ใช้ | JSON ผิดรูปแบบ → 400 | PATCH /api/me '{not json' | 400 | 10 | ✅ ผ่าน |
-| USR-11 | ผู้ใช้ | ให้ 5 ดาวโพสต์ของคนอื่น | POST /api/posts/p1/rate {stars:5} | 200 | 15 | ✅ ผ่าน |
+| RL-01 | จำกัดอัตรา | โพสต์เกิน 5 ครั้งใน 10 นาที → 429 | POST /api/posts (ครั้งที่ 6) | 429 | 7 | ✅ ผ่าน |
+| USR-09 | ผู้ใช้ | body ใหญ่เกิน 64 KB → 413 | PATCH /api/me (70 KB) | 413 | 18 | ✅ ผ่าน |
+| USR-10 | ผู้ใช้ | JSON ผิดรูปแบบ → 400 | PATCH /api/me '{not json' | 400 | 8 | ✅ ผ่าน |
+| USR-11 | ผู้ใช้ | ให้ 5 ดาวโพสต์ของคนอื่น | POST /api/posts/p1/rate {stars:5} | 200 | 21 | ✅ ผ่าน |
 | USR-12 | ผู้ใช้ | ดาวนอกช่วง 1–5 → 400 | POST /api/posts/p1/rate {stars:9} | 400 | 7 | ✅ ผ่าน |
 | USR-13 | ผู้ใช้ | ให้ดาวโพสต์ตัวเองไม่ได้ → 400 | POST /api/posts/:myPost/rate | 400 | 11 | ✅ ผ่าน |
 | USR-14 | ผู้ใช้ | บันทึก/ยกเลิกบันทึก (toggle) | POST /api/posts/p1/bookmark ×2 | 200 | 14 | ✅ ผ่าน |
 | USR-15 | ผู้ใช้ | คัดลอกซ้ำในวันเดียวนับครั้งเดียว | POST /api/posts/p2/copy ×2 | 200 | 10 | ✅ ผ่าน |
-| USR-16 | ผู้ใช้ | แสดงความคิดเห็น | POST /api/posts/p1/comments | 201 | 19 | ✅ ผ่าน |
-| USR-17 | ผู้ใช้ | ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ | POST /api/posts/p1/comments (มีเลขบัตร) | 201 | 9 | ✅ ผ่าน |
-| USR-18 | ผู้ใช้ | รายงานโพสต์ | POST /api/posts/p3/report | 200 | 14 | ✅ ผ่าน |
-| USR-19 | ผู้ใช้ | ติดตามผู้ใช้ | POST /api/users/thaiprompt/follow | 200 | 16 | ✅ ผ่าน |
+| USR-16 | ผู้ใช้ | แสดงความคิดเห็น | POST /api/posts/p1/comments | 201 | 16 | ✅ ผ่าน |
+| USR-17 | ผู้ใช้ | ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ | POST /api/posts/p1/comments (มีเลขบัตร) | 201 | 8 | ✅ ผ่าน |
+| USR-18 | ผู้ใช้ | รายงานโพสต์ | POST /api/posts/p3/report | 200 | 13 | ✅ ผ่าน |
+| USR-19 | ผู้ใช้ | ติดตามผู้ใช้ | POST /api/users/thaiprompt/follow | 200 | 15 | ✅ ผ่าน |
 | USR-20 | ผู้ใช้ | โหมดฝึก: ตรวจคะแนนที่เซิร์ฟเวอร์ | POST /api/practice | 200 | 16 | ✅ ผ่าน |
-| USR-21 | ผู้ใช้ | อัปโหลดรูป PNG จริง | POST /api/upload (PNG 1×1) | 201 | 7 | ✅ ผ่าน |
-| USR-22 | ผู้ใช้ | อัปโหลดไฟล์ปลอมนามสกุลรูป → 400 | POST /api/upload (SVG ปลอม) | 400 | 6 | ✅ ผ่าน |
-| USR-23 | ผู้ใช้ | ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403 | GET /api/admin/queue (user) | 403 | 4 | ✅ ผ่าน |
-| USR-24 | ผู้ใช้ | รายงานข้อผิดพลาดจากเบราว์เซอร์ | POST /api/client-errors | 202 | 9 | ✅ ผ่าน |
-| ADM-01 | ผู้ดูแล | คิวตรวจมีโพสต์ที่ติด PII | GET /api/admin/queue (admin) | 200 | 18 | ✅ ผ่าน |
-| ADM-02 | ผู้ดูแล | อนุมัติโพสต์ → เผยแพร่ | POST /api/admin/posts/:id {approve} | 200 | 18 | ✅ ผ่าน |
+| USR-21 | ผู้ใช้ | อัปโหลดรูป PNG จริง | POST /api/upload (PNG 1×1) | 201 | 10 | ✅ ผ่าน |
+| USR-22 | ผู้ใช้ | อัปโหลดไฟล์ปลอมนามสกุลรูป → 400 | POST /api/upload (SVG ปลอม) | 400 | 5 | ✅ ผ่าน |
+| USR-23 | ผู้ใช้ | ผู้ใช้ทั่วไปเข้า API ผู้ดูแล → 403 | GET /api/admin/queue (user) | 403 | 8 | ✅ ผ่าน |
+| USR-24 | ผู้ใช้ | รายงานข้อผิดพลาดจากเบราว์เซอร์ | POST /api/client-errors | 202 | 18 | ✅ ผ่าน |
+| ADM-01 | ผู้ดูแล | คิวตรวจมีโพสต์ที่ติด PII | GET /api/admin/queue (admin) | 200 | 22 | ✅ ผ่าน |
+| ADM-02 | ผู้ดูแล | อนุมัติโพสต์ → เผยแพร่ | POST /api/admin/posts/:id {approve} | 200 | 20 | ✅ ผ่าน |
 | ADM-03 | ผู้ดูแล | ระบบแจ้งเตือนข้อผิดพลาดเห็นรายการจาก USR-24 | GET /api/admin/errors | 200 | 12 | ✅ ผ่าน |
-| ADM-04 | ผู้ดูแล | รันงานบำรุงรักษาเอง | POST /api/admin/maintenance | 200 | 13 | ✅ ผ่าน |
-| ADM-05 | ผู้ดูแล | Vercel Cron พร้อมรหัสถูกต้อง | GET /api/cron/maintenance (รหัสถูก) | 200 | 11 | ✅ ผ่าน |
+| ADM-04 | ผู้ดูแล | รันงานบำรุงรักษาเอง | POST /api/admin/maintenance | 200 | 11 | ✅ ผ่าน |
+| ADM-05 | ผู้ดูแล | Vercel Cron พร้อมรหัสถูกต้อง | GET /api/cron/maintenance (รหัสถูก) | 200 | 6 | ✅ ผ่าน |
 
 ## รายละเอียดการตรวจแต่ละกรณี
 
@@ -177,7 +177,7 @@ referrer-policy: str…
 - ✅ handle ถูกต้อง
 
 ```
-{"id":"4b13f25c-496a-422d-8706-d39f9ae2ee48","name":"ทีม ThaiPrompt","handle":"thaiprompt","image":null,"bio":"บัญชีทางการ รวม Prompt คัดสรรและเทคนิคประจำสัปดาห…
+{"id":"479b3c20-f84e-4944-8d62-46b011b623ed","name":"ทีม ThaiPrompt","handle":"thaiprompt","image":null,"bio":"บัญชีทางการ รวม Prompt คัดสรรและเทคนิคประจำสัปดาห…
 ```
 
 **READ-12 โปรไฟล์ที่ไม่มีอยู่ → 404** — `GET /api/users/nobody_…`
@@ -296,7 +296,7 @@ not found
 - ✅ ไม่มีอีเมลในข้อมูลผู้ใช้
 
 ```
-{"id":"a2ee5701-61a9-4580-a456-4b8c28f44d63","name":"apitest-052815","handle":"u8tn46yw","image":null,"bio":null,"profession":null,"provider":"demo","frame":nul…
+{"id":"d155fd2b-3495-46a3-bc41-a3a673fa3489","name":"apitest-800297","handle":"uachya9y","image":null,"bio":null,"profession":null,"provider":"demo","frame":nul…
 ```
 
 **USR-02 ยังไม่ยอมรับเงื่อนไข สร้างโพสต์ไม่ได้ → 403** — `POST /api/posts (ยังไม่ยอมรับเงื่อนไข)`
@@ -311,7 +311,7 @@ not found
 - ✅ HTTP 200
 
 ```
-{"id":"a2ee5701-61a9-4580-a456-4b8c28f44d63","name":"apitest-052815","handle":"u8tn46yw","image":null,"bio":null,"profession":"office","provider":"demo","frame"…
+{"id":"d155fd2b-3495-46a3-bc41-a3a673fa3489","name":"apitest-800297","handle":"uachya9y","image":null,"bio":null,"profession":"office","provider":"demo","frame"…
 ```
 
 **USR-04 สร้างโพสต์ปกติ → เผยแพร่ทันที** — `POST /api/posts`
@@ -320,7 +320,7 @@ not found
 - ✅ ผลคัดกรอง = allow
 
 ```
-{"id":"f9usgrm92r","status":"published","moderation":{"decision":"allow","reasons":[],"ai":null,"checkedAt":"2026-12-22T17:04:13.355Z"}}
+{"id":"im9d6zrswn","status":"published","moderation":{"decision":"allow","reasons":[],"ai":null,"checkedAt":"2026-12-22T17:16:40.855Z"}}
 ```
 
 **USR-05 ส่งโพสต์ซ้ำ → คืนโพสต์เดิม ไม่สร้างใหม่** — `POST /api/posts (ซ้ำ)`
@@ -329,7 +329,7 @@ not found
 - ✅ id เดิม
 
 ```
-{"id":"f9usgrm92r","status":"published","moderation":{"ai":null,"reasons":[],"decision":"allow","checkedAt":"2026-12-22T17:04:13.355Z"},"duplicate":true}
+{"id":"im9d6zrswn","status":"published","moderation":{"ai":null,"reasons":[],"decision":"allow","checkedAt":"2026-12-22T17:16:40.855Z"},"duplicate":true}
 ```
 
 **USR-06 โพสต์มีเบอร์โทร (PII) → รอผู้ดูแลตรวจ** — `POST /api/posts (มีเบอร์โทร)`
@@ -338,7 +338,7 @@ not found
 - ✅ เหตุผลคือ pii
 
 ```
-{"id":"gf8hui2xgy","status":"pending","moderation":{"decision":"review","reasons":[{"source":"rule","code":"pii","label":"ข้อมูลส่วนบุคคล: เบอร์โทรศัพท์","sever…
+{"id":"b7ikfcxy7h","status":"pending","moderation":{"decision":"review","reasons":[{"source":"rule","code":"pii","label":"ข้อมูลส่วนบุคคล: เบอร์โทรศัพท์","sever…
 ```
 
 **USR-07 โพสต์โฆษณาพนัน → บล็อก 422 ไม่บันทึก** — `POST /api/posts (โฆษณาพนัน)`
@@ -424,7 +424,7 @@ not found
 - ✅ HTTP 201
 
 ```
-{"id":"91a53e40-1459-42a6-bad9-a464efb6a5ca","status":"published"}
+{"id":"74f3d81a-25a9-40ca-a9d2-8a1416cca4c3","status":"published"}
 ```
 
 **USR-17 ความคิดเห็นมีเลขบัตรประชาชน → ซ่อนรอตรวจ** — `POST /api/posts/p1/comments (มีเลขบัตร)`
@@ -432,7 +432,7 @@ not found
 - ✅ status = pending
 
 ```
-{"id":"3c8f5c9a-dae3-4907-bbe2-52020f231971","status":"pending"}
+{"id":"5413deab-2ead-4d8b-be0b-68f9543d0770","status":"pending"}
 ```
 
 **USR-18 รายงานโพสต์** — `POST /api/posts/p3/report`
@@ -463,7 +463,7 @@ not found
 - ✅ ได้ id และ url
 
 ```
-{"id":"bbuitcdqahtiqpwm","url":"/api/images/bbuitcdqahtiqpwm","review":false}
+{"id":"5ghtrtnmcfkdypwr","url":"/api/images/5ghtrtnmcfkdypwr","review":false}
 ```
 
 **USR-22 อัปโหลดไฟล์ปลอมนามสกุลรูป → 400** — `POST /api/upload (SVG ปลอม)`
@@ -517,7 +517,7 @@ items: 1, open: 1
 - ✅ มีผลสรุปจำนวนแถวที่ล้าง
 
 ```
-{"ok":true,"rateLimitsDeleted":0,"orphanUploadsDeleted":0,"blobFilesDeleted":0,"errorEventsPruned":0,"ms":3}
+{"ok":true,"rateLimitsDeleted":0,"orphanUploadsDeleted":0,"blobFilesDeleted":0,"errorEventsPruned":0,"ms":2}
 ```
 
 **ADM-05 Vercel Cron พร้อมรหัสถูกต้อง** — `GET /api/cron/maintenance (รหัสถูก)`
@@ -525,5 +525,5 @@ items: 1, open: 1
 - ✅ ok = true
 
 ```
-{"ok":true,"rateLimitsDeleted":0,"orphanUploadsDeleted":0,"blobFilesDeleted":0,"errorEventsPruned":0,"ms":3}
+{"ok":true,"rateLimitsDeleted":0,"orphanUploadsDeleted":0,"blobFilesDeleted":0,"errorEventsPruned":0,"ms":2}
 ```

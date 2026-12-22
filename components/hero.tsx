@@ -29,16 +29,16 @@ export function Hero() {
       <AnimatedGradient variant="mist" speed={reduced ? 0.12 : 0.6} opacity={0.9} className="absolute inset-0 -z-10 h-full w-full" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/30 via-transparent to-background dark:from-black/40" />
 
-      <div className="mx-auto max-w-[1180px] px-4 pb-8 pt-8 text-foreground dark:text-white md:pb-12 md:pt-12 md:text-center">
+      <div className="mx-auto max-w-[1180px] px-4 pb-8 pt-8 text-foreground dark:text-white md:pt-10 lg:pb-10">
         <h1 className="font-display text-[clamp(28px,4.2vw,46px)] font-bold leading-[1.2] tracking-tight">
           <span className="text-gradient">แหล่งเรียนรู้และรวม Prompt</span>
           <br />
           สำหรับคนไทย
         </h1>
-        <p className="mt-3.5 max-w-xl text-balance text-[16px] leading-relaxed text-foreground/75 dark:text-white/75 md:mx-auto">
+        <p className="mt-3.5 max-w-xl text-balance text-[16px] leading-relaxed text-foreground/75 dark:text-white/75">
           ค้นหา Prompt ภาษาไทยที่เข้ากับอาชีพของคุณ แล้วค่อย ๆ ฝึกเขียนเองทีละโจทย์ มีตัวช่วยแนะนำทุกขั้น
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3 md:justify-center">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <Link href="/practice" className={buttonVariants({ size: "lg" })}>
             <Target className="h-5 w-5" /> เริ่มฝึกเขียน
           </Link>
