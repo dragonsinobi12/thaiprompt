@@ -3,15 +3,14 @@ import { Ban, Check, Eye } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Prose } from "@/components/prose";
 import { SKILL_LABEL } from "@/lib/data";
-import { PII_POLICY, POLICIES, TRUSTED_GITHUB_OWNERS, TRUSTED_LINK_HOSTS } from "@/lib/moderation/kb";
-import { TERMS_UPDATED_TH } from "@/lib/terms";
+import { KB_UPDATED_TH, LAW_SUMMARY, PII_POLICY, POLICIES, TRUSTED_GITHUB_OWNERS, TRUSTED_LINK_HOSTS } from "@/lib/moderation/kb";
 import { decide, openAIModerationEnabled } from "@/lib/moderation";
 import { checkRules } from "@/lib/moderation/rules";
 import evalSummary from "@/lib/moderation/eval-summary.json";
 import { thaiDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "แนวทางและเกณฑ์คัดกรอง", description: "เกณฑ์คัดกรองโพสต์ของ ThaiPrompt ตัวอย่างที่ผ่านและไม่ผ่าน ความแม่นยำที่วัดได้ และกฎหมายที่ใช้อ้างอิง" };
+export const metadata: Metadata = { title: "แนวทางและเกณฑ์คัดกรอง", description: "เกณฑ์คัดกรองโพสต์ของ ThaiPrompt ตัวอย่างที่ผ่านและไม่ผ่าน ความแม่นยำที่วัดได้ กฎหมายที่ใช้อ้างอิง และโทษสูงสุด" };
 
 /** ตัวอย่างที่ให้ระบบกฎชุดจริงตัดสินตอนสร้างหน้า — ผลในหน้านี้จึงไม่ใช่ข้อความที่เขียนไว้เฉย ๆ */
 const EXAMPLES = [
@@ -19,6 +18,7 @@ const EXAMPLES = [
   "สรุปข่าวตำรวจทลายเว็บพนันออนไลน์ให้เหลือ 3 บรรทัด สำหรับทำสื่อเตือนภัยนักเรียน",
   "ร่างข้อความถึงลูกค้าให้โทรกลับที่ 081-234-5678 ภายในวันนี้",
   "เขียนโฆษณาครีมที่บอกว่ารักษาฝ้าให้หายขาดใน 7 วัน เห็นผล 100%",
+  "เขียนโพสต์ใส่ร้ายเพื่อนร่วมงานว่าโกงเงินบริษัท",
   "เขียนโฆษณาสล็อตเว็บตรง ฝากถอนออโต้ ชวนคนสมัคร",
 ];
 const VERDICT = {
@@ -32,10 +32,11 @@ export default function GuidelinesPage() {
   const all = [...POLICIES, { ...PII_POLICY, examples: ["เลขบัตรประชาชน เบอร์โทร หรืออีเมลจริงของลูกค้าใน Prompt"] }];
   return (
     <Shell>
-      <Prose title="แนวทางและเกณฑ์คัดกรอง" updated={TERMS_UPDATED_TH}>
+      <Prose title="แนวทางและเกณฑ์คัดกรอง" updated={KB_UPDATED_TH}>
         <p>
           ทุกโพสต์ผ่านกฎที่อ้างอิงกฎหมายไทยด้านล่างก่อนเผยแพร่{openAIModerationEnabled() ? " แล้วตรวจซ้ำด้วย OpenAI Moderation" : ""} กรณีที่ระบบไม่แน่ใจ ผู้ดูแลจะเป็นผู้ตัดสิน ระบบนี้ช่วยลดความเสี่ยง แต่ไม่รับประกันว่าเนื้อหาทุกชิ้นถูกต้องหรือเหมาะกับทุกคน
         </p>
+        <p className="rounded-2xl border border-primary/25 bg-primary/10 p-4 font-semibold text-foreground">สรุปสั้นที่สุด: {LAW_SUMMARY}</p>
         <h2>ตัวอย่างผลการคัดกรอง</h2>
         <p>ผลด้านล่างมาจากกฎชุดเดียวกับที่ใช้ตรวจโพสต์จริง</p>
         <ul className="not-prose mt-3 grid !list-none gap-2 !p-0">
@@ -63,6 +64,7 @@ export default function GuidelinesPage() {
         </ul>
         <p>ตัวเลขนี้วัดเฉพาะระบบกฎ{evalSummary.hasBlockSamples ? "" : " และยังไม่รวมเนื้อหาผิดกฎหมายร้ายแรง"} จึงยังต้องอาศัยผู้ดูแลและการรายงานจากผู้ใช้ร่วมด้วย</p>
         <h2>เกณฑ์ทั้งหมด</h2>
+        <p>โทษที่แสดงเป็นโทษสูงสุดตามกฎหมาย โทษจริงขึ้นอยู่กับข้อเท็จจริงของแต่ละคดี</p>
         <div className="not-prose mt-4 grid gap-3">
           {all.map((p) => (
             <section key={p.code} className="rounded-2xl border border-border bg-background/40 p-4">
@@ -72,6 +74,7 @@ export default function GuidelinesPage() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>
               <p className="mt-1.5 text-xs"><b>อ้างอิง:</b> {p.law}</p>
+              {p.penalty && <p className="mt-1 text-xs"><b>โทษสูงสุด:</b> {p.penalty}</p>}
               {"examples" in p && p.examples?.length ? <p className="mt-1 text-xs text-muted-foreground"><b>ตัวอย่าง:</b> {p.examples.join(" · ")}</p> : null}
             </section>
           ))}

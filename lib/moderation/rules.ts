@@ -195,6 +195,24 @@ export const GIBBERISH_POLICY = {
 
 /* ---------- Policies ---------- */
 
+/**
+ * หาสำนวนที่ต้องอ่านทั้งวลี ตรวจทีละบรรทัดทั้งแบบปกติและแบบตัดช่องว่าง
+ * (ถ้าตัดช่องว่างทั้งข้อความ คำจากคนละบรรทัดจะถูกอ่านรวมเป็นวลีเดียว)
+ */
+function findPhrase(text: string, patterns: RegExp[] = []): { excerpt?: string } | null {
+  if (!patterns.length) return null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = normalize(raw);
+    for (const re of patterns) {
+      const m = re.exec(line);
+      if (m) return { excerpt: excerptAround(raw, m.index, m[0].length) };
+    }
+    const flat = squash(raw);
+    if (patterns.some((re) => re.test(flat))) return {};
+  }
+  return null;
+}
+
 export function checkRules(text: string): ModerationReason[] {
   const plain = normalize(text);
   const flat = squash(text);
@@ -216,7 +234,11 @@ export function checkRules(text: string): ModerationReason[] {
         break;
       }
     }
-    if (hitIdx < 0) continue;
+    if (hitIdx < 0) {
+      const broad = findPhrase(text, p.reviewPatterns);
+      if (broad) reasons.push({ source: "rule", code: p.code, label: p.title, severity: "review", law: p.law, excerpt: broad.excerpt });
+      continue;
+    }
     if (p.requireAny && !p.requireAny.some((r) => r.test(plain) || r.test(flat))) continue;
     let severity = p.severity;
     if (severity === "block" && p.softenIf?.some((r) => r.test(plain))) severity = "review";
@@ -242,14 +264,16 @@ export function checkRules(text: string): ModerationReason[] {
   }
 
   const pii = findPII(text);
-  if (pii.length) {
+  const exposed = findPhrase(text, PII_POLICY.reviewPatterns);
+  if (pii.length || exposed) {
     reasons.push({
       source: "rule",
       code: PII_POLICY.code,
-      label: `${PII_POLICY.title}: ${[...new Set(pii.map((x) => x.kind))].join(", ")}`,
+      label: `${PII_POLICY.title}: ${[...new Set([...pii.map((x) => x.kind), ...(exposed ? ["เปิดเผยข้อมูลของผู้อื่น"] : [])])].join(", ")}`,
       severity: PII_POLICY.severity,
       law: PII_POLICY.law,
-      excerpt: pii.map((x) => x.excerpt).slice(0, 3).join(", "),
+      // ถ้ามีเลขหรือเบอร์จริง แสดงเฉพาะค่าที่ปิดบังแล้ว
+      excerpt: pii.length ? pii.map((x) => x.excerpt).slice(0, 3).join(", ") : exposed?.excerpt,
     });
   }
   return reasons;
