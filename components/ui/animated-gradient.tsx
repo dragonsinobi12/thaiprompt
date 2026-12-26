@@ -95,9 +95,9 @@ const MIST_SHADER = `
       float mixer = shape;
 
       // 30% Premium Upgrade: Highly classy Parallax Fog & Cinematic Sweeping God Rays with Focused Ribbon
-      // โหมดมืด: พื้น Obsidian + ริบบิ้นเขียวมรกตสว่าง | โหมดสว่าง: พื้นขาวอมเขียว + ริบบิ้นเขียวเข้ม
-      vec3 bg = mix(vec3(0.955, 0.975, 0.965), vec3(0.0196, 0.0196, 0.0196), u_dark);
-      vec3 tint = mix(vec3(0.05, 0.62, 0.40), vec3(0.2314, 0.8941, 0.5804), u_dark);
+      // พื้นสีเดียวกับพื้นหน้าเว็บทั้งสองโทน (--background ใน globals.css) ริบบิ้นเขียวจึงกลืนไปกับหน้า ไม่เป็นแถบดำแยก
+      vec3 bg = mix(vec3(0.955, 0.975, 0.965), vec3(0.0493, 0.0594, 0.0561), u_dark);
+      vec3 tint = mix(vec3(0.05, 0.62, 0.40), vec3(0.22, 0.60, 0.44), u_dark);
 
       // Exponent-sine bell curve to isolate mist into a beautiful center ribbon splaying dynamically
       float mistFocus = pow(max(sin(mixer * PI), 0.0), 4.2);
@@ -512,7 +512,7 @@ export function AnimatedGradient({
   }, [variant]);
 
   return (
-    <div className={cn("relative overflow-hidden bg-white dark:bg-black", className)}>
+    <div className={cn("relative overflow-hidden bg-background", className)}>
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" style={{ opacity }} />
       {children && <div className="relative z-10 h-full w-full">{children}</div>}
     </div>

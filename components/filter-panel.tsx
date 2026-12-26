@@ -9,9 +9,9 @@ import { Button } from "@/components/ui/button";
 
 export const TYPES: [Tab, string, string][] = [
   ["all", "ทุกชนิด", `Prompt ${SKILL_LABEL} และเคล็ดลับการใช้ AI`],
-  ["prompt", "Prompt อย่างเดียว", "ข้อความคำสั่งที่คัดลอกไปวางใน AI ได้"],
+  ["prompt", "Prompt อย่างเดียว", "ข้อความที่คัดลอกไปวางใน AI ได้เลย"],
   ["ai", "เคล็ดลับ AI", "เทคนิคการเขียน Prompt โดยทีมงาน"],
-  ["extension", SKILL_LABEL, "แนะนำ Skill ที่ติดตั้งให้ AI ครั้งเดียว แล้ว AI เรียกใช้เองเมื่องานตรงกัน"],
+  ["extension", SKILL_LABEL, "Skill ที่ติดตั้งให้ AI ครั้งเดียว แล้ว AI เรียกใช้เองเมื่องานตรงกัน"],
 ];
 export const SORTS: [Sort, string][] = [
   ["popular", "คัดลอกมากที่สุด"],
@@ -21,14 +21,14 @@ export const SORTS: [Sort, string][] = [
 ];
 
 const chip = (on: boolean) =>
-  cn("rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors", on ? "border-primary bg-primary/12 text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground");
+  cn("rounded-full border px-3 py-1.5 text-[14px] font-medium transition-colors", on ? "border-primary bg-primary/12 text-primary" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground");
 
 function Group({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   const id = useId();
   return (
     <div role="radiogroup" aria-labelledby={id}>
-      <p id={id} className="text-[13.5px] font-bold">{label}</p>
-      {hint && <p className="mb-2 text-[12.5px] text-muted-foreground">{hint}</p>}
+      <p id={id} className="text-[14.5px] font-semibold">{label}</p>
+      {hint && <p className="mb-2 text-[13px] text-muted-foreground">{hint}</p>}
       <div className={cn("flex flex-wrap gap-1.5", !hint && "mt-2")}>{children}</div>
     </div>
   );
@@ -42,11 +42,14 @@ export function FilterPanel() {
   const { tab, setTab, cat, setCat, sort, setSort } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const active = Number(tab !== "all") + Number(!!cat) + Number(sort !== "popular");
 
   useEffect(() => {
     if (!open) return;
+    // ปุ่มอยู่ใกล้ขอบล่างของจอ: เลื่อนให้เห็นตัวเลือกครบ ไม่ต้องเลื่อนหาเอง
+    panel.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const down = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", down);
@@ -65,8 +68,8 @@ export function FilterPanel() {
         {active > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{active}</span>}
       </Button>
       {open && (
-        <div id={panelId} className="glass absolute inset-x-0 top-full z-40 mt-2 space-y-4 rounded-2xl bg-popover/95 p-4 sm:left-auto sm:w-[420px]">
-          <Group label="ประเภทงาน" hint="งานที่อยากให้ AI ช่วย ใช้ร่วมกับอาชีพได้">
+        <div ref={panel} id={panelId} className="panel absolute inset-x-0 top-full z-40 mt-2 scroll-mb-20 space-y-4 rounded-2xl p-4 sm:left-auto sm:w-[420px] lg:scroll-mb-4">
+          <Group label="ประเภทงาน" hint="อยากให้ AI ช่วยงานอะไร เลือกพร้อมกับอาชีพได้">
             <button type="button" role="radio" aria-checked={!cat} onClick={() => setCat(null)} className={chip(!cat)}>ทุกประเภท</button>
             {CATEGORIES.map((c) => (
               <button key={c} type="button" role="radio" aria-checked={cat === c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>

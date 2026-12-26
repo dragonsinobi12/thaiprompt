@@ -6,7 +6,7 @@ import { PROFESSION_IDS } from "./professions";
 const clean = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
 const text = (min: number, max: number, label: string) =>
   z
-    .string({ required_error: `กรุณากรอก${label}` })
+    .string({ required_error: `ยังไม่ได้ใส่${label}` })
     .transform(clean)
     .pipe(z.string().min(min, `${label}สั้นเกินไป (อย่างน้อย ${min} ตัวอักษร)`).max(max, `${label}ยาวเกิน ${max} ตัวอักษร`));
 
@@ -27,16 +27,16 @@ export const httpsUrl = z
     } catch {
       return false;
     }
-  }, "ลิงก์ต้องเป็น https:// ที่ถูกต้อง");
+  }, "ลิงก์ต้องขึ้นต้นด้วย https:// และเปิดได้");
 
 const base = {
-  title: text(4, TITLE_MAX, "ชื่อโพสต์"),
+  title: text(4, TITLE_MAX, "ชื่อเรื่อง"),
   body: text(10, BODY_MAX, "เนื้อหา"),
-  category: z.enum(CATEGORIES as [string, ...string[]], { errorMap: () => ({ message: "เลือกหมวดหมู่" }) }),
-  aiTag: z.enum(TAGS_AI as [string, ...string[]], { errorMap: () => ({ message: "เลือกแท็ก AI" }) }),
+  category: z.enum(CATEGORIES as [string, ...string[]], { errorMap: () => ({ message: "เลือกหมวดหมู่ 1 อย่าง" }) }),
+  aiTag: z.enum(TAGS_AI as [string, ...string[]], { errorMap: () => ({ message: "เลือกว่าใช้กับ AI ตัวไหน" }) }),
   professions: z
     .array(z.enum(PROFESSION_IDS as [string, ...string[]]))
-    .min(1, "เลือกอาชีพที่เหมาะกับ Prompt นี้อย่างน้อย 1 อาชีพ")
+    .min(1, "เลือกอาชีพที่เหมาะกับโพสต์นี้อย่างน้อย 1 อาชีพ")
     .max(3, "เลือกอาชีพได้ไม่เกิน 3 อาชีพ"),
   uploadId: z.string().regex(/^[a-z0-9]{8,24}$/).nullish(),
 };
@@ -46,9 +46,9 @@ export const extensionInput = z.object({
   type: z.literal("extension"),
   ...base,
   link: httpsUrl,
-  pros: lineList(3, 120, "ข้อดี").pipe(z.array(z.string()).min(1, "ใส่ข้อดีอย่างน้อย 1 ข้อ")),
+  pros: lineList(3, 120, "ข้อดี").optional().default([]),
   cons: lineList(3, 120, "ข้อจำกัด").optional().default([]),
-  steps: lineList(8, 160, "ขั้นตอน").pipe(z.array(z.string()).min(1, "ใส่ขั้นตอนติดตั้งอย่างน้อย 1 ขั้น")),
+  steps: lineList(8, 160, "ขั้นตอน").pipe(z.array(z.string()).min(1, "ใส่วิธีติดตั้งอย่างน้อย 1 ขั้นตอน")),
   difficulty: z.coerce.number().int().min(1).max(3),
 });
 /** AI Insight สร้างได้เฉพาะผู้ดูแล */
@@ -70,13 +70,16 @@ export const profileInput = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9_]{3,20}$/, "ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, 0-9, _ ยาว 3-20 ตัว")
+    .regex(/^[a-z0-9_]{3,20}$/, "ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, 0-9 และ _ ยาว 3 ถึง 20 ตัว")
     .optional(),
   bio: z.string().max(160, "แนะนำตัวได้ไม่เกิน 160 ตัวอักษร").transform(clean).optional(),
   profession: z.enum(PROFESSION_IDS as [string, ...string[]]).nullable().optional(),
   acceptTerms: z.literal(true).optional(),
   frame: z.string().regex(/^frame-[a-z0-9-]{1,30}$/).nullable().optional(),
 });
+
+/** saved = ผลที่ผู้ใช้ต้องการ (กดซ้ำหรือกดเร็วก็ได้ผลเดิม) · ไม่ส่งมา = สลับสถานะ */
+export const bookmarkInput = z.object({ saved: z.boolean().optional() });
 
 export const listQuery = z.object({
   tab: z.enum(["all", "prompt", "extension", "ai"]).default("all"),

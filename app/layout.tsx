@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
-import { BottomNav } from "@/components/sidebar";
+import { BottomNav } from "@/components/bottom-nav";
 import { AuthGate } from "@/components/auth-gate";
 import { ProfessionPicker } from "@/components/profession-picker";
 import { Footer } from "@/components/footer";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: { title: "ThaiPrompt", description: "แหล่งเรียนรู้และรวม Prompt สำหรับคนไทย", locale: "th_TH", type: "website" },
 };
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#101312",
   colorScheme: "dark light",
 };
 
@@ -25,7 +25,7 @@ const themeScript = `(function(){var d=document.documentElement,t="dark";try{t=l
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className="dark" data-theme="dark" suppressHydrationWarning>
+    <html lang="th" className="dark" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/anuphan-thai-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

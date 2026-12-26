@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "โหมดฝึกซ้อม" }
 
 export default function PracticePage() {
   return (
-    <Shell>
+    <Shell width="content">
       <Practice />
     </Shell>
   );

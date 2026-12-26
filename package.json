@@ -15,6 +15,7 @@
     "make-admin": "tsx scripts/make-admin.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "images:card": "tsx scripts/card-images.ts",
     "perf": "tsx scripts/perf.ts",
     "ai:results": "tsx scripts/ai-results.ts",
     "test:unit": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-evidence/unit/results.json --reporter=junit --outputFile.junit=test-evidence/unit/junit.xml",

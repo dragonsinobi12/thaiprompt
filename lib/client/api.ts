@@ -36,7 +36,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     res = await fetch(path, { method: init.method ?? (body ? "POST" : "GET"), headers, body, signal: init.signal, credentials: "same-origin" });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new ClientApiError(0, "network", "เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");
+    throw new ClientApiError(0, "network", "เชื่อมต่อไม่ได้ ลองดูอินเทอร์เน็ตแล้วกดใหม่อีกครั้ง");
   }
   const text = await res.text();
   let data: unknown = null;
@@ -47,7 +47,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   }
   if (!res.ok) {
     const d = (data ?? {}) as { error?: string; message?: string };
-    const err = new ClientApiError(res.status, d.error ?? "error", d.message ?? "เกิดข้อผิดพลาด กรุณาลองใหม่", data as Record<string, unknown>);
+    const err = new ClientApiError(res.status, d.error ?? "error", d.message ?? "มีบางอย่างผิดพลาด ลองใหม่อีกครั้งได้เลย", data as Record<string, unknown>);
     if (!init.quiet) listeners.forEach((l) => l(err));
     throw err;
   }

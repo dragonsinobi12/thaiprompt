@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Check, LayoutGrid, Sparkles } from "lucide-react";
+import { Check, LayoutGrid } from "lucide-react";
 import { PROFESSIONS, professionById } from "@/lib/professions";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,8 @@ export function ProfessionPicker() {
     <Modal
       open={pickerOpen}
       onClose={closePicker}
-      title="คุณทำงานอะไร?"
-      description="เลือกอาชีพเพื่อดู Prompt ที่เกี่ยวกับงานของคุณ ถ้าไม่ตรงกับกลุ่มไหน เลือก “อาชีพอื่นๆ” ที่หน้าสุดท้าย"
+      title="คุณทำงานอะไร"
+      description="เลือกอาชีพ แล้วเราจะหยิบ Prompt ที่เข้ากับงานของคุณมาให้ ถ้าไม่ตรงกับกลุ่มไหน มี “อาชีพอื่นๆ” อยู่หน้าสุดท้าย"
       className="max-w-2xl"
     >
       {/* หน้าสุดท้ายมีอาชีพน้อย: จัดชิดบนและให้ทุกการ์ดสูงเท่ากันทุกหน้า (ไม่ยืดตามความสูงของแถว) */}
@@ -55,7 +55,7 @@ export function ProfessionPicker() {
                   {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-primary" />}
                   <ProfessionIcon p={p} size={58} className="transition-transform group-hover:scale-105" />
                   <b className="line-clamp-2 text-[14px] leading-tight">{p.label}</b>
-                  <small className="line-clamp-1 text-[11.5px] text-muted-foreground">{p.desc}</small>
+                  <small className="line-clamp-1 text-[12.5px] text-muted-foreground">{p.desc}</small>
                 </button>
               );
             })}
@@ -64,8 +64,7 @@ export function ProfessionPicker() {
       </Carousel>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
+        <p className="text-[13.5px] text-muted-foreground">
           {current ? <>กำลังแสดง Prompt สำหรับ <b className="text-foreground">{current.label}</b></> : "ยังไม่ได้เลือกอาชีพ"}
         </p>
         <button type="button" onClick={() => choose(null)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm font-semibold hover:border-primary/60">
@@ -83,7 +82,7 @@ export function ProfessionStrip() {
     <section aria-labelledby="prof-h" className="mb-5">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 id="prof-h" className="text-[15px] font-bold">เลือกตามอาชีพของคุณ</h2>
-        <button type="button" onClick={openPicker} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+        <button type="button" onClick={openPicker} className="-my-1.5 min-h-8 shrink-0 text-sm font-semibold text-primary hover:underline">
           ดูทุกอาชีพ
         </button>
       </div>

@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const u = await getCurrentUser();
   if (!u) redirect("/login?callbackUrl=%2Fsettings");
   return (
-    <Shell>
+    <Shell width="reading">
       <SettingsForm
         initial={{ id: u.id, name: u.name, handle: u.handle, bio: u.bio ?? "", profession: u.profession, provider: u.provider, frame: u.frame, image: u.image }}
         frames={await ownedFrames(u.id)}

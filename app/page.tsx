@@ -2,16 +2,16 @@ import { Hero } from "@/components/hero";
 import { Shell } from "@/components/shell";
 import { Feed } from "@/components/feed";
 import { ProfessionStrip } from "@/components/profession-picker";
-import { homeFeed } from "@/lib/server/feed-cache";
+import { heroPosts, homeFeed } from "@/lib/server/feed-cache";
 
 /** สร้างหน้าใหม่อย่างมากทุก 60 วินาที · โพสต์ใหม่/แก้ไข/ลบ จะล้างแคชผ่านแท็ก posts ทันที */
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const initial = await homeFeed();
+  const [initial, hero] = await Promise.all([homeFeed(), heroPosts()]);
   return (
     <>
-      <Hero />
+      <Hero posts={hero} />
       <Shell>
         <div id="feed" className="scroll-mt-20">
           <ProfessionStrip />

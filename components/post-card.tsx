@@ -1,132 +1,120 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Bookmark, BookmarkCheck, FlaskConical } from "lucide-react";
+import { Bookmark, BookmarkCheck, FlaskConical, Star } from "lucide-react";
 import type { PostView } from "@/lib/data";
-import { oneLineSnippet, diffLabel, thaiDate } from "@/lib/format";
-import { professionById } from "@/lib/professions";
+import { setOpening } from "@/lib/client/opening-post";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { DemoBadge } from "@/components/demo-badge";
-import { Avatar } from "@/components/avatar";
-import { Stars } from "@/components/stars";
 import { CopyButton } from "@/components/copy-button";
 import { PostCover } from "@/components/post-cover";
+import { PostMorph } from "@/components/post-morph";
+import { DEMO_HINT } from "@/components/demo-badge";
+import { TitleText } from "@/components/title-text";
 import { StatusBadge } from "@/components/status-badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { TYPE_META } from "@/components/type-meta";
 
-export function PostCard({ post }: { post: PostView }) {
-  const p = usePatched(post);
-  const { toggleBookmark } = useApp();
+type Face = Pick<PostView, "type" | "title" | "cat" | "ai" | "image" | "status"> & { id?: string; author?: { demo?: boolean } };
+
+/**
+ * หน้าการ์ด: รูป → ชื่อเรื่อง → แท็ก เท่านั้น (เนื้อหา วันที่ และผลทดสอบอยู่ในหน้าโพสต์)
+ * ใช้ร่วมกันทั้งในฟีดและตัวอย่างบนหน้าสร้างโพสต์ จึงเห็นตรงกันเสมอ
+ */
+export function PostCardFace({ post: p, href, children, priority }: { post: Face; href?: string; children?: ReactNode; priority?: boolean }) {
   const meta = TYPE_META[p.type];
-  const isExt = p.type === "extension";
-  const profs = p.professions.map(professionById).filter(Boolean).slice(0, 2);
-
+  const cover = (
+    <div className="absolute inset-0 overflow-hidden">
+      <PostCover post={p} priority={priority} className="transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+    </div>
+  );
   return (
-    <article
-      className={cn(
-        "group glass flex h-full w-full flex-col overflow-hidden rounded-2xl border-l-[3px] transition-all hover:border-primary/70 hover:shadow-[0_0_0_1px_hsl(var(--primary)/0.45),0_14px_40px_-14px_hsl(var(--primary)/0.35)]",
-        meta.border,
-      )}
-    >
-      <Link href={`/post/${p.id}`} className="flex min-w-0 flex-1 flex-col" aria-label={p.title}>
-        <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-secondary">
-          <PostCover post={p} className="transition-transform duration-500 group-hover:scale-105" />
-          {p.status !== "published" && <StatusBadge status={p.status} className="absolute left-3 top-3 shadow" />}
-        </div>
-        <div className="min-w-0 flex-1 p-4">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className={cn("inline-flex items-center gap-1 py-0.5 text-[11.5px] font-bold tracking-wide", meta.text)}>
-              <meta.Icon className="h-3 w-3" /> {meta.label}
+    <article className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 focus-within:border-primary/60 hover:border-primary/50">
+      <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-secondary">
+        {href && p.id && p.image ? <PostMorph id={p.id} from="post">{cover}</PostMorph> : cover}
+        <span className="absolute left-3 top-3 flex gap-1.5">
+          {p.status !== "published" && <StatusBadge status={p.status} className="bg-black/70 text-white" />}
+          {p.type !== "prompt" && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-semibold text-white">
+              <meta.Icon className="h-3.5 w-3.5" /> {meta.label}
             </span>
-            <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted-foreground">
-              <Avatar name={p.author.name} src={p.author.image} frame={p.author.frame} emblem={false} className="h-5 w-5 text-[10px]" />
-              <span className="truncate">{p.author.name}</span>
-              {p.author.official && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="บัญชีทางการ" />}
-              {p.author.demo && <DemoBadge />}
+          )}
+          {p.author?.demo && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[12px] font-semibold text-amber-200" title={DEMO_HINT}>
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden /> จำลอง
             </span>
-            {p.type === "ai" && (
-              <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[11.5px] text-muted-foreground">โดยทีมงาน</span>
-            )}
-          </div>
-          <h3 className="mb-2 line-clamp-2 text-[16.5px] font-semibold leading-snug">{p.title}</h3>
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-xs font-medium text-accent">#{p.ai}</span>
-            <span className="rounded-full bg-pink-500/12 px-2.5 py-0.5 text-xs font-medium text-pink-700 dark:text-pink-300">#{p.cat}</span>
-            {profs.map((x) => (
-              <span key={x!.id} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs text-muted-foreground">{x!.short}</span>
-            ))}
-          </div>
-          <p className="mb-3 line-clamp-2 text-[13.5px] text-muted-foreground">{oneLineSnippet(p.body)}</p>
-          {isExt && (
-            <div className="mb-2.5 flex items-center gap-2 text-[12.5px] text-muted-foreground">
-              ความยากติดตั้ง
-              <span className="inline-flex gap-1">
-                {[1, 2, 3].map((i) => (
-                  <span key={i} className={cn("h-[7px] w-[7px] rounded-full", i <= (p.difficulty ?? 1) ? "bg-type-ext" : "bg-border")} />
-                ))}
-              </span>
-              {diffLabel(p.difficulty ?? undefined)}
-            </div>
           )}
-          {p.type !== "ai" ? (
-            <div className="flex items-center gap-2">
-              <Stars rating={p.rating} />
-              <span className="text-[12.5px] text-muted-foreground">
-                <b className="font-semibold text-foreground/80">{p.votes ? p.rating.toFixed(1) : "ยังไม่มีคะแนน"}</b>
-                {p.votes ? ` (${p.votes})` : ""}{!isExt && ` · คัดลอก ${p.copies.toLocaleString()} ครั้ง`}
-              </span>
-            </div>
-          ) : (
-            <div className="text-[12.5px] text-muted-foreground">
-              คัดลอก {p.copies.toLocaleString()} ครั้ง
-            </div>
-          )}
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-muted-foreground">
-            {p.tested && (
-              <span className="inline-flex items-center gap-1 font-semibold text-type-prompt">
-                <FlaskConical className="h-3.5 w-3.5" /> ทดสอบกับ {p.tested.model}
-              </span>
-            )}
-            {p.tested && <span aria-hidden>·</span>}
-            <span>{p.updatedAt > p.createdAt ? "อัปเดต" : "เผยแพร่"} {thaiDate(p.updatedAt)}</span>
-          </p>
-        </div>
-      </Link>
-
-      <div className="mt-auto flex gap-2 border-t border-border p-3.5">
-        {isExt ? (
-          <Link href={`/post/${p.id}`} className={buttonVariants({ size: "sm", className: "min-w-0 flex-1" })}>
-            วิธีติดตั้ง <ArrowRight className="h-4 w-4" />
-          </Link>
-        ) : (
-          <CopyButton post={p} size="sm" className="min-w-0 flex-1" />
-        )}
-        <Button
-          variant={p.bookmarked ? "soft" : "outline"}
-          size="sm"
-          className="min-w-0 flex-1"
-          aria-pressed={p.bookmarked}
-          disabled={p.status !== "published"}
-          onClick={() => void toggleBookmark(p)}
-        >
-          {p.bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-          {p.bookmarked ? "บันทึกแล้ว" : "บันทึก"}
-        </Button>
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
+        <h3 className="line-clamp-2 text-[17px] font-semibold leading-[1.5]">
+          {/* ลิงก์คลุมทั้งการ์ด: กดตรงไหนก็เปิดโพสต์ได้ ยกเว้นปุ่มด้านล่าง */}
+          {href ? <Link href={href} onClick={() => p.id && setOpening({ ...p, id: p.id })} className="outline-none after:absolute after:inset-0 after:content-['']"><TitleText>{p.title}</TitleText></Link> : <TitleText>{p.title}</TitleText>}
+        </h3>
+        <p className="mt-1 flex flex-wrap gap-x-2.5 text-[13px] text-muted-foreground">
+          {p.ai && <span>#{p.ai}</span>}
+          {p.cat && <span>#{p.cat}</span>}
+        </p>
+        {children}
       </div>
     </article>
   );
 }
 
+export function PostCard({ post, priority }: { post: PostView; priority?: boolean }) {
+  const p = usePatched(post);
+  const { toggleBookmark } = useApp();
+  const isExt = p.type === "extension";
+  const mark = p.bookmarked ? "บันทึกแล้ว" : "บันทึก";
+
+  return (
+    <PostCardFace post={p} href={`/post/${p.id}`} priority={priority}>
+      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p className="min-w-0 text-[13px] leading-[1.45] text-muted-foreground">
+          {p.type !== "ai" && (p.votes ? (
+            <span className="flex items-center gap-1 text-foreground">
+              <Star className="h-3.5 w-3.5 fill-current text-gold" aria-hidden /> <b className="font-semibold">{p.rating.toFixed(1)}</b> ({p.votes.toLocaleString()})
+              <span className="sr-only">คะแนนเฉลี่ยจาก {p.votes} คน</span>
+            </span>
+          ) : (
+            <span className="block">ยังไม่มีคะแนน</span>
+          ))}
+          {!isExt && p.copies > 0 && <span className="block">คัดลอก {p.copies.toLocaleString()} ครั้ง</span>}
+        </p>
+        <div className="relative z-10 flex shrink-0 items-center gap-1.5">
+          {isExt ? (
+            <Link href={`/post/${p.id}`} tabIndex={-1} aria-hidden className={buttonVariants({ variant: "soft", size: "sm", className: "h-9" })}>
+              วิธีติดตั้ง
+            </Link>
+          ) : (
+            <CopyButton post={p} variant="soft" size="sm" className="h-9" />
+          )}
+          <button
+            type="button"
+            aria-pressed={p.bookmarked}
+            aria-label={mark}
+            title={mark}
+            disabled={p.status !== "published"}
+            onClick={() => void toggleBookmark(p)}
+            className={cn("grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-secondary disabled:opacity-40", p.bookmarked ? "text-primary" : "text-muted-foreground hover:text-foreground")}
+          >
+            {p.bookmarked ? <BookmarkCheck className="h-[18px] w-[18px]" /> : <Bookmark className="h-[18px] w-[18px]" />}
+          </button>
+        </div>
+      </div>
+    </PostCardFace>
+  );
+}
+
 export function PostCardSkeleton() {
   return (
-    <div className="glass overflow-hidden rounded-2xl">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="aspect-[16/9] animate-pulse bg-secondary" />
       <div className="space-y-2.5 p-4">
-        <div className="h-3 w-1/3 animate-pulse rounded bg-secondary" />
         <div className="h-4 w-4/5 animate-pulse rounded bg-secondary" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-secondary" />
+        <div className="h-3 w-2/5 animate-pulse rounded bg-secondary" />
+        <div className="ml-auto h-9 w-28 animate-pulse rounded-full bg-secondary" />
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 export const bad = (msg: string, extra?: Record<string, unknown>) => new ApiError(400, "bad_request", msg, extra);
-export const unauthorized = () => new ApiError(401, "unauthorized", "กรุณาเข้าสู่ระบบก่อน");
+export const unauthorized = () => new ApiError(401, "unauthorized", "เข้าสู่ระบบก่อน แล้วลองอีกครั้ง");
 export const forbidden = (msg = "ไม่มีสิทธิ์ทำรายการนี้") => new ApiError(403, "forbidden", msg);
 export const notFound = (msg = "ไม่พบข้อมูล") => new ApiError(404, "not_found", msg);
 
@@ -72,7 +72,7 @@ export function api<C = unknown>(fn: Handler<C>): Handler<C> {
       console.error("[api]", req.method, req.nextUrl.pathname, e);
       const { reportError } = await import("./monitor");
       await reportError(e, { source: "api", path: req.nextUrl.pathname, method: req.method });
-      return json({ error: "server_error", message: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง" }, { status: 500 });
+      return json({ error: "server_error", message: "ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้งได้เลย" }, { status: 500 });
     }
   };
 }

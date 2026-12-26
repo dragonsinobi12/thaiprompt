@@ -717,7 +717,7 @@ export const SEED_POSTS: SeedPost[] = [
   {
     id: "k1",
     type: "extension",
-    title: "Skill Word — ให้ Claude สร้างและแก้เอกสาร .docx",
+    title: "Skill Word: ให้ Claude สร้างและแก้เอกสาร .docx",
     category: "งาน/เอกสาร",
     aiTag: "Claude",
     professions: ["office", "government", "legal"],
@@ -733,7 +733,7 @@ export const SEED_POSTS: SeedPost[] = [
   {
     id: "k2",
     type: "extension",
-    title: "Skill PowerPoint — ให้ Claude ทำสไลด์เป็นไฟล์ .pptx",
+    title: "Skill PowerPoint: ให้ Claude ทำสไลด์เป็นไฟล์ .pptx",
     category: "งาน/เอกสาร",
     aiTag: "Claude",
     professions: ["teacher", "marketer", "founder"],
@@ -749,7 +749,7 @@ export const SEED_POSTS: SeedPost[] = [
   {
     id: "k3",
     type: "extension",
-    title: "Skill Excel — ให้ Claude สร้างและจัดการตาราง .xlsx",
+    title: "Skill Excel: ให้ Claude สร้างและจัดการตาราง .xlsx",
     category: "งาน/เอกสาร",
     aiTag: "Claude",
     professions: ["finance", "seller", "office"],
@@ -765,7 +765,7 @@ export const SEED_POSTS: SeedPost[] = [
   {
     id: "k4",
     type: "extension",
-    title: "Skill PDF — ให้ Claude สร้างและประมวลผลไฟล์ PDF",
+    title: "Skill PDF: ให้ Claude สร้างและประมวลผลไฟล์ PDF",
     category: "การเรียน",
     aiTag: "Claude",
     professions: ["student", "researcher", "health"],
@@ -781,7 +781,7 @@ export const SEED_POSTS: SeedPost[] = [
   {
     id: "k5",
     type: "extension",
-    title: "skill-creator — สร้าง Skill จากงานที่คุณทำซ้ำทุกวัน",
+    title: "skill-creator: สร้าง Skill จากงานที่คุณทำซ้ำทุกวัน",
     category: "งาน/เอกสาร",
     aiTag: "Claude",
     professions: ["other", "office", "teacher"],
@@ -823,7 +823,7 @@ export const SEED_POSTS: SeedPost[] = [
 คำสั่ง: gemini skills install [ลิงก์ GitHub ของ Skill]`,
     pros: ["ติดตั้งและถอนได้ด้วยคำสั่งเดียว", "เลือกติดตั้งเฉพาะโปรเจกต์ได้ด้วย --scope workspace", "ถามยืนยันก่อนติดตั้งและก่อนเรียกใช้"],
     cons: ["ต้องใช้เทอร์มินัลเป็น", "Skill รันสคริปต์และอ่านไฟล์ในเครื่องได้ ต้องอ่านโค้ดก่อนติดตั้ง"],
-    steps: ["ติดตั้ง Gemini CLI แล้วล็อกอินให้เรียบร้อย", "เปิดอ่าน SKILL.md และสคริปต์ใน GitHub ของ Skill ก่อน", "รันคำสั่ง gemini skills install ตามด้วยลิงก์ GitHub", "เปิด Gemini CLI แล้วพิมพ์ /skills list เพื่อตรวจว่าติดตั้งแล้ว"],
+    steps: ["ติดตั้ง Gemini CLI แล้วเข้าสู่ระบบให้เรียบร้อย", "เปิดอ่าน SKILL.md และสคริปต์ใน GitHub ของ Skill ก่อน", "รันคำสั่ง gemini skills install ตามด้วยลิงก์ GitHub", "เปิด Gemini CLI แล้วพิมพ์ /skills list เพื่อตรวจว่าติดตั้งแล้ว"],
     difficulty: 3,
   },
   {

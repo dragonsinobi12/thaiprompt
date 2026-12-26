@@ -12,9 +12,9 @@ import { Button } from "@/components/ui/button";
 import { ProfessionIcon } from "@/components/profession-icon";
 import { Avatar } from "@/components/avatar";
 import { frameFor } from "@/lib/frames";
-import { BackLink } from "@/components/post-detail";
+import { BackLink } from "@/components/back-link";
 
-const field = "w-full rounded-2xl border border-border bg-background/60 px-4 py-2.5 text-[15px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+const field = "w-full rounded-2xl border border-muted-foreground/30 bg-background px-4 py-2.5 text-[16px] outline-none transition-colors placeholder:text-muted-foreground/85 focus:border-primary focus:ring-2 focus:ring-primary/30";
 const PROVIDER: Record<string, string> = { google: "Google", facebook: "Facebook", line: "LINE", demo: "บัญชีทดสอบ" };
 
 export function SettingsForm({
@@ -44,7 +44,7 @@ export function SettingsForm({
   };
 
   const del = async () => {
-    if (!window.confirm("ลบบัญชีถาวร? โพสต์ คะแนน บุ๊กมาร์ก และ XP ทั้งหมดจะถูกลบ และกู้คืนไม่ได้")) return;
+    if (!window.confirm("ลบบัญชีนี้ถาวรใช่ไหม โพสต์ คะแนน รายการที่บันทึก และ XP ทั้งหมดจะถูกลบ และกู้คืนไม่ได้")) return;
     try {
       await apiFetch("/api/me", { method: "DELETE" });
       await signOut({ callbackUrl: "/" });
@@ -52,7 +52,7 @@ export function SettingsForm({
   };
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <BackLink href={`/u/${initial.handle}`} label="กลับไปโปรไฟล์" />
       <h1 className="mb-5 font-display text-3xl font-bold">ตั้งค่าบัญชี</h1>
       <div className="glass space-y-5 rounded-3xl p-5 sm:p-7">
@@ -66,7 +66,7 @@ export function SettingsForm({
             <span className="text-sm text-muted-foreground">thaiprompt/u/</span>
             <input id="sHandle" className={field} value={f.handle} maxLength={20} onChange={(e) => setF({ ...f, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") })} />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">a-z, 0-9 และ _ ยาว 3-20 ตัว</p>
+          <p className="mt-1.5 text-[13.5px] text-muted-foreground">ใช้ a-z, 0-9 และ _ ยาว 3 ถึง 20 ตัว</p>
         </div>
         <div>
           <label htmlFor="sBio" className="mb-1.5 block text-sm font-semibold">แนะนำตัวสั้น ๆ</label>
@@ -79,7 +79,7 @@ export function SettingsForm({
               <button key={p.id} type="button" aria-pressed={f.profession === p.id} onClick={() => setF({ ...f, profession: f.profession === p.id ? null : p.id })} className={cn("relative flex flex-col items-center gap-1 rounded-2xl border p-2 text-center", f.profession === p.id ? "border-primary bg-primary/10" : "border-border")}>
                 {f.profession === p.id && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-primary" />}
                 <ProfessionIcon p={p} size={34} />
-                <span className="text-[11.5px] font-semibold leading-tight">{p.short}</span>
+                <span className="text-[13px] font-medium leading-tight">{p.short}</span>
               </button>
             ))}
           </div>
@@ -94,7 +94,7 @@ export function SettingsForm({
                   type="button"
                   aria-pressed={f.frame === id}
                   onClick={() => setF({ ...f, frame: id })}
-                  className={cn("flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-xs font-semibold", f.frame === id ? "border-primary bg-primary/10" : "border-border")}
+                  className={cn("flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-[13px] font-medium", f.frame === id ? "border-primary bg-primary/10" : "border-border")}
                 >
                   <Avatar name={f.name} src={initial.image} frame={id} className="h-14 w-14 text-lg" />
                   {id ? frameFor(id)?.label ?? id : "ไม่ใส่กรอบ"}
@@ -102,20 +102,20 @@ export function SettingsForm({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              ยังไม่มีกรอบ — ปลดล็อกได้ที่หน้า <a href="/rewards" className="font-semibold text-primary hover:underline">รางวัล</a>
+            <p className="text-[14.5px] text-muted-foreground">
+              ยังไม่มีกรอบ ไปดูกรอบที่รับได้ที่หน้า <a href="/rewards" className="font-semibold text-primary hover:underline">รางวัล & อันดับ</a>
             </p>
           )}
         </div>
         <div className="flex justify-end"><Button onClick={save} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} บันทึก</Button></div>
       </div>
 
-      <div className="glass mt-5 space-y-3 rounded-3xl p-5 text-sm sm:p-7">
+      <div className="glass mt-5 space-y-3 rounded-3xl p-5 text-[14.5px] leading-relaxed sm:p-7">
         <h2 className="font-display text-lg font-bold">ข้อมูลและความเป็นส่วนตัว</h2>
         <p className="text-muted-foreground">
-          เข้าสู่ระบบด้วย <b className="text-foreground">{PROVIDER[f.provider] ?? f.provider}</b> — ThaiPrompt เก็บเพียงรหัสอ้างอิงบัญชีแบบเข้ารหัสทางเดียว ชื่อที่แสดง และรูปโปรไฟล์ ไม่เก็บอีเมลหรือรหัสผ่าน
+          คุณเข้าสู่ระบบด้วย <b className="text-foreground">{PROVIDER[f.provider] ?? f.provider}</b> เราเก็บรหัสอ้างอิงบัญชีแบบเข้ารหัสทางเดียว ชื่อที่แสดง และรูปโปรไฟล์ ไม่เก็บอีเมลหรือรหัสผ่าน
         </p>
-        <p className="text-muted-foreground">รหัสผู้ใช้ (ใช้แจ้งผู้ดูแลเมื่อต้องการความช่วยเหลือ): <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">{f.id}</code></p>
+        <p className="text-muted-foreground">รหัสผู้ใช้ สำหรับแจ้งผู้ดูแลเมื่ออยากให้ช่วย: <code className="rounded bg-secondary px-1.5 py-0.5 text-[13px]">{f.id}</code></p>
         <div className="flex flex-wrap gap-2 pt-2">
           <Button variant="outline" onClick={() => signOut({ callbackUrl: "/" })}><LogOut className="h-4 w-4" /> ออกจากระบบ</Button>
           <Button variant="outline" onClick={del} className="text-destructive hover:border-destructive/60"><Trash2 className="h-4 w-4" /> ลบบัญชีถาวร</Button>

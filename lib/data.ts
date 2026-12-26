@@ -139,7 +139,7 @@ export const GUIDE: { kw: string[]; tags: string[] }[] = [
   },
   {
     "kw": [
-      "แคปชั่น",
+      "แคปชัน",
       "โฆษณา",
       "ขาย",
       "โพสต์",
@@ -209,6 +209,6 @@ export const GUIDE: { kw: string[]; tags: string[] }[] = [
 ];
 
 /** คำค้นแนะนำเมื่อช่องค้นหาว่าง (ไม่ใช่สถิติจริง) */
-export const SUGGESTED_SEARCHES = ["สรุปเอกสารยาว", "เขียนอีเมลลูกค้า", "แคปชั่นขายของ", "อธิบายโค้ดให้เข้าใจ", "ภาพประกอบสไตล์ไทย"];
+export const SUGGESTED_SEARCHES = ["สรุปเอกสาร", "อีเมลสุภาพ", "แคปชันขายของ", "อธิบายโค้ด", "ภาพประกอบ"];
 
 export { ETHICS, PRACTICE_TASKS } from "./practice-tasks";

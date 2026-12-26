@@ -48,19 +48,19 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "glass relative my-auto w-full max-w-md rounded-3xl bg-card/90 p-6 outline-none animate-in zoom-in-95 slide-in-from-bottom-2",
+          "panel relative my-auto w-full max-w-md rounded-3xl p-6 outline-none animate-in zoom-in-95 slide-in-from-bottom-2",
           className,
         )}
       >
         <button
           onClick={onClose}
           aria-label="ปิด"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
-        <h2 className="font-display text-xl font-bold tracking-tight">{title}</h2>
-        {description && <p className="mt-1 mb-4 text-sm text-muted-foreground">{description}</p>}
+        <h2 className="pr-8 font-display text-xl font-bold tracking-tight">{title}</h2>
+        {description && <p className="mb-4 mt-1.5 text-pretty text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
         {children}
       </div>
     </div>

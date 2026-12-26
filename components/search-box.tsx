@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Flame, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { suggestFor } from "@/lib/search";
 import { SUGGESTED_SEARCHES } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-/** ช่องค้นหา + แนะนำแท็ก (Tab) + คำค้นยอดนิยมเมื่อช่องว่าง + ลัด ⌘/Ctrl+K */
+/** ช่องค้นหา + แนะนำแท็ก (Tab) + ตัวอย่างคำค้นเมื่อช่องว่าง + ลัด ⌘/Ctrl+K */
 export function SearchBox() {
   const { query, setQuery, tags, addTag, removeTag } = useApp();
   const router = useRouter();
@@ -60,7 +60,7 @@ export function SearchBox() {
   };
 
   const showSuggest = focus && suggest.length > 0;
-  const showTrending = focus && !value && !suggest.length;
+  const showExamples = focus && !value && !suggest.length;
 
   return (
     <div className="relative min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function SearchBox() {
         onClick={() => ref.current?.focus()}
         className={cn(
           "glass flex min-h-[42px] flex-wrap items-center gap-2 rounded-full px-4 py-1.5 transition-shadow",
-          focus && "border-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.18),0_0_28px_-6px_hsl(var(--primary)/0.5)]",
+          focus && "border-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.18)]",
         )}
       >
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -87,27 +87,28 @@ export function SearchBox() {
           onKeyDown={onKeyDown}
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
-          placeholder="ค้นหา เช่น สรุปเอกสาร, แคปชั่น, วาดรูป…"
+          placeholder="ค้นหา เช่น สรุปเอกสาร"
           autoComplete="off"
           aria-label="ค้นหา Prompt"
           enterKeyHint="search"
-          className="min-w-[90px] flex-1 bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
+          className="min-w-[90px] flex-1 bg-transparent py-1 text-[16px] outline-none placeholder:text-muted-foreground lg:text-[15px]"
         />
-        <kbd className="hidden rounded-md border border-border border-b-2 bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground lg:inline">
-          ⌘K
-        </kbd>
+        <kbd className="hidden whitespace-nowrap rounded-md bg-secondary px-1.5 py-0.5 font-sans text-[12px] text-muted-foreground xl:inline">Ctrl K</kbd>
       </div>
 
-      {(showSuggest || showTrending) && (
+      {(showSuggest || showExamples) && (
         <div
           onMouseDown={(e) => e.preventDefault()}
-          className="glass absolute inset-x-0 top-full z-[60] mt-2 rounded-2xl bg-popover/95 p-3"
+          className="panel absolute inset-x-0 top-full z-[60] mt-2 rounded-2xl p-3"
         >
           {showSuggest ? (
             <>
-              <p className="mb-2 text-xs text-muted-foreground">
-                กด <kbd className="rounded border border-border bg-secondary px-1.5 font-mono">Tab</kbd> เพื่อกรองด้วยแท็กที่แนะนำ หรือกด{" "}
-                <kbd className="rounded border border-border bg-secondary px-1.5 font-mono">Enter</kbd> เพื่อค้นหาตามปกติ
+              <p className="mb-2 text-[13px] text-muted-foreground">
+                <span className="lg:hidden">แตะเพื่อกรองด้วยแท็กนี้</span>
+                <span className="hidden lg:inline">
+                  กด <kbd className="rounded border border-border bg-secondary px-1.5 font-mono">Tab</kbd> เพื่อกรองด้วยแท็กนี้ หรือ{" "}
+                  <kbd className="rounded border border-border bg-secondary px-1.5 font-mono">Enter</kbd> ค้นหา
+                </span>
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {suggest.map((t, i) => (
@@ -115,7 +116,7 @@ export function SearchBox() {
                     key={t}
                     onClick={() => accept(t)}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-[13px]",
+                      "min-h-9 rounded-full border px-3.5 text-[14px]",
                       i === 0 ? "border-primary bg-primary/15 font-semibold text-primary" : "border-border text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -126,18 +127,14 @@ export function SearchBox() {
             </>
           ) : (
             <>
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-primary" /> ลองค้นหา
-              </p>
-              {SUGGESTED_SEARCHES.map((q) => (
-                <button
-                  key={q}
-                  onClick={() => run(q)}
-                  className="flex w-full items-center rounded-lg px-2 py-1.5 text-left text-sm hover:bg-secondary"
-                >
-                  {q}
-                </button>
-              ))}
+              <p className="mb-1.5 px-2 text-[13px] text-muted-foreground">ลองค้นหา</p>
+              <div role="group" aria-label="คำค้นที่แนะนำ">
+                {SUGGESTED_SEARCHES.map((q) => (
+                  <button key={q} onClick={() => run(q)} className="flex min-h-10 w-full items-center rounded-lg px-2 text-left text-[15px] hover:bg-secondary">
+                    {q}
+                  </button>
+                ))}
+              </div>
             </>
           )}
         </div>

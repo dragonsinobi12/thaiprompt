@@ -14,7 +14,7 @@ export const GET = api<C>(async (_req, { params }) => {
 export const POST = api<C>(async (req, { params }) => {
   const { id } = await params;
   const user = await requireUser();
-  await limitOrThrow(`cmt:${user.id}`, 10, 600, "แสดงความคิดเห็นถี่เกินไป กรุณารอสักครู่");
+  await limitOrThrow(`cmt:${user.id}`, 10, 600, "แสดงความคิดเห็นถี่ไปนิด รอสักครู่แล้วลองใหม่");
   const { text } = commentInput.parse(await readJson(req));
   return json(await addComment(user, id, text), { status: 201 });
 });

@@ -27,7 +27,7 @@ export function DemoLogin({ callbackUrl = "/" }: { callbackUrl?: string }) {
   return (
     <div className="mt-5 rounded-2xl border border-dashed border-gold/50 bg-gold/5 p-3.5">
       <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <FlaskConical className="h-3.5 w-3.5 text-gold" /> โหมดทดสอบ — ไม่ต้องมี OAuth key (ปิดด้วย ENABLE_DEMO_LOGIN=false)
+        <FlaskConical className="h-3.5 w-3.5 text-gold" /> โหมดทดสอบ ไม่ต้องมี OAuth key (ปิดด้วย ENABLE_DEMO_LOGIN=false)
       </p>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <input

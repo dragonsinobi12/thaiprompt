@@ -266,10 +266,10 @@ export async function claimReward(user: User, rewardId: string, contact?: string
   const [r] = await db.select().from(rewards).where(and(eq(rewards.id, rewardId), eq(rewards.active, true))).limit(1);
   if (!r) throw notFound("ไม่พบรางวัล");
   const [fresh] = await db.select({ xp: users.xp }).from(users).where(eq(users.id, user.id)).limit(1);
-  if (levelFor(fresh.xp).level < r.minLevel) throw bad(`ต้องถึงเลเวล ${r.minLevel} ก่อนจึงรับรางวัลนี้ได้`);
+  if (levelFor(fresh.xp).level < r.minLevel) throw bad(`รับรางวัลนี้ได้เมื่อถึงเลเวล ${r.minLevel}`);
   if (r.kind === "sponsored") {
     if ((r.stock ?? 0) <= 0) throw bad("รางวัลนี้ยังไม่เปิดให้รับ (รอผู้สนับสนุน)");
-    if (!contact || contact.trim().length < 4) throw bad("กรุณาระบุช่องทางติดต่อสำหรับส่งมอบรางวัล");
+    if (!contact || contact.trim().length < 4) throw bad("ใส่ช่องทางติดต่อเพื่อให้เราส่งรางวัลได้");
   }
   // badge/perk ทั่วไปอนุมัติอัตโนมัติ ส่วน perk ที่ต้องใช้คนดูแล (featured) และ sponsored รอผู้ดูแล
   const needsReview = r.kind === "sponsored" || r.id === "featured-week";

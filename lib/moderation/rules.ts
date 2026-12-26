@@ -136,7 +136,7 @@ export function checkLink(link: string | null | undefined): ModerationReason | n
     return {
       source: "rule",
       code: "link_untrusted",
-      label: "ลิงก์ไม่ได้อยู่ในรายชื่อแหล่งทางการ — รอผู้ดูแลตรวจสอบ",
+      label: "ลิงก์ไม่ได้อยู่ในรายชื่อแหล่งทางการ ผู้ดูแลจะช่วยตรวจ",
       severity: "review",
       excerpt: host,
     };

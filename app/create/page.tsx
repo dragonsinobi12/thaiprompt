@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Shell } from "@/components/shell";
-import { CreateWizard } from "@/components/create-wizard";
+import { CreateForm } from "@/components/create-form";
 import { getCurrentUser } from "@/lib/server/session";
 import { getPost } from "@/lib/server/posts";
 
@@ -15,7 +15,7 @@ export default async function CreatePage({ searchParams }: { searchParams: Promi
   if (edit && (!existing || (!existing.mine && !user.isAdmin))) redirect("/create");
   return (
     <Shell>
-      <CreateWizard isAdmin={user.isAdmin} existing={existing} />
+      <CreateForm isAdmin={user.isAdmin} existing={existing} />
     </Shell>
   );
 }

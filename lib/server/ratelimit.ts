@@ -23,7 +23,7 @@ export async function hit(key: string, limit: number, windowSec: number): Promis
 export async function limitOrThrow(key: string, limit: number, windowSec: number, message?: string) {
   const r = await hit(key, limit, windowSec);
   if (!r.ok) {
-    throw new ApiError(429, "rate_limited", message ?? "ทำรายการถี่เกินไป กรุณารอสักครู่แล้วลองใหม่", {
+    throw new ApiError(429, "rate_limited", message ?? "ทำรายการถี่ไปนิด รอสักครู่แล้วลองใหม่", {
       retryAfter: windowSec,
     });
   }

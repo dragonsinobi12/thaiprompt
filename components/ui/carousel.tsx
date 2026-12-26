@@ -116,7 +116,7 @@ export function Carousel({
             type="button"
             aria-label="เลื่อนไปทางซ้าย"
             onClick={() => by(-1)}
-            className={cn("glass absolute -left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-card/90 transition-opacity md:grid", edge.start && "pointer-events-none opacity-0")}
+            className={cn("panel absolute -left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full transition-opacity md:grid", edge.start && "pointer-events-none opacity-0")}
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -124,7 +124,7 @@ export function Carousel({
             type="button"
             aria-label="เลื่อนไปทางขวา"
             onClick={() => by(1)}
-            className={cn("glass absolute -right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-card/90 transition-opacity md:grid", edge.end && "pointer-events-none opacity-0")}
+            className={cn("panel absolute -right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full transition-opacity md:grid", edge.end && "pointer-events-none opacity-0")}
           >
             <ChevronRight className="h-5 w-5" />
           </button>

@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { PostView } from "@/lib/data";
 import type { User } from "@/lib/db/schema";
 import type { ListQuery } from "@/lib/validation";
+import { isTextResult } from "@/lib/post-image";
 import { POSTS_TAG } from "./cache-tags";
 import { listPosts, personalize } from "./posts";
 
@@ -13,7 +14,7 @@ import { listPosts, personalize } from "./posts";
  * - โพสต์ใหม่/แก้ไข/ลบ/อนุมัติ จะล้างแคชทันที (invalidatePosts)
  */
 
-const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v4"], {
+const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(key) as ListQuery, null), ["feed-v5"], {
   revalidate: 30,
   tags: [POSTS_TAG],
 });
@@ -32,17 +33,29 @@ export async function homeFeed() {
   }
 }
 
+/** โพสต์ภาพสามใบบนส่วนหัวหน้าแรก (ไม่ใช้โพสต์จากบัญชีจำลอง) — ส่งเฉพาะข้อมูลที่การ์ดใช้ */
+const heroList = unstable_cache(
+  async () => {
+    const q: ListQuery = { tab: "prompt", cat: "รูปภาพ", sort: "popular", cursor: 0, limit: 24 };
+    const { items } = await listPosts(q, null, { visualFirst: true });
+    return items.filter((p) => p.image && !p.author.demo && !isTextResult(p.image)).slice(0, 3).map(({ id, title, image, cat }) => ({ id, title, image, cat }));
+  },
+  ["home-hero-v1"],
+  { revalidate: 300, tags: [POSTS_TAG] },
+);
+export const heroPosts = () => heroList().catch(() => []);
+
 type Viewer = (Pick<User, "id" | "handle"> & { isAdmin?: boolean }) | null;
 
-export async function listPostsCached(q: ListQuery, viewer: Viewer): Promise<{ items: PostView[]; nextCursor: number | null }> {
+export async function listPostsCached(q: ListQuery, viewer: Viewer): Promise<{ items: PostView[]; nextCursor: number | null; approx?: boolean }> {
   // รายการที่ขึ้นกับผู้ชม (บันทึกไว้ / โปรไฟล์ตัวเองที่เห็นโพสต์รอตรวจ / ผู้ดูแล) ไม่ใช้แคชร่วม
   const personal = q.saved || viewer?.isAdmin || (!!q.author && !!viewer && q.author.toLowerCase() === viewer.handle);
   if (personal) {
-    const { items, nextCursor } = await listPosts(q, viewer);
-    return { items, nextCursor };
+    const { items, nextCursor, approx } = await listPosts(q, viewer);
+    return { items, nextCursor, approx };
   }
   const key = JSON.stringify(Object.fromEntries(Object.entries(q).sort(([a], [b]) => a.localeCompare(b))));
-  const { items, nextCursor, authorIds = [] } = await publicList(key);
-  return { items: viewer ? await personalize(items, authorIds, viewer) : items, nextCursor };
+  const { items, nextCursor, authorIds = [], approx } = await publicList(key);
+  return { items: viewer ? await personalize(items, authorIds, viewer) : items, nextCursor, approx };
 }
 

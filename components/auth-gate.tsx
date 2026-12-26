@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Zap } from "lucide-react";
 import Link from "next/link";
 import { Modal } from "@/components/ui/modal";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,20 +16,17 @@ export function AuthGate() {
     <Modal
       open={gate.open}
       onClose={closeGate}
-      title="เข้าสู่ระบบก่อนดำเนินการต่อ"
+      title="เข้าสู่ระบบเพื่อไปต่อ"
       description={
         gate.reason
-          ? `${gate.reason}ทำได้เมื่อเข้าสู่ระบบ — การอ่านและคัดลอก Prompt ไม่ต้องล็อกอิน`
-          : "เข้าสู่ระบบเพื่อสร้างโพสต์ ให้คะแนน บันทึก และแสดงความคิดเห็น"
+          ? `${gate.reason}ใช้บัญชีสมาชิก ส่วนการอ่าน ค้นหา และคัดลอก Prompt ทำได้เลยโดยไม่ต้องเข้าสู่ระบบ`
+          : "เข้าสู่ระบบแล้วจะสร้างโพสต์ ให้คะแนน บันทึก และแสดงความคิดเห็นได้"
       }
     >
       <Link href={`/login?callbackUrl=${encodeURIComponent(pathname)}`} onClick={closeGate} className={buttonVariants({ className: "w-full" })}>
-        ไปหน้าเข้าสู่ระบบ
+        เข้าสู่ระบบ
       </Link>
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        <Zap className="h-3.5 w-3.5 text-primary" />
-        เราไม่โพสต์อะไรในบัญชีของคุณ และใช้เพียงชื่อ อีเมล และรูปโปรไฟล์
-      </p>
+      <p className="mt-4 text-center text-[13.5px] text-muted-foreground">เราขอเพียงชื่อและรูปโปรไฟล์ ไม่เก็บอีเมล และไม่โพสต์อะไรในบัญชีของคุณ</p>
     </Modal>
   );
 }

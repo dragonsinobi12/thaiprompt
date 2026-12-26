@@ -9,6 +9,7 @@ import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
+import { TitleText } from "@/components/title-text";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 
@@ -56,8 +57,8 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
         res.status !== "approved"
           ? "ส่งคำขอแล้ว รอผู้ดูแลอนุมัติ"
           : r.id.startsWith("frame-")
-            ? `ได้รับ "${r.title}" และสวมให้แล้ว 🎉 เปลี่ยน/ถอดได้ที่หน้าตั้งค่า`
-            : `ได้รับ "${r.title}" แล้ว 🎉`,
+            ? `ได้รับ "${r.title}" และใส่ให้แล้ว เปลี่ยนหรือถอดได้ที่หน้าตั้งค่า`
+            : `ได้รับ "${r.title}" แล้ว`,
       );
       setClaiming(null);
       setContact("");
@@ -70,55 +71,59 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
   return (
     <div>
       <h1 className="mb-1.5 font-display text-[clamp(26px,4vw,38px)] font-bold tracking-tight">รางวัล & อันดับ</h1>
-      <p className="mb-6 text-[15px] text-muted-foreground">แบ่งปัน Prompt ที่มีประโยชน์ ฝึกเขียน และช่วยดูแลชุมชน เพื่อสะสม XP เลื่อนเลเวล และปลดล็อกรางวัล</p>
+      <p className="mb-6 text-[16px] text-muted-foreground">ฝึกเขียน แบ่งปัน Prompt และช่วยดูแลชุมชน แล้วเก็บ XP เพื่อเลื่อนเลเวลและรับรางวัล</p>
 
-      <div className="mb-8 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/15 via-card/70 to-accent/15 p-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-primary/20 blur-3xl" />
+      <section aria-label="เลเวล" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           {user ? (
-            <>
-              <p className="text-sm text-muted-foreground">เลเวลของคุณ</p>
-              <p className="font-display text-4xl font-bold">Lv.{lvl.level} <span className="text-gradient">{lvl.name}</span></p>
-              <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-secondary">
-                <i className="block h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
+            <div className="min-w-0 flex-1 basis-72">
+              <p className="font-display text-[clamp(24px,3vw,30px)] font-bold">Lv.{lvl.level} {lvl.name}</p>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-secondary">
+                <i className="block h-full rounded-full bg-primary transition-all" style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                <b className="text-foreground">{me?.xp ?? 0} XP</b>
-                {lvl.next ? <> · อีก {lvl.toNext} XP ถึง Lv.{lvl.next.level} {lvl.next.name}</> : " · เลเวลสูงสุดแล้ว"}
+              <p className="mt-2 flex flex-wrap gap-x-4 text-[14.5px] text-muted-foreground">
+                <b className="text-foreground">{(me?.xp ?? 0).toLocaleString()} XP</b>
+                <span>{lvl.next ? `อีก ${lvl.toNext.toLocaleString()} XP ถึง Lv.${lvl.next.level} ${lvl.next.name}` : "เลเวลสูงสุดแล้ว"}</span>
               </p>
-            </>
+            </div>
           ) : (
             <>
-              <p className="font-display text-2xl font-bold">เริ่มสะสม XP วันนี้</p>
-              <p className="mt-1 text-sm text-muted-foreground">เข้าสู่ระบบเพื่อเก็บ XP จากทุกการมีส่วนร่วม</p>
-              <Link href="/login?callbackUrl=%2Frewards" className={buttonVariants({ className: "mt-4" })}>เข้าสู่ระบบ</Link>
+              <div>
+                <p className="font-display text-[22px] font-bold">เริ่มเก็บ XP แรกของคุณ</p>
+                <p className="mt-0.5 text-[15px] text-muted-foreground">เข้าสู่ระบบ แล้วลองทำโจทย์ฝึกซ้อมหรือแบ่งปัน Prompt สักอัน</p>
+              </div>
+              <Link href="/login?callbackUrl=%2Frewards" className={buttonVariants()}>เข้าสู่ระบบ</Link>
             </>
           )}
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {LEVELS.map((l) => (
-              <span key={l.level} title={`${l.name} (${l.min} XP)`} className={cn("grid h-7 w-7 place-items-center rounded-full text-[11px] font-bold", l.level <= lvl.level && user ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>{l.level}</span>
-            ))}
-          </div>
-        </section>
+        </div>
+        <ol aria-label="เลเวลทั้งหมด" className="no-scrollbar -mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 text-[13px]">
+          {LEVELS.map((l) => (
+            <li key={l.level} aria-current={user && l.level === lvl.level ? "step" : undefined} className={cn("flex min-w-[104px] flex-1 flex-col rounded-xl px-3 py-2 leading-snug", user && l.level === lvl.level ? "bg-primary/15 ring-1 ring-primary/50" : "bg-secondary/60", !(user && l.level <= lvl.level) && "text-muted-foreground")}>
+              <b className="block font-semibold">Lv.{l.level}</b>
+              <span className="text-balance"><TitleText>{l.name}</TitleText></span>
+              <span className="mt-auto pt-0.5 text-muted-foreground">{l.min.toLocaleString()} XP</span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section className="glass rounded-3xl p-6">
-          <h2 className="mb-3 font-display text-lg font-bold">วิธีได้รับ XP</h2>
-          <ul className="space-y-2 text-sm">
-            {Object.entries(XP_RULES).map(([k, r]) => (
-              <li key={k} className="flex items-center justify-between gap-3">
-                <span>{r.label}{r.dailyCap ? <small className="ml-1 text-muted-foreground">(สูงสุด {r.dailyCap} ครั้ง/วัน)</small> : null}</span>
-                <b className="shrink-0 rounded-full bg-primary/12 px-2.5 py-0.5 text-primary">+{r.points}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <section aria-labelledby="xp-h" className="mb-10 mt-8">
+        <h2 id="xp-h" className="mb-3 font-display text-xl font-bold">วิธีได้รับ XP</h2>
+        <ul className="grid gap-x-8 text-[15px] sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(XP_RULES).map(([k, r]) => (
+            <li key={k} className="flex items-start justify-between gap-3 border-t border-border py-3">
+              <span className="min-w-0">{r.label}{r.dailyCap ? <span className="block text-[13px] text-muted-foreground">ไม่เกินวันละ {r.dailyCap} ครั้ง</span> : null}</span>
+              <b className="shrink-0 font-semibold text-primary">+{r.points}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="lb-h">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="lb-h" className="flex items-center gap-2 font-display text-xl font-bold"><Trophy className="h-5 w-5 text-gold" /> อันดับครีเอเตอร์</h2>
-            <div className="glass inline-flex rounded-full p-1 text-[12.5px]">
+            <div className="glass inline-flex rounded-full p-1 text-[13.5px]">
               {([["week", "7 วัน"], ["month", "30 วัน"], ["all", "ตลอดกาล"]] as const).map(([k, l]) => (
                 <button key={k} onClick={() => setPeriod(k)} aria-pressed={period === k} className={cn("rounded-full px-3 py-1 font-semibold", period === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>{l}</button>
               ))}
@@ -128,7 +133,7 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
             {rows === null ? (
               <li className="p-6 text-center"><Loader2 className="mx-auto h-5 w-5 animate-spin text-muted-foreground" /></li>
             ) : rows.length === 0 ? (
-              <li className="p-6 text-center text-sm text-muted-foreground">ยังไม่มีอันดับในช่วงนี้ — เป็นคนแรกที่แบ่งปัน Prompt สิ!</li>
+              <li className="p-6 text-center text-sm text-muted-foreground">ช่วงนี้ยังไม่มีอันดับ มาเป็นคนแรกที่แบ่งปัน Prompt กัน</li>
             ) : (
               rows.map((r, i) => (
                 <li key={r.id} className={cn("flex items-center gap-3 px-4 py-3", r.id === user?.id && "bg-primary/10")}>
@@ -137,7 +142,7 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
                   </span>
                   <Link href={`/u/${r.handle}`} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
                     <Avatar name={r.name} src={r.image} frame={r.frame} className="h-9 w-9" />
-                    <span className="min-w-0"><b className="flex min-w-0 items-center gap-1.5 text-sm"><span className="truncate">{r.name}</span>{r.demo && <DemoBadge />}</b><small className="text-xs text-muted-foreground">Lv.{r.level} · @{r.handle}</small></span>
+                    <span className="min-w-0"><b className="flex min-w-0 items-center gap-1.5 text-[15px]"><span className="truncate">{r.name}</span>{r.demo && <DemoBadge />}</b><small className="flex gap-x-2.5 text-[13px] text-muted-foreground"><span>Lv.{r.level}</span><span className="truncate">@{r.handle}</span></small></span>
                   </Link>
                   <b className="shrink-0 text-sm text-primary">{r.points.toLocaleString()} XP</b>
                 </li>
@@ -158,18 +163,18 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <b className="text-[15px]">{r.title}</b>
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-bold", r.kind === "sponsored" ? "bg-gold/15 text-gold" : "bg-secondary text-muted-foreground")}>{r.kind === "sponsored" ? "จากผู้สนับสนุน" : "ฟรี"}</span>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[12.5px] font-medium", r.kind === "sponsored" ? "bg-gold/15 text-gold" : "bg-secondary text-muted-foreground")}>{r.kind === "sponsored" ? "จากผู้สนับสนุน" : "ฟรี"}</span>
                     </div>
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{r.description}</p>
-                    <p className="mt-1 text-[12px] text-muted-foreground">ต้องการ Lv.{r.minLevel}</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">{r.description}</p>
+                    <p className="mt-1 text-[13px] text-muted-foreground">รับได้เมื่อถึง Lv.{r.minLevel}</p>
                   </div>
                   {r.claim ? (
-                    <span className="shrink-0 rounded-full bg-primary/12 px-3 py-1 text-[12px] font-semibold text-primary">{CLAIM_LABEL[r.claim]}</span>
+                    <span className="shrink-0 rounded-full bg-primary/12 px-3 py-1 text-[13px] font-medium text-primary">{CLAIM_LABEL[r.claim]}</span>
                   ) : !r.available ? (
-                    <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-[12px] text-muted-foreground">เร็ว ๆ นี้</span>
+                    <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-[13px] text-muted-foreground">เร็ว ๆ นี้</span>
                   ) : (
                     <Button size="sm" variant={locked ? "outline" : "default"} disabled={!!user && locked} onClick={() => (r.kind === "sponsored" ? requireLogin("การรับรางวัล") && setClaiming(r) : void claim(r))}>
-                      {locked && user ? <><Lock className="h-3.5 w-3.5" /> ล็อก</> : "รับรางวัล"}
+                      {locked && user ? <><Lock className="h-3.5 w-3.5" /> ยังไม่ถึงเลเวล</> : "รับรางวัล"}
                     </Button>
                   )}
                 </article>
@@ -177,13 +182,13 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
             })}
             {rewards === null && <div className="h-24 animate-pulse rounded-2xl bg-secondary/60" />}
           </div>
-          <p className="mt-4 rounded-2xl border border-dashed border-border p-4 text-[13px] text-muted-foreground">
-            🎁 ตอนนี้รางวัลเป็นสิทธิพิเศษภายในชุมชน (ฟรี) — เมื่อมีผู้สนับสนุน เราจะเปิดรางวัล เช่น สมาชิก AI แบบเสียเงิน ให้ครีเอเตอร์อันดับต้นของเดือน สนใจร่วมสนับสนุน ติดต่อทีมผู้ดูแล
+          <p className="mt-4 rounded-2xl border border-dashed border-border p-4 text-[14px] leading-relaxed text-muted-foreground">
+            ตอนนี้รางวัลเป็นของตกแต่งและสิทธิ์ภายในเว็บ รับได้ฟรี ถ้ามีผู้สนับสนุน เราอยากเพิ่มรางวัล เช่น สมาชิก AI แบบเสียเงิน ให้ครีเอเตอร์อันดับต้นของเดือน
           </p>
         </section>
       </div>
 
-      <Modal open={!!claiming} onClose={() => setClaiming(null)} title={`รับ "${claiming?.title ?? ""}"`} description="ระบุช่องทางติดต่อสำหรับส่งมอบรางวัล (เช่น LINE ID หรืออีเมล) — ข้อมูลนี้จะถูกลบทันทีหลังส่งมอบ">
+      <Modal open={!!claiming} onClose={() => setClaiming(null)} title={`รับ "${claiming?.title ?? ""}"`} description="บอกช่องทางติดต่อเพื่อให้เราส่งรางวัล เช่น LINE ID หรืออีเมล ข้อมูลนี้จะถูกลบทันทีหลังส่งมอบ">
         <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} placeholder="LINE ID หรืออีเมล" className="w-full rounded-2xl border border-border bg-background/60 px-4 py-2.5 outline-none focus:border-primary" />
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="outline" onClick={() => setClaiming(null)}>ยกเลิก</Button>

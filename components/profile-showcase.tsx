@@ -10,12 +10,15 @@ import type { Profile } from "@/lib/server/community";
 import { professionById } from "@/lib/professions";
 import { usePosts } from "@/lib/client/use-posts";
 import { apiFetch } from "@/lib/client/api";
+import { setOpening } from "@/lib/client/opening-post";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { DemoBadge } from "@/components/demo-badge";
+import { DEMO_HINT, DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { PostCover } from "@/components/post-cover";
+import { PostMorph } from "@/components/post-morph";
 import { StatusBadge } from "@/components/status-badge";
+import { TitleText } from "@/components/title-text";
 import { TYPE_META } from "@/components/type-meta";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { PostView } from "@/lib/data";
@@ -40,22 +43,24 @@ function WorkTile({ post }: { post: PostView }) {
   const p = usePatched(post);
   const meta = TYPE_META[p.type];
   return (
-    <Link href={`/post/${p.id}`} className="group block">
+    <Link href={`/post/${p.id}`} onClick={() => setOpening(p)} className="group block">
       <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-secondary ring-1 ring-border/60">
-        <PostCover post={p} className="transition-transform duration-500 group-hover:scale-105" />
+        <PostMorph id={p.id} from="post">
+          <span className="absolute inset-0 block overflow-hidden"><PostCover post={p} className="transition-transform duration-300 ease-out group-hover:scale-[1.03]" /></span>
+        </PostMorph>
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-70 transition-opacity group-hover:opacity-100" />
         {p.status !== "published" ? (
           <StatusBadge status={p.status} className="absolute left-3 top-3 shadow" />
         ) : (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-bold text-white"><meta.Icon className="h-3 w-3" /> {meta.label}</span>
+          p.type !== "prompt" && <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-0.5 text-[12px] font-semibold text-white"><meta.Icon className="h-3 w-3" /> {meta.label}</span>
         )}
-        <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-3 text-[12px] font-semibold text-white">
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-3 text-[13px] font-semibold text-white">
           <span className="inline-flex items-center gap-1"><Copy className="h-3.5 w-3.5" /> {nf(p.copies)}</span>
           {p.votes > 0 && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-current text-yellow-300" /> {p.rating.toFixed(1)}</span>}
           <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5">{p.ai}</span>
         </div>
       </div>
-      <p className="mt-2 line-clamp-1 px-1 text-[14.5px] font-semibold group-hover:text-primary">{p.title}</p>
+      <p className="mt-2.5 line-clamp-2 px-1 text-[15.5px] font-semibold leading-snug group-hover:text-primary"><TitleText>{p.title}</TitleText></p>
     </Link>
   );
 }
@@ -125,15 +130,15 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
             {profile.official && <BadgeCheck className="h-6 w-6 shrink-0 text-primary" aria-label="บัญชีทางการ" />}
           </h1>
           {profile.demo && (
-            <p className="mt-2 flex max-w-md items-start gap-1.5 rounded-xl border border-dashed border-gold/60 bg-gold/10 px-3 py-1.5 text-left text-[12.5px] font-medium leading-snug text-gold">
+            <p className="mt-2 flex max-w-md items-start gap-1.5 rounded-xl border border-dashed border-gold/60 bg-gold/10 px-3 py-1.5 text-left text-[13.5px] leading-snug text-gold">
               <DemoBadge className="mt-px border-0 bg-transparent px-0" />
-              <span>บัญชีจำลองสำหรับทดสอบระบบ — ไม่ใช่ผู้ใช้จริง ผลงานและตัวเลขในหน้านี้เป็นข้อมูลทดสอบ</span>
+              <span>{DEMO_HINT} ผลงานและตัวเลขในหน้านี้เป็นข้อมูลทดสอบ</span>
             </p>
           )}
-          <p className="mt-1.5 flex max-w-full flex-wrap justify-center gap-x-1.5 text-[14px] text-muted-foreground [overflow-wrap:anywhere] sm:justify-start">
+          <p className="mt-1.5 flex max-w-full flex-wrap justify-center gap-x-3 text-[14.5px] text-muted-foreground [overflow-wrap:anywhere] sm:justify-start">
             <span>@{profile.handle}</span>
-            {prof && <span>· {prof.label}</span>}
-            {!profile.official && <span>· {profile.level.name}</span>}
+            {prof && <span>{prof.label}</span>}
+            {!profile.official && <span>{profile.level.name}</span>}
           </p>
           <div className="mt-3 grid w-full max-w-[18rem] grid-cols-[2.5rem_1fr_2.5rem] items-center gap-2 sm:flex sm:w-auto sm:max-w-none">
             <span aria-hidden className="sm:hidden" />
@@ -162,12 +167,12 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
               [profile.stats.ratingCount > 0 ? `${profile.stats.avgRating.toFixed(1)} ★` : "–", "คะแนนเฉลี่ย"],
             ] as const).map(([v, l]) => (
               <div key={l} className="flex flex-col-reverse items-center rounded-xl border border-border/70 bg-background/50 px-2 py-2 sm:flex-row-reverse sm:items-baseline sm:gap-1 sm:border-0 sm:bg-transparent sm:p-0">
-                <dt className="text-[12.5px] text-muted-foreground">{l}</dt>
+                <dt className="text-[13px] text-muted-foreground">{l}</dt>
                 <dd className="font-display text-[17px] font-bold leading-tight sm:text-[15px]">{v}</dd>
               </div>
             ))}
           </dl>
-          {profile.bio && <p className="mt-3 max-w-md whitespace-pre-line text-[14px] [overflow-wrap:anywhere]">{profile.bio}</p>}
+          {profile.bio && <p className="mt-3 max-w-md whitespace-pre-line text-[15px] [overflow-wrap:anywhere]">{profile.bio}</p>}
         </div>
       </header>
 
@@ -203,29 +208,29 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
 
       {items.length ? (
         <>
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => <WorkTile key={p.id} post={p} />)}
           </div>
           {hasMore && (
-            <div className="mt-6 text-center"><Button variant="outline" onClick={() => void loadMore()} disabled={loading}>โหลดเพิ่ม</Button></div>
+            <div className="mt-6 text-center"><Button variant="outline" onClick={() => void loadMore()} disabled={loading}>ดูเพิ่ม</Button></div>
           )}
         </>
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => <div key={i} className="aspect-[16/10] animate-pulse rounded-2xl bg-secondary" />)}
         </div>
       ) : (
         <div className="py-14 text-center text-muted-foreground">
-          <b className="mb-2 block text-foreground/80">{tab === "saved" ? "ยังไม่มีโพสต์ที่บันทึก" : isMe ? "ยังไม่มีผลงาน" : "ยังไม่มีผลงานที่ตรงเงื่อนไข"}</b>
-          {isMe && tab === "works" && <Button size="sm" onClick={() => router.push("/create")}>+ สร้างโพสต์แรก</Button>}
+          <b className="mb-3 block text-foreground">{tab === "saved" ? "ยังไม่มีโพสต์ที่บันทึก" : isMe && !type.replace("all", "") && !cat && !ai ? "ยังไม่มีผลงาน มาแบ่งปัน Prompt แรกของคุณกัน" : "ยังไม่มีผลงานที่ตรงกับตัวกรองนี้"}</b>
+          {isMe && tab === "works" && <Button size="sm" onClick={() => router.push("/create")}>สร้างโพสต์</Button>}
         </div>
       )}
       {isMe && user && (
-        <div className="mt-8 text-center md:hidden">
+        <div className="mt-8 text-center lg:hidden">
           <Button variant="outline" onClick={() => void signOut({ callbackUrl: "/" })}><LogOut className="h-4 w-4" /> ออกจากระบบ</Button>
         </div>
       )}
-      {isMe && user && <p className="mt-8 text-center text-xs text-muted-foreground">โพสต์ที่รอตรวจหรือไม่ผ่านการตรวจจะเห็นเฉพาะคุณ</p>}
+      {isMe && user && <p className="mt-8 text-center text-[13.5px] text-muted-foreground">โพสต์ที่รอตรวจหรือยังไม่ผ่านการตรวจ มีแค่คุณที่เห็น</p>}
     </div>
   );
 }

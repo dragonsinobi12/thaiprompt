@@ -15,12 +15,12 @@ const PAGE = 9;
 
 /** initial = การ์ดชุดแรกจากเซิร์ฟเวอร์ (มากับ HTML) — null เมื่อเซิร์ฟเวอร์ดึงข้อมูลไม่ได้ แล้วหน้าเว็บจะโหลดเอง */
 export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: number | null } | null }) {
-  const { tab, setTab, cat, setCat, profession, setProfession, sort, setSort, query, tags, removeTag, setQuery, clearSearch, homeNonce } = useApp();
+  const { user, tab, setTab, cat, setCat, profession, setProfession, sort, setSort, query, tags, removeTag, setQuery, clearSearch, homeNonce } = useApp();
   // ใช้ข้อมูลจากเซิร์ฟเวอร์เฉพาะเมื่อยังไม่ได้ตั้งตัวกรอง (กลับมาหน้าแรกพร้อมตัวกรองเดิมต้องไม่เห็นรายการผิดชุด)
   const pristine = tab === "all" && !cat && !profession && sort === "popular" && !query && !tags.length;
-  const { items, loading, error, hasMore, loadMore, reload } = usePosts(
+  const { items, loading, error, approx, hasMore, loadMore, reload } = usePosts(
     { tab, cat, profession, q: query, tags, sort, limit: PAGE },
-    { initial: pristine && initial?.items.length ? initial.items : undefined, initialCursor: initial?.nextCursor },
+    { initial: pristine && initial?.items.length ? initial.items : undefined, initialCursor: initial?.nextCursor, viewerId: user?.id },
   );
   // กดโลโก้/หน้าแรกซ้ำ → โหลดโพสต์ล่าสุดใหม่
   const lastNonce = useRef(homeNonce);
@@ -48,8 +48,8 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
       <div className="relative mb-3 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-display text-[clamp(22px,3vw,28px)] font-bold leading-tight tracking-tight">{heading}</h2>
-          <p className="mt-0.5 text-[13.5px] text-muted-foreground" aria-live="polite">
-            {loading && !items.length ? "กำลังโหลด…" : searching ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : `เรียงตาม: ${sortLabel}`}
+          <p className="mt-0.5 text-[14px] text-muted-foreground" aria-live="polite">
+            {loading && !items.length ? "กำลังโหลด…" : approx ? "ยังไม่มีโพสต์ที่ตรงทุกคำ นี่คือโพสต์ที่ใกล้เคียง" : searching ? items.length ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : "" : `เรียงตาม${sortLabel}`}
           </p>
         </div>
         <FilterPanel />
@@ -62,39 +62,39 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
           {prof && <FilterChip label={prof.label} onRemove={() => setProfession(null)} icon={<ProfessionIcon p={prof} size={20} />} />}
           {cat && <FilterChip label={cat} onRemove={() => setCat(null)} />}
           {tab !== "all" && <FilterChip label={typeLabel} onRemove={() => setTab("all")} />}
-          <button type="button" onClick={clearAll} className="text-[13px] font-semibold text-primary hover:underline">ล้างทั้งหมด</button>
+          <button type="button" onClick={clearAll} className="min-h-8 px-1 text-[14px] font-medium text-primary hover:underline">ล้างทั้งหมด</button>
         </div>
       )}
 
       {error && !items.length ? (
         <div role="alert" className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">
-          <b className="mb-1 block text-base text-foreground/80">โหลดรายการ Prompt ไม่สำเร็จ</b>
+          <b className="mb-1 block text-base text-foreground">ยังโหลดรายการ Prompt ไม่ได้</b>
           {error}
           <div className="mt-4"><Button size="sm" variant="outline" onClick={() => void reload()}>ลองใหม่</Button></div>
         </div>
       ) : items.length ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => <PostCard key={p.id} post={p} />)}
           </div>
           {hasMore && (
             <div className="mt-6 text-center">
               <Button variant="outline" onClick={() => void loadMore()} disabled={loading}>
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />} โหลดเพิ่ม
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />} ดูเพิ่ม
               </Button>
             </div>
           )}
         </>
       ) : loading ? (
-        <div role="status" aria-label="กำลังโหลดรายการ Prompt" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div role="status" aria-label="กำลังโหลดรายการ Prompt" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => <PostCardSkeleton key={i} />)}
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">
-          <b className="mb-1 block text-base text-foreground/80">
-            {prof && cat ? `ยังไม่มี Prompt สำหรับ${prof.label} ในงานประเภท ${cat}` : "ยังไม่มีเนื้อหาที่ตรงเงื่อนไข"}
+          <b className="mb-1 block text-base text-foreground">
+            {prof && cat ? `ยังไม่มี Prompt สำหรับ${prof.label} ในงานประเภท ${cat}` : searching ? "ยังไม่เจอโพสต์ที่ตรงกับคำค้นนี้" : "ยังไม่มีโพสต์ที่ตรงกับตัวกรองนี้"}
           </b>
-          {prof && cat ? "ลองเอาตัวกรองออกหนึ่งอย่าง" : "ลองใช้คำค้นที่กว้างขึ้น หรือล้างตัวกรอง"}
+          {prof && cat ? "ลองเอาตัวกรองออกหนึ่งอย่าง" : searching ? "ลองใช้คำที่สั้นลง เช่น สรุป อีเมล หรือชื่ออาชีพของคุณ" : "ลองล้างตัวกรองแล้วเลือกใหม่"}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {prof && cat && <Button size="sm" variant="outline" onClick={() => setCat(null)}>ดูทุกประเภทงาน</Button>}
             {prof && cat && <Button size="sm" variant="outline" onClick={() => setProfession(null)}>ดูทุกอาชีพ</Button>}

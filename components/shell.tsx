@@ -1,14 +1,14 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { Sidebar } from "@/components/sidebar";
+import { cn } from "@/lib/utils";
 
-/** โครงหน้ามาตรฐาน: แถบเมนูซ้าย + เนื้อหา */
-export function Shell({ children }: { children: ReactNode }) {
+/** ความกว้างของเนื้อหา: รายการการ์ด / ฟอร์มและโพสต์ / หน้าที่อ่านยาว ๆ (บรรทัดไม่ยาวเกินไป) */
+const WIDTH = { wide: "max-w-[1180px]", content: "max-w-[860px]", reading: "max-w-[760px]" };
+
+/** โครงหน้ามาตรฐาน: เนื้อหาอยู่กึ่งกลางหน้าจอเสมอ ส่วนเมนูอยู่แถบบน (คอม) หรือแถบล่าง (มือถือและแท็บเล็ต) */
+export function Shell({ children, width = "wide" }: { children: ReactNode; width?: keyof typeof WIDTH }) {
   return (
-    <div className="mx-auto grid max-w-[1180px] gap-6 px-4 pb-28 pt-6 md:grid-cols-[auto_minmax(0,1fr)] md:pb-16">
-      <Sidebar />
-      <main id="main" className="min-w-0 animate-fade-up">{children}</main>
-    </div>
+    <main id="main" className={cn("mx-auto w-full min-w-0 px-4 pb-28 pt-6 lg:pb-16 lg:pt-8", WIDTH[width])}>
+      {children}
+    </main>
   );
 }

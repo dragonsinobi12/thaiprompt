@@ -17,17 +17,18 @@
 :root { --font-anuphan: "Anuphan"; --font-inter-tight: "Inter Tight"; --font-plex-mono: "IBM Plex Mono"; }
 
 /* ===== ThaiPrompt theme tokens =====
-   ธีม "Obsidian × Emerald" — พื้นดำ #050505 + เขียวมรกต #3BE494 เป็นสีหลัก + ฟ้าไซแอน เป็นสีรอง
+   ธีม "Obsidian × Emerald" — พื้นเทาเข้มอมเขียว + เขียวมรกตเป็นสีหลัก + ฟ้าไซแอนเป็นสีรอง
+   โทนมืดไม่ใช้ดำสนิทกับขาวสนิท และลดความจัดของสีลง เพื่อให้อ่านนาน ๆ แล้วไม่ล้าตา (คอนทราสต์ข้อความยัง ≥ 4.5:1)
    (ถ้าต้องการปรับเฉดเขียว แก้เฉพาะ --primary / --ring / --accent ในสองบล็อกด้านล่าง) */
 @layer base {
   /* โหมดกลางวัน: พื้นขาวอมเขียวอ่อน ตัวอักษรเข้มคอนทราสต์ ≥ 4.5:1 สีหลักเขียวเข้มขึ้นเพื่ออ่านง่ายบนพื้นสว่าง */
   :root {
     color-scheme: light;
     --background: 150 25% 97%;
-    --foreground: 160 25% 9%;
+    --foreground: 160 20% 13%;
     --card: 0 0% 100%;
     --popover: 0 0% 100%;
-    --primary: 156 72% 28%;
+    --primary: 156 72% 25.5%;
     --primary-foreground: 0 0% 100%;
     --secondary: 150 18% 92%;
     --secondary-foreground: 160 22% 14%;
@@ -38,35 +39,35 @@
     --destructive: 2 72% 44%;
     --border: 150 14% 85%;
     --ring: 156 72% 32%;
-    --gold: 38 92% 36%;
+    --gold: 38 92% 29.5%;
     --type-prompt: 150 70% 26%;
     --type-ext: 258 62% 48%;
-    --type-ai: 24 85% 38%;
+    --type-ai: 24 85% 36%;
     --shadow: 160 30% 20%;
     --radius: 1rem;
   }
   /* โหมดกลางคืน: Obsidian × Emerald */
   .dark {
     color-scheme: dark;
-    --background: 150 10% 2%;
-    --foreground: 140 30% 96%;
-    --card: 150 10% 6%;
-    --popover: 150 10% 7%;
-    --primary: 152 76% 56%;
-    --primary-foreground: 0 0% 5%;
-    --secondary: 150 8% 12%;
-    --secondary-foreground: 140 25% 90%;
-    --muted: 150 8% 10%;
-    --muted-foreground: 150 8% 64%;
-    --accent: 190 95% 56%;
-    --accent-foreground: 0 0% 5%;
-    --destructive: 8 100% 74%;
-    --border: 150 8% 17%;
-    --ring: 152 76% 56%;
-    --gold: 40 100% 67%;
-    --type-prompt: 84 75% 58%;
-    --type-ext: 248 100% 80%;
-    --type-ai: 32 100% 68%;
+    --background: 156 9% 7%;
+    --foreground: 140 12% 90%;
+    --card: 156 8% 10.5%;
+    --popover: 156 8% 12%;
+    --primary: 153 56% 60%;
+    --primary-foreground: 156 30% 7%;
+    --secondary: 156 7% 16%;
+    --secondary-foreground: 140 12% 88%;
+    --muted: 156 7% 14%;
+    --muted-foreground: 150 6% 67%;
+    --accent: 190 62% 64%;
+    --accent-foreground: 190 40% 8%;
+    --destructive: 8 86% 76%;
+    --border: 156 7% 21%;
+    --ring: 153 56% 60%;
+    --gold: 40 84% 69%;
+    --type-prompt: 100 44% 64%;
+    --type-ext: 250 84% 82%;
+    --type-ai: 30 86% 71%;
     --shadow: 0 0% 0%;
   }
 
@@ -76,11 +77,6 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 15px;
     line-height: 1.6;
-    background-image:
-      radial-gradient(900px 420px at 50% -140px, hsl(var(--primary) / 0.12), transparent 70%),
-      radial-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px);
-    background-size: 100% 100%, 22px 22px;
-    background-repeat: no-repeat, repeat;
   }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
   ::selection { background: hsl(var(--primary) / 0.3); }
@@ -103,12 +99,15 @@
   @supports (-webkit-touch-callout: none) {
     .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: hsl(var(--card) / 0.94); }
   }
+  /* เมนู กล่องค้นหา และกล่องโต้ตอบที่ลอยทับเนื้อหา: พื้นทึบ ตัวหนังสืออ่านชัดไม่ว่าข้างหลังเป็นรูปอะไร */
+  .panel {
+    @apply border border-border bg-popover;
+    box-shadow: 0 1px 2px hsl(var(--shadow) / 0.08), 0 18px 44px -16px hsl(var(--shadow) / 0.35);
+  }
+  .dark .panel { box-shadow: 0 18px 44px -12px hsl(0 0% 0% / 0.65); }
   .text-gradient {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--accent)));
-  }
-  .btn-glow {
-    box-shadow: 0 6px 24px -6px hsl(var(--primary) / 0.55);
   }
   .avatar-frame {
     --fw: var(--frame-width, 2px);
@@ -128,7 +127,17 @@
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+/* การ์ด → หน้าโพสต์: รูปบนการ์ดขยายต่อเนื่องเป็นรูปในโพสต์ (components/post-morph.tsx) แถบบนอยู่นิ่ง */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+::view-transition-group(.morph) { animation-duration: 280ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(.morph), ::view-transition-new(.morph) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
 /* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว: ปิดแอนิเมชันตกแต่ง */
 @media (prefers-reduced-motion: reduce) {
-  .animate-flicker, .animate-fade-up { animation: none; }
+  .animate-deal, .animate-fade-up { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }

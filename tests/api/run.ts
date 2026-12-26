@@ -150,6 +150,16 @@ const cases: Case[] = [
     const r = await call("guest", "GET", "/api/posts?q=" + encodeURIComponent("สรุป") + "&limit=10");
     return { req: "GET /api/posts?q=สรุป", res: r, checks: [S(r, 200), ["พบผลลัพธ์อย่างน้อย 1 รายการ", (r.json?.items?.length ?? 0) > 0]] };
   } },
+  { id: "READ-15", group: "อ่านข้อมูล", title: "ค้นหาคำที่ไม่ติดกัน และสะกดได้ทั้ง แคปชัน/แคปชั่น", readonly: true, run: async ({ call }) => {
+    const find = (q: string) => call("guest", "GET", `/api/posts?tab=all&q=${encodeURIComponent(q)}&sort=popular`);
+    const [res, other, apart] = [await find("แคปชั่นขายของ"), await find("แคปชันขายของ"), await find("สรุปประชุม")];
+    const ids = (r: Res) => (r.json?.items ?? []).map((p: any) => p.id).join();
+    return { req: "GET /api/posts?q=แคปชั่นขายของ", res, checks: [["พบโพสต์", !!ids(res)], ["สะกดอีกแบบได้ผลเดียวกัน", ids(res) === ids(other)], ["สรุปประชุม พบโพสต์สรุปรายงานการประชุม", !!ids(apart)]] };
+  } },
+  { id: "READ-16", group: "อ่านข้อมูล", title: "ค้นหาแล้วไม่ตรงทุกคำ → คืนโพสต์ใกล้เคียงและบอกว่าใกล้เคียง", readonly: true, run: async ({ call }) => {
+    const res = await call("guest", "GET", `/api/posts?tab=all&q=${encodeURIComponent("เขียนอีเมลลูกค้า")}&sort=popular`);
+    return { req: "GET /api/posts?q=เขียนอีเมลลูกค้า", res, checks: [["HTTP 200", res.status === 200], ["มีโพสต์", res.json?.items?.length > 0], ["approx = true", res.json?.approx === true]] };
+  } },
   { id: "READ-05", group: "อ่านข้อมูล", title: "กรองตามอาชีพ (ครู)", readonly: true, run: async ({ call }) => {
     const r = await call("guest", "GET", "/api/posts?profession=teacher&limit=10");
     return { req: "GET /api/posts?profession=teacher", res: r, checks: [S(r, 200)] };
@@ -312,6 +322,13 @@ const cases: Case[] = [
     const a = await call("user", "POST", "/api/posts/p1/bookmark", { body: {} });
     const b = await call("user", "POST", "/api/posts/p1/bookmark", { body: {} });
     return { req: "POST /api/posts/p1/bookmark ×2", res: b, checks: [S(a, 200), ["ครั้งแรก bookmarked = true", a.json?.bookmarked === true], ["ครั้งที่สอง bookmarked = false", b.json?.bookmarked === false]] };
+  } },
+  { id: "USR-25", group: "ผู้ใช้", title: "กดบันทึกซ้ำแบบระบุผลที่ต้องการ → ยังบันทึกอยู่", needs: "login", run: async ({ call }) => {
+    const a = await call("user", "POST", "/api/posts/p3/bookmark", { body: { saved: true } });
+    const b = await call("user", "POST", "/api/posts/p3/bookmark", { body: { saved: true } });
+    const c = await call("user", "POST", "/api/posts/p3/bookmark", { body: { saved: false } });
+    const bad = await call("user", "POST", "/api/posts/p3/bookmark", { body: { saved: "yes" } });
+    return { req: "POST /api/posts/p3/bookmark {saved}", res: b, checks: [S(a, 200), ["บันทึกสองครั้งยังเป็น true", a.json?.bookmarked === true && b.json?.bookmarked === true], ["เอาออกแล้วเป็น false", c.json?.bookmarked === false], ["ค่าผิดชนิด → 400", bad.status === 400]] };
   } },
   { id: "USR-15", group: "ผู้ใช้", title: "คัดลอกซ้ำในวันเดียวนับครั้งเดียว", needs: "login", run: async ({ call }) => {
     const a = await call("user", "POST", "/api/posts/p2/copy", { body: {} });

@@ -119,8 +119,8 @@ export function AdminDashboard() {
     <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[clamp(26px,4vw,36px)] font-bold tracking-tight">ผู้ดูแลระบบ</h1>
-          <p className="text-sm text-muted-foreground">ตรวจโพสต์ที่ระบบ AI/Knowledge Base ส่งมาให้ จัดการรายงาน และอนุมัติรางวัล</p>
+          <h1 className="font-display text-[clamp(26px,4vw,36px)] font-bold tracking-tight">หน้าผู้ดูแล</h1>
+          <p className="text-[15px] text-muted-foreground">ตรวจโพสต์ที่ระบบคัดกรองส่งมา ดูรายงานจากผู้ใช้ และอนุมัติรางวัล</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={rescan} disabled={scanning} title="ตรวจโพสต์และความคิดเห็นที่เผยแพร่แล้วด้วยกฎล่าสุด รายการที่ไม่ผ่านจะกลับเข้าคิวรอตรวจ">
@@ -162,7 +162,7 @@ export function AdminDashboard() {
 
       {tab === "posts" && (
         <div className="space-y-4">
-          {q.pending.length === 0 && <Empty text="ไม่มีโพสต์รอตรวจ 🎉" />}
+          {q.pending.length === 0 && <Empty text="ไม่มีโพสต์รอตรวจ" />}
           {q.pending.map((p) => {
             const meta = TYPE_META[p.type];
             return (
@@ -327,7 +327,7 @@ function ErrorsPanel({ alertsEnabled, cronEnabled, onChange }: { alertsEnabled: 
       {!items ? (
         <div className="grid h-24 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
       ) : !items.length ? (
-        <Empty text="ไม่มีข้อผิดพลาดค้างอยู่ 🎉" />
+        <Empty text="ไม่มีข้อผิดพลาดค้างอยู่" />
       ) : (
         <div className="space-y-2">
           {items.map((e) => (
@@ -420,7 +420,7 @@ function DemoPanel({ onChange }: { onChange: () => void }) {
       <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
         <li>กด “สร้างใหม่ทั้งชุด” ซ้ำได้ ระบบจะลบชุดเดิมก่อนเสมอ ตัวเลขจึงไม่ซ้อนกัน</li>
         <li>ลบแล้ว: ผู้ใช้จำลอง โพสต์ ดาว บันทึก คอมเมนต์ การติดตาม ถูกลบทั้งหมด และยอดคัดลอก/วิวที่เพิ่มให้โพสต์จริงถูกหักคืน</li>
-        <li>รูปผลลัพธ์: วางไฟล์ {st?.postIds[0]}.webp … ที่ public/images/posts แล้ว deploy — รูปจะผูกกับโพสต์เองตอน build</li>
+        <li>รูปผลลัพธ์: วางไฟล์ {st?.postIds[0]}.webp … ที่ public/images/posts แล้ว deploy รูปจะผูกกับโพสต์เองตอน build</li>
       </ul>
     </div>
   );
@@ -446,8 +446,8 @@ export function AdminBootstrap() {
   return (
     <div className="glass mx-auto max-w-md rounded-3xl p-6 text-center">
       <KeyRound className="mx-auto mb-3 h-8 w-8 text-primary" />
-      <h1 className="font-display text-xl font-bold">เฉพาะผู้ดูแลระบบ</h1>
-      <p className="mt-1 text-sm text-muted-foreground">หากคุณเป็นเจ้าของเว็บ ใส่รหัส ADMIN_BOOTSTRAP_TOKEN ที่ตั้งไว้ใน Vercel เพื่อตั้งบัญชีนี้เป็นผู้ดูแล</p>
+      <h1 className="font-display text-xl font-bold">ส่วนนี้สำหรับผู้ดูแล</h1>
+      <p className="mt-1 text-sm text-muted-foreground">ถ้าคุณเป็นเจ้าของเว็บ ใส่รหัส ADMIN_BOOTSTRAP_TOKEN ที่ตั้งไว้ใน Vercel เพื่อตั้งบัญชีนี้เป็นผู้ดูแล</p>
       <div className="mt-4 flex gap-2">
         <input type="password" value={token} onChange={(e) => setToken(e.target.value)} aria-label="รหัสผู้ดูแล" className="h-10 min-w-0 flex-1 rounded-full border border-border bg-background/60 px-4 text-sm outline-none focus:border-primary" />
         <Button onClick={go} disabled={token.length < 12}>ยืนยัน</Button>

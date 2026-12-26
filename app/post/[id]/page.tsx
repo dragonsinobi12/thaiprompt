@@ -26,7 +26,7 @@ export default async function PostPage({ params }: P) {
   const post = await getPost(id, viewer);
   if (!post) notFound();
   return (
-    <Shell>
+    <Shell width="content">
       <PostDetail initial={post} isAdmin={!!viewer?.isAdmin} evidence={post.tested ? evidenceFor(post.id, post.body) : null} />
     </Shell>
   );

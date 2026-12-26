@@ -88,7 +88,7 @@ export async function decidePost(admin: User, id: string, action: "approve" | "r
   const db = await getDb();
   const [p] = await db.select().from(posts).where(eq(posts.id, id)).limit(1);
   if (!p) throw notFound();
-  if (action !== "approve" && !reason?.trim()) throw bad("กรุณาระบุเหตุผลเพื่อแจ้งผู้โพสต์");
+  if (action !== "approve" && !reason?.trim()) throw bad("ใส่เหตุผลเพื่อแจ้งผู้โพสต์");
   await db.transaction(async (tx) => {
     const t = tx as unknown as DB;
     if (action === "approve") {

@@ -38,7 +38,7 @@ export async function moderate(input: {
       reasons.push(...r.reasons);
     } catch (e) {
       aiError = e instanceof Error ? e.message : "unknown";
-      reasons.push({ source: "ai", code: "ai_unavailable", label: "ระบบ AI ตรวจไม่สำเร็จ — ส่งให้ผู้ดูแลตรวจแทน", severity: "review" });
+      reasons.push({ source: "ai", code: "ai_unavailable", label: "AI ยังตรวจไม่ได้ จึงให้ผู้ดูแลช่วยตรวจ", severity: "review" });
     }
   }
 

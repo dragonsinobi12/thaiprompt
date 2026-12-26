@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, Target } from "lucide-react";
+import type { OpeningPost } from "@/lib/client/opening-post";
+import { HeroCards } from "@/components/hero-cards";
 import { AnimatedGradient } from "@/components/ui/animated-gradient";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -19,41 +21,45 @@ function useReducedMotion() {
 }
 
 /**
- * ส่วนหัวหน้าแรก — บอกจุดเด่น (ฝึกเขียน Prompt) เป็นอันดับแรก แล้วจึงเป็นคลัง Prompt
- * แอนิเมชันพื้นหลังยังขยับช้า ๆ เมื่อเครื่องเปิด "ลดการเคลื่อนไหว" แทนการหยุดสนิท
+ * ส่วนหัวหน้าแรก: ข้อความอยู่ซ้าย จอกว้างมีการ์ดโพสต์จริงสามใบอยู่ขวา
+ * พื้นหลังขยับช้า ๆ และหยุดนิ่งเมื่อเครื่องเปิด "ลดการเคลื่อนไหว"
  */
-export function Hero() {
+export function Hero({ posts }: { posts: OpeningPost[] }) {
   const reduced = useReducedMotion();
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60">
-      <AnimatedGradient variant="mist" speed={reduced ? 0.12 : 0.6} opacity={0.9} className="absolute inset-0 -z-10 h-full w-full" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white/30 via-transparent to-background dark:from-black/40" />
+      <AnimatedGradient variant="mist" speed={reduced ? 0 : 0.35} opacity={0.8} className="absolute inset-0 -z-10 h-full w-full max-lg:opacity-60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-transparent to-background" />
 
-      <div className="mx-auto max-w-[1180px] px-4 pb-8 pt-8 text-foreground dark:text-white md:pt-10 lg:pb-10">
-        <h1 className="font-display text-[clamp(28px,4.2vw,46px)] font-bold leading-[1.2] tracking-tight">
-          <span className="text-gradient">แหล่งเรียนรู้และรวม Prompt</span>
-          <br />
-          สำหรับคนไทย
-        </h1>
-        <p className="mt-3.5 max-w-xl text-balance text-[16px] leading-relaxed text-foreground/75 dark:text-white/75">
-          ค้นหา Prompt ภาษาไทยที่เข้ากับอาชีพของคุณ แล้วค่อย ๆ ฝึกเขียนเองทีละโจทย์ มีตัวช่วยแนะนำทุกขั้น
-        </p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Link href="/practice" className={buttonVariants({ size: "lg" })}>
-            <Target className="h-5 w-5" /> เริ่มฝึกเขียน
-          </Link>
-          <Button
-            size="lg"
-            variant="outline"
-            onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}
-            className="dark:border-white/25 dark:bg-white/10 dark:text-white"
-          >
-            ดูคลัง Prompt <ArrowDown className="h-5 w-5" />
-          </Button>
+      <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-10 px-4 pb-8 pt-8 md:pt-10 lg:pb-10">
+        <div className="min-w-0">
+          <h1 className="font-display text-[clamp(30px,4vw,46px)] font-bold leading-[1.25] tracking-tight">
+            แหล่งเรียนรู้และรวม&nbsp;Prompt
+            <br />
+            สำหรับคนไทย
+          </h1>
+          <p className="mt-4 text-[17px] font-semibold leading-snug md:text-[19px]">
+            {/* มือถือแยกบรรทัดไว้เลย ไม่ให้เนื้อหาด้านล่างขยับตอนฟอนต์ของเว็บโหลดเสร็จ */}
+            <span className="block sm:inline-block">ไอเดียดี&nbsp;ๆ อยู่ในหัวคุณแล้ว</span>{" "}
+            <span className="block sm:inline-block">เหลือแค่บอกให้ AI เข้าใจ</span>
+          </p>
+          <p className="mt-1.5 max-w-xl text-pretty text-[16px] leading-relaxed text-muted-foreground">
+            เริ่มจาก Prompt ที่ตรงกับอาชีพของคุณ แล้วลอง<span className="whitespace-nowrap">เขียนเองทีละโจทย์</span> เราจะช่วยบอกว่า<span className="whitespace-nowrap">ควรเติมอะไร</span>
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link href="/practice" className={buttonVariants({ size: "lg" })}>
+              <Target className="h-5 w-5" /> เริ่มฝึกเขียน
+            </Link>
+            <Button size="lg" variant="outline" onClick={() => document.getElementById("feed")?.scrollIntoView({ behavior: "smooth" })}>
+              ดูคลัง Prompt <ArrowDown className="h-5 w-5" />
+            </Button>
+          </div>
+          <p className="mt-4 text-[14px] text-muted-foreground">
+            <span className="mr-1.5 inline-block">ค้นหา คัดลอก และฝึกเขียนได้เลย ฟรี ไม่ต้องเข้าสู่ระบบ</span>{" "}
+            <span className="inline-block">อยากบันทึก โพสต์ หรือเก็บ XP เมื่อไร ค่อยเข้าสู่ระบบตอนนั้น</span>
+          </p>
         </div>
-        <p className="mt-4 text-[13.5px] text-foreground/65 dark:text-white/65">
-          ค้นหา คัดลอก และฝึกเขียนได้ฟรีโดยไม่ต้องล็อกอิน ส่วนการบันทึก โพสต์ และเก็บ XP ต้องมีบัญชี
-        </p>
+        <HeroCards posts={posts} />
       </div>
     </section>
   );

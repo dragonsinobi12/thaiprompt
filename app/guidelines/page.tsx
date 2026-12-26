@@ -31,7 +31,7 @@ const VERDICT = {
 export default function GuidelinesPage() {
   const all = [...POLICIES, { ...PII_POLICY, examples: ["เลขบัตรประชาชน เบอร์โทร หรืออีเมลจริงของลูกค้าใน Prompt"] }];
   return (
-    <Shell>
+    <Shell width="reading">
       <Prose title="แนวทางและเกณฑ์คัดกรอง" updated={KB_UPDATED_TH}>
         <p>
           ทุกโพสต์ผ่านกฎที่อ้างอิงกฎหมายไทยด้านล่างก่อนเผยแพร่{openAIModerationEnabled() ? " แล้วตรวจซ้ำด้วย OpenAI Moderation" : ""} กรณีที่ระบบไม่แน่ใจ ผู้ดูแลจะเป็นผู้ตัดสิน ระบบนี้ช่วยลดความเสี่ยง แต่ไม่รับประกันว่าเนื้อหาทุกชิ้นถูกต้องหรือเหมาะกับทุกคน
@@ -46,9 +46,9 @@ export default function GuidelinesPage() {
             return (
               <li key={text} className="flex flex-col gap-1.5 rounded-2xl border border-border bg-background/40 p-3.5 sm:flex-row sm:items-start sm:gap-3">
                 <span className={cn("inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold sm:w-36", v.cls)}><v.Icon className="h-3.5 w-3.5" /> {v.label}</span>
-                <span className="min-w-0 text-[14px]">
+                <span className="min-w-0 text-[14.5px]">
                   {text}
-                  {reasons.length > 0 && <small className="mt-0.5 block text-[12.5px] text-muted-foreground">เหตุผล: {reasons.map((r) => r.label).join(" · ")}</small>}
+                  {reasons.length > 0 && <small className="mt-0.5 block text-[13px] text-muted-foreground">เหตุผล: {reasons.map((r) => r.label).join(", ")}</small>}
                 </span>
               </li>
             );
@@ -72,17 +72,17 @@ export default function GuidelinesPage() {
                 {p.severity === "block" ? <Ban className="h-4 w-4 text-destructive" /> : <Eye className="h-4 w-4 text-gold" />}
                 <h2 className="!mt-0 !text-base font-bold">{p.title}</h2>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>
-              <p className="mt-1.5 text-xs"><b>อ้างอิง:</b> {p.law}</p>
-              {p.penalty && <p className="mt-1 text-xs"><b>โทษสูงสุด:</b> {p.penalty}</p>}
-              {"examples" in p && p.examples?.length ? <p className="mt-1 text-xs text-muted-foreground"><b>ตัวอย่าง:</b> {p.examples.join(" · ")}</p> : null}
+              <p className="mt-1 text-[14.5px] text-muted-foreground">{p.description}</p>
+              <p className="mt-1.5 text-[13.5px]"><b>อ้างอิง:</b> {p.law}</p>
+              {p.penalty && <p className="mt-1 text-[13.5px]"><b>โทษสูงสุด:</b> {p.penalty}</p>}
+              {"examples" in p && p.examples?.length ? <p className="mt-1 text-[13.5px] text-muted-foreground"><b>ตัวอย่าง:</b> {p.examples.join(", ")}</p> : null}
             </section>
           ))}
         </div>
         <h2>ลิงก์{SKILL_LABEL}</h2>
         <p>ลิงก์ต้องเป็น https:// และมาจากแหล่งทางการ เช่น {TRUSTED_LINK_HOSTS.slice(0, 5).join(", ")} สำหรับ GitHub เผยแพร่ทันทีเฉพาะบัญชีของผู้พัฒนา AI ({TRUSTED_GITHUB_OWNERS.join(", ")}) ลิงก์จากบัญชีอื่น เว็บอื่น หรือลิงก์ย่อจะถูกส่งให้ผู้ดูแลตรวจก่อน เพราะ Skill อาจมีโค้ดที่ AI สั่งรันได้</p>
-        <h2>หากพบเนื้อหาไม่เหมาะสม</h2>
-        <p>กดไอคอนธงบนหน้าโพสต์เพื่อรายงาน ผู้ดูแลจะตรวจสอบ และผู้รายงานที่ถูกต้องจะได้รับ XP</p>
+        <h2>ถ้าเจอเนื้อหาไม่เหมาะสม</h2>
+        <p>กดรูปธงบนหน้าโพสต์เพื่อบอกเรา ผู้ดูแลจะช่วยตรวจ ถ้ารายงานถูกต้อง คุณจะได้ XP ด้วย</p>
         <p className="rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">ข้อมูลกฎหมายในหน้านี้ใช้เป็นแนวทางในการคัดกรอง ไม่ใช่คำแนะนำทางกฎหมาย</p>
       </Prose>
     </Shell>

@@ -68,7 +68,7 @@ export async function moderateImage(buf: Buffer, mime: string): Promise<Moderati
   } catch (e) {
     return {
       decision: "review",
-      reasons: [{ source: "ai", code: "ai_unavailable", label: "ระบบ AI ตรวจรูปไม่สำเร็จ — ส่งให้ผู้ดูแลตรวจแทน", severity: "review" }],
+      reasons: [{ source: "ai", code: "ai_unavailable", label: "AI ยังตรวจรูปนี้ไม่ได้ จึงให้ผู้ดูแลช่วยตรวจ", severity: "review" }],
       ai: null,
       aiError: (e as Error).message,
       checkedAt: new Date().toISOString(),

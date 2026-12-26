@@ -47,22 +47,14 @@ const config: Config = {
           from: { opacity: "0", transform: "translateY(10px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
-        flicker: {
-          "0%,100%": { transform: "scale(1) rotate(0deg)", opacity: "1" },
-          "30%": { transform: "scale(1.08) rotate(-4deg)", opacity: ".9" },
-          "60%": { transform: "scale(.96) rotate(3deg)", opacity: "1" },
-        },
-        float: {
-          "0%,100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
+        // การ์ดบนส่วนหัวหน้าแรกคลี่ออกจากกองกลาง (ไม่ระบุ to = จบที่ตำแหน่งจริงของแต่ละใบ)
+        deal: { from: { opacity: "0", transform: "translate(var(--deal-x, 0), 18px) rotate(0deg) scale(.94)" } },
       },
       animation: {
         // backwards (ไม่ใช่ both): จบแอนิเมชันแล้วไม่ค้าง transform ไว้ — ถ้าค้าง Safari บน iPhone จะวาดบางส่วนของหน้าไม่ครบ
         // และ position: fixed ด้านในจะถูกขังในกรอบของหน้า
         "fade-up": "fade-up .45s ease-out backwards",
-        float: "float 6s ease-in-out infinite",
-        flicker: "flicker 1.6s ease-in-out infinite",
+        deal: "deal .5s cubic-bezier(.2,.8,.2,1) backwards",
       },
     },
   },

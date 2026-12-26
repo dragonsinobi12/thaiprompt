@@ -4,7 +4,7 @@ import { Shell } from "@/components/shell";
 import { AdminDashboard, AdminBootstrap } from "@/components/admin-dashboard";
 import { getCurrentUser } from "@/lib/server/session";
 
-export const metadata: Metadata = { title: "ผู้ดูแลระบบ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "หน้าผู้ดูแล", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
   const u = await getCurrentUser();

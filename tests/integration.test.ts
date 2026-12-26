@@ -132,6 +132,11 @@ describe("interactions", () => {
     expect((await getPost("p1", bob))?.bookmarks).toBe(1);
     expect(await toggleBookmark(bob, "p1")).toEqual({ bookmarked: false });
     expect((await getPost("p1", null))?.bookmarks).toBe(0);
+    // ระบุผลที่ต้องการ: กดซ้ำหรือกดเร็วไม่กลับเป็นตรงข้าม และยอดไม่เพิ่มซ้ำ
+    for (let i = 0; i < 2; i++) expect(await toggleBookmark(bob, "p1", true)).toEqual({ bookmarked: true });
+    expect((await getPost("p1", null))?.bookmarks).toBe(1);
+    for (let i = 0; i < 2; i++) expect(await toggleBookmark(bob, "p1", false)).toEqual({ bookmarked: false });
+    expect((await getPost("p1", null))?.bookmarks).toBe(0);
   });
 
   it("copy counter dedupes the same visitor per day", async () => {

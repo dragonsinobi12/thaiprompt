@@ -12,12 +12,14 @@ test.beforeEach(async ({ page }) => {
 
 test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม่มีข้อผิดพลาด @readonly", async ({ page }, info) => {
   const errors = watchConsole(page);
+  const again: string[] = [];
+  page.on("request", (r) => r.url().includes("/api/posts?") && again.push(r.url()));
   const t0 = Date.now();
   await page.goto("/");
   // เปิดครั้งแรกต้องเป็นโทนมืด แม้เครื่องตั้งโทนสว่างไว้ (Playwright จำลองเครื่องโทนสว่าง)
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("link", { name: /ThaiPrompt — หน้าแรก/ }).first()).toBeVisible();
-  const cards = page.locator('a[href^="/post/"]');
+  const cards = page.locator('#feed a[href^="/post/"]');
   await expect(cards.first()).toBeVisible();
   info.annotations.push({ type: "load-ms", description: String(Date.now() - t0) });
   expect(await cards.count()).toBeGreaterThan(3);
@@ -26,6 +28,8 @@ test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม�
   expect((html.match(/href="\/post\//g) ?? []).length).toBeGreaterThan(3);
   await expectNoHorizontalScroll(page);
   await evidence(page, info, "home");
+  // การ์ดมากับหน้าแล้ว ผู้เยี่ยมชมจึงไม่ต้องโหลดรายการซ้ำ (เคยทำให้การ์ดสลับที่หลังเปิดหน้า)
+  expect(again).toEqual([]);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -34,14 +38,39 @@ test("E2E-02 ค้นหาภาษาไทยแล้วได้ผลล�
   const box = page.getByLabel("ค้นหา Prompt").first();
   await box.fill("สรุป");
   await box.press("Enter");
-  await expect(page.locator('a[href^="/post/"]').first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ผลการค้นหา" })).toBeVisible();
+  await expect(page.locator('#feed a[href^="/post/"]').first()).toBeVisible();
   await evidence(page, info, "search");
+  // พิมพ์ไม่ตรงกับโพสต์ไหนทั้งวลี ต้องได้โพสต์ใกล้เคียงพร้อมบอกให้รู้ ไม่ใช่หน้าว่าง
+  await box.fill("เขียนอีเมลลูกค้า");
+  await box.press("Enter");
+  await expect(page.getByText("นี่คือโพสต์ที่ใกล้เคียง")).toBeVisible();
+  await expect(page.locator('#feed a[href^="/post/"]').first()).toBeVisible();
+});
+
+test("E2E-16 คำค้นที่เว็บแนะนำ กดแล้วเจอโพสต์ทุกคำ @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  const box = page.getByLabel("ค้นหา Prompt").first();
+  await box.click();
+  const list = page.getByRole("group", { name: "คำค้นที่แนะนำ" }).getByRole("button");
+  await expect(list.first()).toBeVisible();
+  await evidence(page, info, "suggestions");
+  const words = await list.allInnerTexts();
+  expect(words.length).toBeGreaterThan(3);
+  for (const w of words) {
+    await box.fill("");
+    await box.click();
+    await list.filter({ hasText: w }).first().click();
+    await expect(page.getByRole("button", { name: `เลิกกรอง “${w}”` })).toBeVisible();
+    await expect(page.locator('#feed a[href^="/post/"]').first(), w).toBeVisible();
+    await expect(page.getByText("นี่คือโพสต์ที่ใกล้เคียง"), w).toHaveCount(0);
+  }
 });
 
 test("E2E-03 เปิดโพสต์ คัดลอก Prompt และดูรูปเต็มจอ @readonly", async ({ page, context }, info) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  const first = page.locator('a[href^="/post/"]').first();
+  const first = page.locator('#feed a[href^="/post/"]').first();
   const href = await first.getAttribute("href");
   await page.goto(href!);
   await expect(page.locator("h1").first()).toBeVisible();
@@ -49,18 +78,83 @@ test("E2E-03 เปิดโพสต์ คัดลอก Prompt และด�
   await copy.click();
   await expect(page.getByText(/คัดลอกแล้ว/).first()).toBeVisible();
   await evidence(page, info, "post-copied");
-  const zoom = page.getByRole("button", { name: "ดูรูปผลลัพธ์แบบเต็มจอ" });
-  if (await zoom.count()) {
-    await zoom.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    // รูปต้องอยู่ในจอทั้งหมด (เคยเป็นบั๊กรูปตกขอบ)
-    const box = await dialog.locator("img").first().boundingBox();
-    const vp = page.viewportSize()!;
-    expect(box && box.y >= 0 && box.y + box.height <= vp.height + 1).toBeTruthy();
-    await evidence(page, info, "lightbox");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+  // จอโน้ตบุ๊กที่มีแถบเบราว์เซอร์สูงราว 630 px คือกรณีที่รูปเคยตกขอบ จึงทดสอบที่ขนาดนั้นด้วย
+  const full = page.viewportSize()!;
+  const sizes = info.project.name === "desktop" ? [full, { width: 1366, height: 633 }] : [full];
+  for (const post of ["p1", "p5"]) {
+    for (const vp of sizes) {
+      await page.setViewportSize(vp);
+      await page.goto(`/post/${post}`);
+      const open = page.getByRole("button", { name: "ดูรูปผลลัพธ์แบบเต็มจอ" });
+      await open.click();
+      const dialog = page.getByRole("dialog");
+      const img = dialog.locator("img");
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+      const inside = async () => {
+        const b = (await img.boundingBox())!;
+        return b.x >= -1 && b.y >= -1 && b.x + b.width <= vp.width + 1 && b.y + b.height <= vp.height + 1;
+      };
+      expect(await inside(), `${post} ${vp.width}x${vp.height}`).toBe(true);
+      await evidence(page, info, `lightbox-${post}-${vp.height}`);
+      const before = (await img.boundingBox())!.width;
+      await dialog.getByRole("button", { name: "ขยาย" }).click();
+      expect((await img.boundingBox())!.width).toBeGreaterThan(before * 1.2);
+      await dialog.getByRole("button", { name: "พอดีจอ" }).click();
+      expect(await inside()).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(open).toBeFocused();
+    }
+  }
+});
+
+test("E2E-17 เปิดโพสต์จากฟีดแล้วกดกลับ อยู่ตำแหน่งเดิม @readonly", async ({ page }, info) => {
+  await page.goto("/");
+  const card = page.locator('#feed a[href^="/post/"]').nth(7);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const y = await page.evaluate(() => scrollY);
+  expect(y).toBeGreaterThan(200);
+  const title = (await card.innerText()).trim();
+  await card.click();
+  await page.waitForURL(/\/post\//);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  await page.getByRole("link", { name: "กลับไปหน้ารายการ" }).click();
+  await expect(card).toBeVisible();
+  const away = async (from: number) => Math.abs((await page.evaluate(() => scrollY)) - from);
+  // รอให้หน้านิ่งก่อนวัด: เคยกลับมาถูกที่แล้วเลื่อนหนีไปในเสี้ยววินาทีถัดมา
+  await page.waitForTimeout(800);
+  expect(await away(y)).toBeLessThan(60);
+  await evidence(page, info, "back-to-list");
+
+  // กด "ดูเพิ่ม" แล้วเปิดใบท้าย ๆ กลับมาต้องได้การ์ดครบชุดเดิม ลำดับเดิม ด้วยปุ่มกลับของเบราว์เซอร์
+  const cards = page.locator('#feed a[href^="/post/"]');
+  const order = () => cards.evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  await page.getByRole("button", { name: "ดูเพิ่ม" }).click();
+  await expect.poll(() => cards.count()).toBeGreaterThan(12);
+  const before = await order();
+  await cards.nth(12).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const y2 = await page.evaluate(() => scrollY);
+  await cards.nth(12).click();
+  await page.waitForURL(new RegExp(before[12]!));
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(cards.nth(12)).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await order()).toEqual(before);
+  expect(await away(y2)).toBeLessThan(60);
+});
+
+test("E2E-18 ทุกหน้าหลักอยู่กลางจอ ขอบซ้ายกับขวาเท่ากัน @readonly", async ({ page }) => {
+  for (const path of ["/", "/trending", "/practice", "/rewards", "/post/p3", "/guidelines", "/terms", "/privacy", "/login"]) {
+    await page.goto(path);
+    const m = await page.evaluate(() => {
+      const r = document.getElementById("main")!.getBoundingClientRect();
+      return { left: r.left, right: document.documentElement.clientWidth - r.right };
+    });
+    expect(Math.abs(m.left - m.right), path).toBeLessThanOrEqual(1);
+    await expectNoHorizontalScroll(page);
   }
 });
 
@@ -158,6 +252,34 @@ test("E2E-12 หน้าเกณฑ์คัดกรองแสดงตั�
   await evidence(page, info, "guidelines");
 });
 
+test("E2E-21 ลิงก์ที่ไม่มีอยู่ แสดงหน้าภาษาไทยพร้อมทางไปต่อ @readonly", async ({ page }, info) => {
+  for (const path of ["/post/ไม่มีโพสต์นี้", "/ลิงก์ผิด", "/u/no_such_user"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "ไม่เจอหน้านี้" })).toBeVisible();
+    // หน้าที่มีโครงระหว่างโหลดเริ่มส่งข้อมูลไปแล้ว สถานะจึงเป็น 200 แต่ต้องบอก Google ไม่ให้เก็บ
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+  }
+  expect((await page.request.get("/ลิงก์ผิด")).status()).toBe(404);
+  await evidence(page, info, "not-found");
+  await page.getByRole("link", { name: "ดูคลัง Prompt" }).click();
+  await expect(page.locator('#feed a[href^="/post/"]').first()).toBeVisible();
+});
+
+test("E2E-22 ช่องกรอกบนมือถือตัวหนังสือไม่เล็กกว่า 16px และปุ่มกดได้ง่าย @readonly", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "เฉพาะมือถือ: iPhone จะซูมหน้าเองถ้าช่องกรอกเล็กกว่านี้");
+  for (const path of ["/", "/practice", "/post/p1", "/trending"]) {
+    await page.goto(path);
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("input:not([type=file]):not([type=checkbox]), textarea, select")].filter((e) => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.getAttribute("aria-label") ?? e.id ?? e.tagName),
+    );
+    expect(small, path).toEqual([]);
+    const tight = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main button, header button, nav[aria-label*='มือถือ'] a")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && Math.min(r.width, r.height) < 24; }).map((e) => (e.getAttribute("aria-label") ?? e.innerText).slice(0, 30)),
+    );
+    expect(tight, `${path} ปุ่มเล็กกว่า 24px`).toEqual([]);
+  }
+});
+
 test("E2E-13 โพสต์ที่ทดสอบแล้วแสดงรุ่น AI และคำตอบจริง @readonly", async ({ page }, info) => {
   await page.goto("/post/p1");
   await expect(page.getByRole("heading", { name: "ผลทดสอบจริง" })).toBeVisible();
@@ -166,21 +288,18 @@ test("E2E-13 โพสต์ที่ทดสอบแล้วแสดงร�
 
 /* ---------- สมาชิก (สร้างข้อมูล — ทดสอบในเครื่อง/CI เท่านั้น) ---------- */
 
-test("E2E-08 สมัคร → ยอมรับเงื่อนไข → สร้างโพสต์ผ่านตัวช่วย 4 ขั้น → เผยแพร่", async ({ page }, info) => {
+test("E2E-08 สมัคร → ยอมรับเงื่อนไข → เขียนและเผยแพร่ Prompt จบในหน้าเดียว", async ({ page }, info) => {
   const stamp = uniq(info);
   await loginDemo(page, `e2e ${stamp}`);
   await page.goto("/create");
-  await page.getByRole("button", { name: /^Prompt/ }).first().click();
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.locator("#cTitle").fill(`สรุปรายงานประชุม E2E ${stamp}`);
   await page.locator("#cBody").fill("คุณคือเลขานุการ ช่วยสรุปรายงานประชุม [วางเนื้อหา] เป็นหัวข้อย่อยไม่เกิน 7 ข้อ ห้ามเพิ่มข้อมูลที่ไม่มี" + ` (${stamp})`);
-  await evidence(page, info, "wizard-content");
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
-  await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
-  await page.getByRole("radiogroup", { name: "หมวดหมู่การใช้งาน" }).getByRole("radio").first().click();
-  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio").first().click();
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
-  await evidence(page, info, "wizard-review");
+  // หมวดหมู่กับอาชีพเลือกให้จากข้อความ ผู้ใช้เหลือแค่บอกว่าใช้กับ AI ตัวไหน
+  await expect(page.locator("#cCategory")).not.toHaveValue("");
+  await expect(page.locator("#cProfs").getByRole("button", { name: /^เอา.+ออก$/ }).first()).toBeVisible();
+  await expect(page.getByText("เหลืออีก 1 อย่าง: AI ที่ใช้")).toBeVisible();
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio", { name: "ChatGPT" }).click();
+  await evidence(page, info, "create-form");
   await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
   await page.waitForURL(/\/post\//, { timeout: 30_000 });
   await expect(page.getByText(`สรุปรายงานประชุม E2E ${stamp}`).first()).toBeVisible();
@@ -191,15 +310,9 @@ test("E2E-09 โพสต์ที่มีข้อมูลส่วนบุ�
   const stamp = uniq(info);
   await loginDemo(page, `e2e pii ${stamp}`);
   await page.goto("/create");
-  await page.getByRole("button", { name: /^Prompt/ }).first().click();
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
   await page.locator("#cTitle").fill(`ข้อความติดต่อลูกค้า ${stamp}`);
   await page.locator("#cBody").fill("คุณคือแอดมินร้าน ช่วยเขียนข้อความถึงลูกค้า ให้โทรกลับที่ 0812345678 ห้ามใช้คำหยาบ" + ` (${stamp})`);
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
-  await page.getByRole("button", { name: /พนักงาน|ออฟฟิศ/ }).first().click();
-  await page.getByRole("radiogroup", { name: "หมวดหมู่การใช้งาน" }).getByRole("radio").first().click();
-  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio").first().click();
-  await page.getByRole("button", { name: /ถัดไป/ }).click();
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio", { name: "ChatGPT" }).click();
   await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
   await expect(page.getByText("ส่งให้ผู้ดูแลตรวจแล้ว")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/ข้อมูลส่วนบุคคล|เบอร์โทร/).first()).toBeVisible();
@@ -217,4 +330,49 @@ test("E2E-10 ให้ดาวและบันทึกโพสต์ แล
   await page.goto("/saved");
   await expect(page.locator('a[href="/post/p1"]').first()).toBeVisible();
   await evidence(page, info, "saved-list");
+
+  // การ์ดหน้าแรกเป็นชุดที่ใช้ร่วมกันทุกคน แต่ต้องเห็นว่าใบไหนที่เราบันทึกไว้ โดยลำดับไม่สลับ
+  await page.goto("/");
+  const href = await page.locator("#feed article h3 a").nth(2).getAttribute("href");
+  const card = page.locator("#feed article", { has: page.locator(`h3 a[href="${href}"]`) });
+  await card.getByRole("button", { name: "บันทึก", exact: true }).click();
+  await expect(card.getByRole("button", { name: "บันทึกแล้ว" })).toBeVisible();
+  await page.reload({ waitUntil: "commit" });
+  const order = () => page.locator("#feed article h3 a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  await expect(card).toBeVisible();
+  const atFirst = await order();
+  await expect(card.getByRole("button", { name: "บันทึกแล้ว" })).toBeVisible();
+  expect(await order()).toEqual(atFirst);
+});
+
+test("E2E-19 แนะนำสกิลเสริม AI ในหน้าเดียว มีวิธีติดตั้งเตรียมให้", async ({ page }, info) => {
+  const stamp = uniq(info);
+  await loginDemo(page, `e2e skill ${stamp}`);
+  await page.goto("/create");
+  await page.getByRole("radiogroup", { name: "จะโพสต์อะไร" }).getByRole("radio", { name: "สกิลเสริม AI" }).click();
+  await page.locator("#cLink").fill("https://github.com/anthropics/skills/tree/main/skills/pptx");
+  await page.locator("#cTitle").fill(`Skill ทำสไลด์ E2E ${stamp}`);
+  await page.locator("#cBody").fill(`ช่วยให้ Claude ทำสไลด์เป็นไฟล์ .pptx ที่แก้ต่อได้ เหมาะกับครูที่ทำสื่อการสอน (${stamp})`);
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio", { name: "Claude" }).click();
+  // วิธีติดตั้งเตรียมให้ตาม AI ที่เลือก ไม่ต้องพิมพ์เอง
+  await expect(page.getByText(/^เหลืออีก/)).toHaveCount(0);
+  await evidence(page, info, "create-skill");
+  await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
+  await expect(page.getByRole("heading", { name: "วิธีติดตั้งแบบง่าย" }).or(page.getByText("ส่งให้ผู้ดูแลตรวจแล้ว"))).toBeVisible({ timeout: 30_000 });
+  await evidence(page, info, "skill-sent");
+});
+
+test("E2E-20 กดเผยแพร่ทั้งที่ยังไม่ครบ พาไปช่องที่ขาด และฉบับร่างไม่หาย", async ({ page }, info) => {
+  const stamp = uniq(info);
+  await loginDemo(page, `e2e draft ${stamp}`);
+  await page.goto("/create");
+  await page.locator("#cTitle").fill(`ร่างประกาศร้าน ${stamp}`);
+  await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
+  await expect(page.locator("#cBody")).toBeFocused();
+  await expect(page.locator("#cBody")).toHaveAttribute("aria-invalid", "true");
+  await evidence(page, info, "missing-field");
+  await page.waitForTimeout(800);
+  await page.goto("/");
+  await page.goto("/create");
+  await expect(page.locator("#cTitle")).toHaveValue(`ร่างประกาศร้าน ${stamp}`);
 });

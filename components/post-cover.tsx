@@ -2,29 +2,30 @@
 
 import { useState } from "react";
 import type { PostView } from "@/lib/data";
+import { cardImage, isTextResult } from "@/lib/post-image";
 import { cn } from "@/lib/utils";
 import { CategoryArtwork } from "@/components/category-art";
 
-
 /**
- * ปกโพสต์: ใช้รูปผลลัพธ์จริงที่ผู้เขียนแนบ ถ้าไม่มีจะใช้ภาพประกอบประจำหมวดของ Prompt อัตโนมัติ
+ * ปกโพสต์บนการ์ด: ใช้รูปผลลัพธ์จริงที่ผู้เขียนแนบ (รูปย่อก่อน ถ้าไม่มีใช้รูปเต็ม) ถ้าไม่มีรูปใช้ภาพประกอบประจำหมวด
  * (ดู lib/category-art.ts — วางรูปประจำหมวดเองได้)
  */
-export function PostCover({ post, className, priority, showSnippet = true, tall }: { post: Pick<PostView, "image" | "cat" | "type" | "body" | "title">; className?: string; priority?: boolean; showSnippet?: boolean; tall?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  if (post.image && !failed) {
+export function PostCover({ post, className, priority, compact, tall }: { post: Pick<PostView, "image" | "cat" | "title">; className?: string; priority?: boolean; compact?: boolean; tall?: boolean }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = post.image && [cardImage(post.image), post.image].find((s) => !failed.includes(s));
+  if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={post.image}
+        src={src}
         alt={`ตัวอย่างผลลัพธ์: ${post.title}`}
         loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         decoding="async"
-        onError={() => setFailed(true)}
-        className={cn("absolute inset-0 h-full w-full object-cover", className)}
+        onError={() => setFailed((f) => [...f, src])}
+        className={cn("absolute inset-0 h-full w-full object-cover", tall && isTextResult(post.image!) && "object-[16%_50%]", className)}
       />
     );
   }
-  // ไม่มีรูปผลลัพธ์ → ใช้ภาพประกอบประจำหมวดอัตโนมัติ
-  return <CategoryArtwork cat={post.cat} seed={post.title} className={className} compact={!showSnippet} tall={tall} />;
+  return <CategoryArtwork cat={post.cat} seed={post.title} className={className} compact={compact} tall={tall} />;
 }

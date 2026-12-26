@@ -27,14 +27,14 @@ export async function requireUser(opts: { terms?: boolean } = {}) {
   const u = await getCurrentUser();
   if (!u) throw unauthorized();
   if (opts.terms !== false && !hasAcceptedTerms(u)) {
-    throw new ApiError(403, "terms_required", "กรุณายอมรับเงื่อนไขการใช้บริการก่อนใช้งานส่วนนี้");
+    throw new ApiError(403, "terms_required", "อ่านและยอมรับเงื่อนไขการใช้บริการก่อน แล้วใช้งานส่วนนี้ได้เลย");
   }
   return u;
 }
 
 export async function requireAdmin() {
   const u = await requireUser();
-  if (!u.isAdmin) throw forbidden("เฉพาะผู้ดูแลระบบ");
+  if (!u.isAdmin) throw forbidden("ส่วนนี้สำหรับผู้ดูแล");
   return u;
 }
 

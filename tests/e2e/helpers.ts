@@ -30,9 +30,9 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(over, "หน้ากว้างเกินจอ (มี scroll แนวนอน)").toBeLessThanOrEqual(1);
 }
 
-/** ปิดหน้าต่างแนะนำ "คุณทำงานอะไร?" อัตโนมัติถ้าเด้งขึ้นมาระหว่างทดสอบ (ผู้ใช้ใหม่จะเห็นครั้งแรก) */
+/** ปิดหน้าต่างแนะนำ "คุณทำงานอะไร" อัตโนมัติถ้าเด้งขึ้นมาระหว่างทดสอบ (ผู้ใช้ใหม่จะเห็นครั้งแรก) */
 export async function autoDismissPicker(page: Page) {
-  await page.addLocatorHandler(page.getByRole("heading", { name: "คุณทำงานอะไร?" }), async () => {
+  await page.addLocatorHandler(page.getByRole("heading", { name: "คุณทำงานอะไร" }), async () => {
     await page.getByRole("button", { name: "ปิด" }).first().click();
   });
 }

@@ -144,20 +144,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const openGate = useCallback((reason = "") => setGate({ open: true, reason }), []);
   const closeGate = useCallback(() => setGate((g) => ({ ...g, open: false })), []);
+  const authLoading = status === "loading";
+  const asked = useRef("");
   const requireLogin = useCallback(
     (reason: string) => {
-      if (user) return true;
+      // เพิ่งเปิดหน้า ยังไม่รู้ว่าเข้าสู่ระบบอยู่ไหม: ให้ทำต่อก่อน ถ้ายังไม่ได้เข้าสู่ระบบ API จะตอบ 401 แล้วค่อยชวน
+      asked.current = authLoading ? reason : "";
+      if (user || authLoading) return true;
       openGate(reason);
       return false;
     },
-    [user, openGate],
+    [user, authLoading, openGate],
   );
 
   /* error กลางจาก API */
   useEffect(
     () =>
       onApiError((e: ClientApiError) => {
-        if (e.status === 401) openGate();
+        if (e.status === 401) openGate(asked.current);
         else if (e.code === "terms_required") router.push(`/welcome?next=${encodeURIComponent(pathname)}`);
         else toast(e.message);
       }),
@@ -172,9 +176,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const cur = patches[p.id]?.bookmarked ?? p.bookmarked;
       patch(p.id, { bookmarked: !cur });
       try {
-        const r = await apiFetch<{ bookmarked: boolean }>(`/api/posts/${p.id}/bookmark`, { method: "POST" });
+        const r = await apiFetch<{ bookmarked: boolean }>(`/api/posts/${p.id}/bookmark`, { body: { saved: !cur } });
         patch(p.id, { bookmarked: r.bookmarked });
-        toast(r.bookmarked ? "บันทึกไว้แล้ว" : "นำออกจากรายการบันทึก");
+        toast(r.bookmarked ? "บันทึกไว้แล้ว" : "เอาออกจากรายการที่บันทึกแล้ว");
         return r.bookmarked;
       } catch {
         patch(p.id, { bookmarked: cur });
@@ -217,7 +221,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {}
         ta.remove();
       }
-      toast(hasPlaceholder(p.body) ? "คัดลอกแล้ว — แทนที่ข้อความใน [ ] ด้วยข้อมูลของคุณก่อนส่งให้ AI" : "คัดลอกแล้ว — วางในช่องแชตของ AI ได้เลย");
+      toast(hasPlaceholder(p.body) ? "คัดลอกแล้ว เติมข้อมูลของคุณในช่อง [ ] ก่อนส่งให้ AI" : "คัดลอกแล้ว วางในช่องแชตของ AI ได้เลย");
       try {
         const r = await apiFetch<{ copies: number }>(`/api/posts/${p.id}/copy`, { method: "POST", quiet: true });
         patch(p.id, { copies: r.copies });
@@ -257,7 +261,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     user,
     me,
     refreshMe,
-    authLoading: status === "loading",
+    authLoading,
     requireLogin,
     gate,
     openGate,

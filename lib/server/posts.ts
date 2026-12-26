@@ -20,6 +20,7 @@ import {
 import type { PostComment, PostView } from "@/lib/data";
 import { isQualityPost, levelFor } from "@/lib/rewards";
 import { moderate, summarize } from "@/lib/moderation";
+import { searchPlan } from "@/lib/search";
 import type { ListQuery, PostInput } from "@/lib/validation";
 import { randomId } from "./crypto";
 import { testedWith, textResultIds } from "./evidence";
@@ -145,8 +146,44 @@ const isVisual = () => {
   return sql`(case when ${ok} then 1 else 0 end)`;
 };
 
-/** visualFirst: จัดโพสต์ภาพขึ้นก่อนแล้วจึงเรียงตาม sort — เปลี่ยนเฉพาะลำดับ ไม่แก้ยอดใด ๆ */
-export async function listPosts(q: ListQuery, viewer?: Viewer | null, opts: { visualFirst?: boolean } = {}): Promise<{ items: PostView[]; nextCursor: number | null; authorIds?: (string | null)[] }> {
+// นิพจน์เดียวกับดัชนี posts_search_trgm → ใช้ดัชนี trigram ได้
+const HAYSTACK = sql`(${posts.title} || ' ' || ${posts.body} || ' ' || ${posts.category} || ' ' || ${posts.aiTag})`;
+const contains = (col: SQL | typeof posts.title, forms: string[]) => or(...forms.map((f) => sql`${col} ilike ${`%${escapeLike(f)}%`}`))!;
+
+/**
+ * เงื่อนไขค้นหา: มีครบทุกคำในลำดับใดก็ได้ (โพสต์ที่ตรงทั้งวลีมีครบทุกคำอยู่แล้ว จึงไม่ต้องค้นวลีซ้ำ)
+ * loose = ใช้เมื่อแบบแรกไม่เจอเลย: ชื่อมีคำใดคำหนึ่ง หรือเนื้อหาขาดไปแค่คำเดียวจากสามคำขึ้นไป
+ */
+function searchFilter(q: string, loose: boolean) {
+  const { phrase, words } = searchPlan(q);
+  // คำยาวพบน้อยกว่าคำสั้น ตรวจก่อนจึงตัดโพสต์ที่ไม่ตรงได้เร็ว
+  const list = words.length ? [...words].sort((a, b) => b[0].length - a[0].length) : [phrase];
+  const every = (l: string[][]) => and(...l.map((w) => contains(HAYSTACK, w)))!;
+  const count = (col: SQL | typeof posts.title, weight: number) => list.map((w) => sql`(case when ${contains(col, w)} then ${sql.raw(String(weight))} else 0 end)`);
+  const plus = (parts: SQL[]) => sql.join(parts, sql` + `);
+  const inTitle = count(posts.title, 10);
+  if (loose) {
+    const allButOne = list.length > 2 ? list.map((_, i) => every(list.filter((_, j) => j !== i))) : [];
+    return { where: or(...list.map((w) => contains(posts.title, w)), ...allButOne)!, rank: desc(plus([...inTitle, ...count(HAYSTACK, 1)])), canLoosen: false };
+  }
+  return {
+    where: every(list),
+    // ชื่อตรงทั้งวลี → เนื้อหาตรงทั้งวลี → ที่เหลือเรียงตามจำนวนคำที่อยู่ในชื่อ
+    rank: desc(
+      list.length === 1 && list[0][0] === phrase[0]
+        ? inTitle[0]
+        : sql`(case when ${contains(posts.title, phrase)} then 1000 when ${contains(HAYSTACK, phrase)} then 500 else ${plus(inTitle)} end)`,
+    ),
+    canLoosen: words.length >= 2,
+  };
+}
+
+/** visualFirst: จัดโพสต์ภาพขึ้นก่อนแล้วจึงเรียงตาม sort — เปลี่ยนเฉพาะลำดับ ไม่แก้ยอดใด ๆ | approx = ไม่มีโพสต์ที่ตรงทุกคำ จึงให้ที่ใกล้เคียงแทน */
+export async function listPosts(
+  q: ListQuery,
+  viewer?: Viewer | null,
+  opts: { visualFirst?: boolean; loose?: boolean } = {},
+): Promise<{ items: PostView[]; nextCursor: number | null; authorIds?: (string | null)[]; approx?: boolean }> {
   const db = await getDb();
   const where: SQL[] = [];
   let ownView = false;
@@ -169,11 +206,8 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null, opts: { vi
       where.push(or(eq(posts.category, t), eq(posts.aiTag, t), sql`${t} = any(${posts.professions})`)!);
     }
   }
-  if (q.q) {
-    const like = `%${escapeLike(q.q.trim())}%`;
-    // นิพจน์เดียวกับดัชนี posts_search_trgm → ใช้ดัชนี trigram ได้
-    where.push(sql`(${posts.title} || ' ' || ${posts.body} || ' ' || ${posts.category} || ' ' || ${posts.aiTag}) ilike ${like}`);
-  }
+  const search = q.q?.trim() ? searchFilter(q.q, !!opts.loose) : null;
+  if (search) where.push(search.where);
   if (q.saved) {
     if (!viewer) return { items: [], nextCursor: null };
     where.push(sql`exists (select 1 from bookmarks b where b.post_id = ${posts.id} and b.user_id = ${viewer.id})`);
@@ -195,13 +229,14 @@ export async function listPosts(q: ListQuery, viewer?: Viewer | null, opts: { vi
   }
   const rows = (await base
     .where(and(...where))
-    .orderBy(...(opts.visualFirst ? [desc(isVisual())] : []), ...order, desc(posts.id))
+    .orderBy(...(opts.visualFirst ? [desc(isVisual())] : []), ...(search && q.sort === "popular" ? [search.rank] : []), ...order, desc(posts.id))
     .limit(q.limit + 1)
     .offset(q.cursor)) as Row[];
 
+  if (!rows.length && search?.canLoosen && !opts.loose) return listPosts(q, viewer, { ...opts, loose: true });
   const more = rows.length > q.limit;
   const page = rows.slice(0, q.limit);
-  return { items: await decorate(db, page, viewer), nextCursor: more ? q.cursor + q.limit : null, authorIds: page.map((r) => r.authorId) };
+  return { items: await decorate(db, page, viewer), nextCursor: more ? q.cursor + q.limit : null, authorIds: page.map((r) => r.authorId), ...(opts.loose && page.length ? { approx: true } : {}) };
 }
 
 /** เติมข้อมูลเฉพาะผู้ชม (บันทึกไว้/ดาวที่ให้/เป็นโพสต์ของฉัน) ให้รายการโพสต์ที่ดึงจากแคชสาธารณะ */
@@ -300,7 +335,7 @@ async function bumpStat(db: DB, postId: string, field: "copies" | "views" | "boo
 async function resolveUpload(db: DB, ownerId: string, uploadId?: string | null) {
   if (!uploadId) return null;
   const [u] = await db.select({ url: uploads.url, ownerId: uploads.ownerId, moderation: uploads.moderation }).from(uploads).where(eq(uploads.id, uploadId)).limit(1);
-  if (!u || u.ownerId !== ownerId) throw bad("ไม่พบรูปที่อัปโหลด กรุณาอัปโหลดใหม่");
+  if (!u || u.ownerId !== ownerId) throw bad("ไม่พบรูปที่แนบ ลองแนบใหม่อีกครั้ง");
   return u;
 }
 
@@ -335,7 +370,7 @@ async function flagDuplicate(db: DB, body: string, mod: ModerationResult, self?:
   return {
     ...mod,
     decision: "review",
-    reasons: [...mod.reasons, { source: "rule", code: "duplicate", label: "เนื้อหาเหมือนกับโพสต์ที่มีอยู่แล้ว — ผู้ดูแลจะตรวจว่าเป็นการโพสต์ซ้ำหรือไม่", severity: "review" }],
+    reasons: [...mod.reasons, { source: "rule", code: "duplicate", label: "เนื้อหาเหมือนกับโพสต์ที่มีอยู่แล้ว ผู้ดูแลจะช่วยดูว่าโพสต์ซ้ำหรือไม่", severity: "review" }],
   };
 }
 
@@ -483,20 +518,25 @@ export async function ratePost(user: User, id: string, stars: number) {
   });
 }
 
-export async function toggleBookmark(user: User, id: string) {
+/** saved = ผลที่ต้องการ (บันทึก/เอาออก) ส่งซ้ำได้โดยยอดไม่เพิ่ม · ไม่ระบุ = สลับสถานะ */
+export async function toggleBookmark(user: User, id: string, saved?: boolean) {
   const db = await getDb();
   return db.transaction(async (tx) => {
     const t = tx as unknown as DB;
     await getPublishedRow(t, id);
-    const del = await t.delete(bookmarks).where(and(eq(bookmarks.userId, user.id), eq(bookmarks.postId, id))).returning({ p: bookmarks.postId });
-    if (del.length) {
-      await t.update(posts).set({ bookmarkCount: sql`greatest(0, ${posts.bookmarkCount} - 1)` }).where(eq(posts.id, id));
-      await bumpStat(t, id, "bookmarks", -1);
-      return { bookmarked: false };
+    if (saved !== true) {
+      const del = await t.delete(bookmarks).where(and(eq(bookmarks.userId, user.id), eq(bookmarks.postId, id))).returning({ p: bookmarks.postId });
+      if (del.length) {
+        await t.update(posts).set({ bookmarkCount: sql`greatest(0, ${posts.bookmarkCount} - 1)` }).where(eq(posts.id, id));
+        await bumpStat(t, id, "bookmarks", -1);
+      }
+      if (del.length || saved === false) return { bookmarked: false };
     }
-    await t.insert(bookmarks).values({ userId: user.id, postId: id }).onConflictDoNothing();
-    await t.update(posts).set({ bookmarkCount: sql`${posts.bookmarkCount} + 1` }).where(eq(posts.id, id));
-    await bumpStat(t, id, "bookmarks");
+    const added = await t.insert(bookmarks).values({ userId: user.id, postId: id }).onConflictDoNothing().returning({ p: bookmarks.postId });
+    if (added.length) {
+      await t.update(posts).set({ bookmarkCount: sql`${posts.bookmarkCount} + 1` }).where(eq(posts.id, id));
+      await bumpStat(t, id, "bookmarks");
+    }
     return { bookmarked: true };
   });
 }
@@ -569,7 +609,7 @@ export async function listComments(postId: string, viewer?: Viewer | null): Prom
     image: c.image,
     frame: c.frame,
     demo: c.provider === "seed",
-    at: relTime(c.createdAt) + (c.status === "pending" ? " · รอตรวจ" : ""),
+    at: relTime(c.createdAt) + (c.status === "pending" ? " (รอตรวจ)" : ""),
     text: c.body,
     mine: !!viewer && viewer.id === c.userId,
     likes: Number(c.likes) || 0,

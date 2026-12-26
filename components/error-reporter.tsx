@@ -14,6 +14,8 @@ export function ErrorReporter() {
       if (!message || sent.has(message) || sent.size >= 5) return;
       // ข้อผิดพลาดจากส่วนขยายของเบราว์เซอร์หรือสคริปต์ภายนอก ไม่ใช่ของระบบ
       if (/extension:\/\/|ResizeObserver loop|Script error\.?$/i.test(`${message} ${stack ?? ""}`)) return;
+      // React #419 = ส่วนนั้นหยุดที่เซิร์ฟเวอร์ (รวมถึงโพสต์หรือโปรไฟล์ที่ไม่มีอยู่) ถ้าเป็นข้อผิดพลาดจริง เซิร์ฟเวอร์รายงานเองแล้ว
+      if (/React error #419|could not finish this Suspense boundary/.test(message)) return;
       sent.add(message);
       const body = JSON.stringify({ message: message.slice(0, 500), stack: stack?.slice(0, 4000), path: location.pathname });
       fetch("/api/client-errors", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});

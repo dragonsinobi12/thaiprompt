@@ -72,7 +72,7 @@ export function SocialButtons({
             {isBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : s.icon}
             {variant === "stack" && (
               <>
-                <span>ดำเนินการต่อด้วย {s.label}</span>
+                <span>เข้าสู่ระบบด้วย {s.label}</span>
                 {s.id === last && ready && (
                   <span className="absolute right-4 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
                     ใช้ล่าสุด

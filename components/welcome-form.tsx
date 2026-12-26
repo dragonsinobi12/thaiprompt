@@ -39,19 +39,19 @@ export function WelcomeForm({ next, name: initialName, profession: initialProf, 
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 pb-28">
+    <main id="main" className="mx-auto max-w-2xl px-4 py-8 pb-28">
       <div className="mb-6 flex justify-center"><Logo /></div>
       <div className="glass rounded-[2rem] p-6 sm:p-9">
-        <h1 className="font-display text-3xl font-bold tracking-tight">{returning ? "เงื่อนไขการใช้บริการมีการปรับปรุง" : "ยินดีต้อนรับสู่ ThaiPrompt 👋"}</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {returning ? `กรุณาอ่านและยอมรับเงื่อนไขฉบับวันที่ ${TERMS_UPDATED_TH} เพื่อใช้งานต่อ` : "อีกขั้นเดียวก็เริ่มใช้งานได้ — ตั้งชื่อที่แสดงและบอกเราว่าคุณทำงานอะไร เพื่อแนะนำ Prompt ที่ตรงกับคุณ"}
+        <h1 className="font-display text-3xl font-bold tracking-tight">{returning ? "เงื่อนไขการใช้บริการมีการปรับปรุง" : "ยินดีต้อนรับสู่ ThaiPrompt"}</h1>
+        <p className="mt-2 text-[15px] text-muted-foreground">
+          {returning ? `มีฉบับใหม่วันที่ ${TERMS_UPDATED_TH} อ่านแล้วกดยอมรับเพื่อใช้งานต่อได้เลย` : "อีกขั้นเดียวก็เริ่มใช้งานได้ ตั้งชื่อที่อยากให้คนอื่นเห็น แล้วบอกเราว่าคุณทำงานอะไร เราจะเลือก Prompt ที่ตรงกับงานของคุณมาให้"}
         </p>
 
         {!returning && (
           <>
-            <label htmlFor="wName" className="mb-1.5 mt-6 block text-sm font-semibold">ชื่อที่แสดงต่อสาธารณะ</label>
-            <input id="wName" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} className="w-full rounded-2xl border border-border bg-background/60 px-4 py-2.5 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30" />
-            <p className="mt-1 text-xs text-muted-foreground">ใช้ชื่อเล่นได้ ไม่จำเป็นต้องเป็นชื่อจริง</p>
+            <label htmlFor="wName" className="mb-1.5 mt-6 block text-sm font-semibold">ชื่อที่คนอื่นจะเห็น</label>
+            <input id="wName" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} className="w-full rounded-2xl border border-muted-foreground/30 bg-background px-4 py-2.5 text-[16px] outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/30" />
+            <p className="mt-1.5 text-[13.5px] text-muted-foreground">ใช้ชื่อเล่นได้ ไม่ต้องเป็นชื่อจริง</p>
 
             <span className="mb-2 mt-6 block text-sm font-semibold">คุณทำงานอะไร? <span className="font-normal text-muted-foreground">(ไม่บังคับ)</span></span>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -59,24 +59,24 @@ export function WelcomeForm({ next, name: initialName, profession: initialProf, 
                 <button key={p.id} type="button" aria-pressed={prof === p.id} onClick={() => setProf(prof === p.id ? null : p.id)} className={cn("relative flex flex-col items-center gap-1 rounded-2xl border p-2 text-center transition-colors", prof === p.id ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
                   {prof === p.id && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-primary" />}
                   <ProfessionIcon p={p} size={38} />
-                  <span className="text-[11.5px] font-semibold leading-tight">{p.short}</span>
+                  <span className="text-[13px] font-medium leading-tight">{p.short}</span>
                 </button>
               ))}
             </div>
           </>
         )}
 
-        <div className="mt-6 rounded-2xl border border-border bg-background/50 p-4 text-sm">
+        <div className="mt-6 rounded-2xl border border-border bg-background/50 p-4 text-[14.5px] leading-relaxed">
           <p className="mb-2 flex items-center gap-1.5 font-semibold"><ShieldCheck className="h-4 w-4 text-primary" /> สรุปสั้น ๆ ก่อนกดยอมรับ</p>
           <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-            <li>เราเก็บเฉพาะชื่อที่แสดง รูปโปรไฟล์ และรหัสอ้างอิงบัญชีแบบเข้ารหัส — ไม่เก็บอีเมลหรือรหัสผ่าน</li>
-            <li>โพสต์และความคิดเห็นจะถูกตรวจด้วย AI และผู้ดูแลก่อนแสดง เพื่อป้องกันเนื้อหาผิดกฎหมาย</li>
-            <li>ห้ามใส่ข้อมูลส่วนบุคคลของผู้อื่น และห้ามโพสต์เนื้อหาที่ละเมิดลิขสิทธิ์</li>
+            <li>เราเก็บชื่อที่แสดง รูปโปรไฟล์ และรหัสอ้างอิงบัญชีแบบเข้ารหัส ไม่เก็บอีเมลหรือรหัสผ่าน</li>
+            <li>โพสต์และความคิดเห็นผ่านการคัดกรองอัตโนมัติก่อนแสดง ถ้ามีจุดที่น่าสงสัย ผู้ดูแลจะช่วยตรวจ</li>
+            <li>เลี่ยงการใส่ข้อมูลส่วนตัวของผู้อื่น และเนื้อหาที่ละเมิดลิขสิทธิ์</li>
             <li>XP และรางวัลไม่มีมูลค่าเป็นเงิน และอาจเปลี่ยนแปลงได้</li>
-            <li>คุณลบบัญชีและข้อมูลทั้งหมดได้เองทุกเมื่อที่หน้าตั้งค่า</li>
+            <li>ลบบัญชีและข้อมูลทั้งหมดได้เองที่หน้าตั้งค่า เมื่อไรก็ได้</li>
           </ul>
         </div>
-        <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+        <label className="mt-4 flex cursor-pointer items-start gap-3 text-[14.5px]">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" />
           <span>
             ฉันได้อ่านและยอมรับ <Link href="/terms" target="_blank" className="font-semibold text-primary hover:underline">เงื่อนไขการใช้บริการ</Link>,{" "}
@@ -88,6 +88,6 @@ export function WelcomeForm({ next, name: initialName, profession: initialProf, 
           {busy && <Loader2 className="h-5 w-5 animate-spin" />} {returning ? "ยอมรับและใช้งานต่อ" : "เริ่มใช้งาน ThaiPrompt"}
         </Button>
       </div>
-    </div>
+    </main>
   );
 }
