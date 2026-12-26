@@ -171,12 +171,30 @@ test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @re
   await expect(page.getByRole("heading", { level: 1 })).toContainText("วันนี้ใช้ Prompt อะไรดี");
   const cards = page.locator('a[href^="/post/"]');
   await expect(cards.first()).toBeVisible();
-  // ทุกอันดับขนาดเท่ากัน อันดับ 1-4 อยู่แถวเดียวกันบนคอม และไม่มีกล่องชวนโพสต์คั่น
-  const boxes = await Promise.all([0, 1, 2, 3, 4].map((i) => cards.nth(i).boundingBox()));
-  for (const b of boxes) expect(Math.abs(b!.width - boxes[0]!.width) + Math.abs(b!.height - boxes[0]!.height)).toBeLessThan(2);
+  // แท่นชูโรง: อันดับ 1 ใหญ่ที่สุด (คอม: อยู่กลางระหว่าง 2 กับ 3 ฐานเสมอกัน · มือถือ: เต็มแถวแล้วตามด้วย 2-3 คู่กัน)
+  await expect.poll(async () => cards.nth(0).evaluate((e) => getComputedStyle(e).transform)).toBe("none");
+  const boxes = (await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map((i) => cards.nth(i).boundingBox()))).map((b) => b!);
+  const [first, second, third, ...rest] = boxes;
+  for (const b of [second, third]) expect(first.width * first.height).toBeGreaterThan(b.width * b.height * 1.5);
   if (info.project.name === "desktop") {
-    for (const b of boxes.slice(0, 4)) expect(Math.abs(b!.y - boxes[0]!.y)).toBeLessThan(2);
-    expect(boxes[4]!.y).toBeGreaterThan(boxes[0]!.y + 50);
+    expect(second.x + second.width).toBeLessThan(first.x);
+    expect(first.x + first.width).toBeLessThan(third.x);
+    for (const b of [second, third]) expect(Math.abs(b.y + b.height - first.y - first.height)).toBeLessThan(2);
+    expect(first.y).toBeLessThan(Math.min(second.y, third.y));
+    for (const b of rest.slice(0, 4)) expect(Math.abs(b.y - rest[0].y)).toBeLessThan(2);
+  } else {
+    expect(second.y).toBeGreaterThan(first.y + first.height);
+    expect(Math.abs(second.y - third.y)).toBeLessThan(2);
+  }
+  // อันดับ 4 ลงไปขนาดเท่ากันทุกใบ และไม่มีแถวที่เหลือใบเดียว
+  for (const b of rest) expect(Math.abs(b.width - rest[0].width) + Math.abs(b.height - rest[0].height)).toBeLessThan(2);
+  expect(((await cards.count()) - 3) % 2).toBe(0);
+  // ไฟ แสงเรือง และแสงรอบกรอบต้องขยับจริง (รวมเครื่องที่ตั้งค่าลดการเคลื่อนไหว ซึ่งช้าลงแต่ไม่หยุด)
+  const slowest = () => page.evaluate(() => Math.min(...document.getAnimations().filter((a) => ["flame-sway", "ember-breathe", "podium-orbit"].includes((a as CSSAnimation).animationName)).map((a) => Number(a.effect!.getTiming().duration))));
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await expect.poll(slowest).toBeGreaterThan(1000);
+    expect(await slowest()).toBeLessThan(20_000);
   }
   for (const n of [1, 2, 3]) await expect(page.getByText(`มาแรงอันดับ ${n}`).last()).toBeVisible();
   await expect(page.getByText("แบ่งปัน Prompt ของคุณ")).toHaveCount(0);

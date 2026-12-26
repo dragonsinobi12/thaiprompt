@@ -18,6 +18,11 @@ export function SearchBox() {
   const [focus, setFocus] = useState(false);
 
   useEffect(() => setValue(query), [query]);
+  // พิมพ์ไว้ตั้งแต่หน้ายังโหลดไม่เสร็จ: เก็บคำที่พิมพ์ไว้ ไม่ล้างทิ้งตอนหน้าพร้อมใช้งาน (ต้องอยู่หลัง effect ด้านบน)
+  useEffect(() => {
+    const typed = ref.current?.value;
+    if (typed) setValue(typed.slice(0, 100));
+  }, []);
   const suggest = useMemo(() => suggestFor(value, tags), [value, tags]);
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export function SearchBox() {
       accept(suggest[0]);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      run(value);
+      run(e.currentTarget.value);
       ref.current?.blur();
     } else if (e.key === "Backspace" && !value && tags.length) {
       removeTag(tags[tags.length - 1]);

@@ -13,11 +13,12 @@ const getTrending = unstable_cache(
   async (sort: "trending" | "new" | "rating") => {
     // ช่วงเปิดตัวที่สมาชิกจริงยังน้อย: มาแรงจัดโพสต์ภาพขึ้นก่อน และแจ้งไว้บนหน้า (แท็บอื่นเรียงตามจริงเสมอ)
     const visualFirst = sort === "trending" && (await isLaunchPhase());
-    const { items } = await listPosts({ tab: "all", sort, cursor: 0, limit: 24 }, null, { visualFirst });
+    // มาแรง: แท่นชูโรง 3 + ตาราง 20 ใบ (เต็มแถวพอดีทั้งแถวละ 4 และแถวละ 2)
+    const { items } = await listPosts({ tab: "all", sort, cursor: 0, limit: sort === "trending" ? 23 : 24 }, null, { visualFirst });
     // ส่งเฉพาะข้อมูลที่การ์ดใช้ (ตัดเนื้อหา Prompt ยาว ๆ ออก) → หน้าเล็กลงและเปิดเร็วขึ้น
     return { visualFirst, items: items.map((p) => ({ ...p, body: p.body.slice(0, 240), pros: [], cons: [], steps: [] })) };
   },
-  ["trending-v5"],
+  ["trending-v6"],
   { revalidate: 60, tags: ["posts"] },
 );
 
