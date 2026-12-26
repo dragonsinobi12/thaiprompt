@@ -22,13 +22,13 @@ function useReducedMotion() {
 
 /**
  * ส่วนหัวหน้าแรก: ข้อความอยู่ซ้าย จอกว้างมีการ์ดโพสต์จริงสามใบอยู่ขวา
- * พื้นหลังขยับช้า ๆ และหยุดนิ่งเมื่อเครื่องเปิด "ลดการเคลื่อนไหว"
+ * พื้นหลังขยับตลอด เครื่องที่ปิดแอนิเมชันหรือเปิด "ลดการเคลื่อนไหว" จะขยับช้าลง แต่ต้องไม่ตั้งความเร็วเป็น 0
  */
 export function Hero({ posts }: { posts: OpeningPost[] }) {
   const reduced = useReducedMotion();
   return (
     <section className="relative isolate overflow-hidden border-b border-border/60">
-      <AnimatedGradient variant="mist" speed={reduced ? 0 : 0.35} opacity={0.8} className="absolute inset-0 -z-10 h-full w-full max-lg:opacity-60" />
+      <AnimatedGradient variant="mist" speed={reduced ? 0.12 : 0.6} opacity={0.8} className="absolute inset-0 -z-10 h-full w-full max-lg:opacity-60" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-transparent to-background" />
 
       <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-10 px-4 pb-8 pt-8 md:pt-10 lg:pb-10">

@@ -30,6 +30,32 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(over, "หน้ากว้างเกินจอ (มี scroll แนวนอน)").toBeLessThanOrEqual(1);
 }
 
+/** พื้นหลังส่วนหัวต้องขยับ แม้เครื่องปิดแอนิเมชันไว้: จำสีของพื้นหลังภาพแรก แล้วรอให้เปลี่ยน */
+export async function expectHeroMoves(page: Page) {
+  if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl")))) return;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("section canvas").first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  /** จำนวนค่าสีที่ต่างจากภาพแรก (เทียบในหน้าเว็บ ส่งออกมาแค่ตัวเลข) */
+  const changed = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((done) =>
+          requestAnimationFrame(() => {
+            const small = Object.assign(document.createElement("canvas"), { width: 160, height: 50 });
+            const ctx = small.getContext("2d")!;
+            ctx.drawImage(document.querySelector<HTMLCanvasElement>("section canvas")!, 0, 0, 160, 50);
+            const now = ctx.getImageData(0, 0, 160, 50).data;
+            const w = window as Window & { heroFirst?: Uint8ClampedArray };
+            const first = (w.heroFirst ??= now);
+            done(now.filter((v, k) => Math.abs(v - first[k]) > 4).length);
+          }),
+        ),
+    );
+  await changed();
+  await expect.poll(changed, { message: "พื้นหลังส่วนหัวหยุดนิ่ง", timeout: 6_000 }).toBeGreaterThan(20);
+}
+
 /** ปิดหน้าต่างแนะนำ "คุณทำงานอะไร" อัตโนมัติถ้าเด้งขึ้นมาระหว่างทดสอบ (ผู้ใช้ใหม่จะเห็นครั้งแรก) */
 export async function autoDismissPicker(page: Page) {
   await page.addLocatorHandler(page.getByRole("heading", { name: "คุณทำงานอะไร" }), async () => {
