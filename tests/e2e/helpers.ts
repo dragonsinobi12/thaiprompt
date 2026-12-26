@@ -30,6 +30,20 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(over, "หน้ากว้างเกินจอ (มี scroll แนวนอน)").toBeLessThanOrEqual(1);
 }
 
+/** ป้ายของการ์ดในแถวเดียวกันต้องอยู่แนวเดียวกัน ไม่ว่าชื่อโพสต์จะยาวกี่บรรทัด */
+export async function expectTagsAligned(page: Page) {
+  const gaps = await page.locator("#feed article").evaluateAll((cards) => {
+    const rows: Record<string, number[]> = {};
+    for (const c of cards) {
+      const tag = [...c.querySelectorAll("span.sr-only")].find((s) => s.textContent?.startsWith("ใช้กับ"))?.closest(".inline-flex");
+      if (tag) (rows[Math.round(c.getBoundingClientRect().top)] ??= []).push(tag.getBoundingClientRect().top);
+    }
+    return Object.values(rows).map((tops) => Math.max(...tops) - Math.min(...tops));
+  });
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(Math.max(...gaps), "ป้ายของการ์ดแถวเดียวกันต้องตรงแนวกัน").toBeLessThanOrEqual(1);
+}
+
 /** การ์ดส่วนหัว (จอคอม): ชี้แล้วใบนั้นยกขึ้น หยิบลากแล้วเปลี่ยนใบโดยไม่เปิดโพสต์ และมีปุ่มที่ทำแทนการลากได้ */
 export async function expectHeroDeck(page: Page) {
   const center = page.locator('.deck-card[data-slot="1"]');

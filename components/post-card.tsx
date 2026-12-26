@@ -53,8 +53,11 @@ export function PostCardFace({ post: p, href, children, priority }: { post: Face
           {/* ลิงก์คลุมทั้งการ์ด: กดตรงไหนก็เปิดโพสต์ได้ ยกเว้นปุ่มด้านล่าง */}
           {href ? <Link href={href} onClick={() => p.id && setOpening({ ...p, id: p.id })} className="outline-none after:absolute after:inset-0 after:content-['']"><TitleText>{p.title}</TitleText></Link> : <TitleText>{p.title}</TitleText>}
         </h3>
-        <PostTags ai={p.ai} cat={p.cat} className="mt-2" />
-        {children}
+        {/* ป้ายกับแถวล่างชิดขอบล่างของการ์ดเสมอ ชื่อสั้นหรือยาวต่างกัน ป้ายก็ยังอยู่แนวเดียวกันทั้งแถว */}
+        <div className="mt-auto pt-2.5">
+          <PostTags ai={p.ai} cat={p.cat} />
+          {children}
+        </div>
       </div>
     </article>
   );
@@ -71,7 +74,7 @@ export function PostCard({ post, priority }: { post: PostView; priority?: boolea
 
   return (
     <PostCardFace post={p} href={`/post/${p.id}`} priority={priority}>
-      <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+      <div className="flex min-h-[50px] items-center justify-between gap-3 pt-3">
         <p className="min-w-0 text-[13px] leading-[1.45] text-muted-foreground">
           {p.type !== "ai" && (p.votes ? (
             <span className="flex items-center gap-1 text-foreground">
