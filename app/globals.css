@@ -248,10 +248,30 @@
   .podium-place[data-metal="silver"] { --pic: 214px; --step: 52px; }
   .podium-place[data-metal="bronze"] { --pic: 214px; --step: 34px; }
 }
-/* จอเตี้ย: ย่อรูปลงให้เห็นแท่นครบโดยไม่ต้องเลื่อน */
+/* คอม: หัวข้อกับ 3 อันดับแรกสูงเต็มจอพอดี (98px = แถบเมนู + ระยะขอบบน) การ์ดยืดหดตามความสูงจอ อันดับ 4 ลงไปจึงเห็นเมื่อเลื่อนลงเท่านั้น */
+.trend-more { display: none; }
+@media (min-width: 768px) {
+  .trend-stage { display: flex; min-height: calc(100vh - 98px); min-height: calc(100svh - 98px); flex-direction: column; margin-bottom: 20px; }
+  .trend-stage .podium { width: 100%; max-width: clamp(1000px, 100svh + 160px, 1148px); max-height: 860px; flex: 1; grid-template-rows: minmax(0, 1fr); margin-block: 40px 0; }
+  .trend-stage .podium-place[data-metal="gold"] { display: flex; height: 100%; flex-direction: column; }
+  .trend-stage .podium-place[data-metal="gold"] .podium-card { display: flex; flex: 1; flex-direction: column; }
+  .trend-stage .podium-place[data-metal="gold"] .podium-inner { flex: 1; }
+  .trend-stage .podium-place[data-metal="gold"] .podium-picture { height: auto; min-height: 150px; flex: 1; }
+  .trend-stage .podium-place:not([data-metal="gold"]) { --pic: clamp(110px, (100svh - 540px) * .7, 400px); }
+  .trend-more { display: grid; width: 40px; height: 32px; margin: 2px auto 0; place-items: center; border-radius: 999px; color: hsl(var(--muted-foreground)); transition: color .15s; }
+  .trend-more:hover { color: hsl(var(--foreground)); }
+}
 @media (min-width: 768px) and (max-height: 800px) {
-  .podium-place { --pic: 262px; --step: 62px; }
-  .podium-place[data-metal="silver"], .podium-place[data-metal="bronze"] { --pic: 176px; }
+  .podium-place { --step: 60px; }
+  .podium-place[data-metal="silver"] { --step: 44px; }
+  .podium-place[data-metal="bronze"] { --step: 30px; }
+}
+/* จอเตี้ยมาก: เก็บที่ไว้ให้การ์ด */
+@media (min-width: 768px) and (max-height: 700px) {
+  .podium-place { --step: 44px; }
+  .podium-place[data-metal="silver"] { --step: 36px; }
+  .trend-stage .podium { margin-top: 28px; }
+  .trend-more { display: none; }
 }
 @keyframes podium-rise { from { opacity: 0; transform: translate3d(0, 46px, 0); } }
 .podium-place:focus-visible { outline-offset: 6px; border-radius: 24px; }

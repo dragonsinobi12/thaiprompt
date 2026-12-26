@@ -30,13 +30,15 @@ export function PageSkeleton({ variant, width }: { variant: "profile" | "trendin
         )}
         {variant === "trending" && (
           <>
+            <div className="trend-stage">
             <div className={cn(B, "mx-auto h-11 w-80 max-w-full")} />
             <div className={cn(B, "mx-auto mt-3 h-4 w-96 max-w-full")} />
             <div className={cn(B, "mx-auto mb-5 mt-6 h-10 w-72 max-w-full rounded-full")} />
-            <div className="mx-auto mb-7 mt-11 grid max-w-[1000px] grid-cols-2 items-end gap-3 md:grid-cols-[1fr_1.34fr_1fr] md:gap-[26px]">
-              <div className="col-span-2 h-[430px] animate-pulse rounded-3xl bg-secondary md:order-2 md:col-span-1 md:h-[530px]" />
-              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-1 md:h-[387px]" />
-              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-3 md:h-[362px]" />
+            <div className="podium">
+              <div className="col-span-2 h-[430px] animate-pulse rounded-3xl bg-secondary md:order-2 md:col-span-1 md:h-full" />
+              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-1 md:h-[72%]" />
+              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-3 md:h-[68%]" />
+            </div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl bg-secondary" />)}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Copy, Flame, Star, type LucideIcon } from "lucide-react";
+import { ChevronDown, Clock, Copy, Flame, Star, type LucideIcon } from "lucide-react";
 import type { PostView } from "@/lib/data";
 import { PROFESSIONS } from "@/lib/professions";
 import { setOpening } from "@/lib/client/opening-post";
@@ -29,7 +29,8 @@ export function TrendingGrid({ items, sort, visualFirst }: { items: PostView[]; 
   const top = hot && items.length >= 3 ? 3 : 0;
   return (
     <div>
-      <div className="trend-head mb-4 text-center">
+      <div className={top ? "trend-stage" : undefined}>
+      <div className="mb-4 text-center">
         <h1 className="inline-flex items-center justify-center gap-2.5 font-display text-[clamp(25px,4vw,44px)] font-bold leading-[1.3] tracking-tight sm:gap-3.5">
           <LiveFlame className="h-[1.25em] w-[.95em] shrink-0" />
           <span>วันนี้ใช้ <span className="ember-text">Prompt</span> อะไรดี?</span>
@@ -54,9 +55,15 @@ export function TrendingGrid({ items, sort, visualFirst }: { items: PostView[]; 
         </div>
       </nav>
 
-      {top > 0 && <TrendingPodium items={items.slice(0, top)} />}
+      {top > 0 && (
+        <>
+          <TrendingPodium items={items.slice(0, top)} />
+          <a href="#more" aria-label="ดูอันดับอื่น" className="trend-more"><ChevronDown aria-hidden className="h-5 w-5" /></a>
+        </>
+      )}
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div id="more" className="grid scroll-mt-24 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {items.slice(top).map((p, n) => {
           const i = n + top;
           const meta = TYPE_META[p.type];

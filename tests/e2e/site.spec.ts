@@ -197,6 +197,18 @@ test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @re
     expect(await slowest()).toBeLessThan(20_000);
   }
   for (const n of [1, 2, 3]) await expect(page.getByText(`มาแรงอันดับ ${n}`).last()).toBeVisible();
+  // คอม: จอแรกเห็นแค่ 3 อันดับแรกครบทั้งแท่น อันดับ 4 เห็นเมื่อเลื่อนลงเท่านั้น ไม่ว่าจอสูงเท่าไร
+  if (info.project.name === "desktop") {
+    const before = page.viewportSize()!;
+    for (const size of [{ width: 1366, height: 700 }, { width: 1698, height: 836 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      const bottom = async (i: number) => cards.nth(i).evaluate((e) => e.getBoundingClientRect().bottom - innerHeight);
+      await expect.poll(() => bottom(0), { message: `แท่นต้องอยู่ในจอ ${size.width}x${size.height}` }).toBeLessThanOrEqual(1);
+      await expect.poll(() => cards.nth(3).evaluate((e) => e.getBoundingClientRect().top - innerHeight), { message: `อันดับ 4 ต้องอยู่ใต้จอ ${size.width}x${size.height}` }).toBeGreaterThanOrEqual(0);
+      expect(await bottom(0)).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize(before);
+  }
   await expect(page.getByText("แบ่งปัน Prompt ของคุณ")).toHaveCount(0);
   // ชื่อ AI บนการ์ดต้องอ่านได้เต็ม ไม่ถูกตัดเป็น "Chat…"
   expect(await cards.locator("span.truncate").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([]);
