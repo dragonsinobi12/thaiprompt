@@ -18,6 +18,7 @@ import { BackLink } from "@/components/back-link";
 import { CopyButton } from "@/components/copy-button";
 import { PostComments } from "@/components/post-comments";
 import { PostPicture } from "@/components/post-picture";
+import { PostTags } from "@/components/post-tags";
 import { StatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -218,12 +219,11 @@ export function PostDetail({ initial, isAdmin, evidence }: { initial: PostView; 
 
       <article>
         <h1 className={POST_TITLE}><TitleText>{p.title}</TitleText></h1>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[14.5px] text-muted-foreground">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14.5px] text-muted-foreground">
           {p.type !== "prompt" && <span className={cn("inline-flex items-center gap-1.5 font-medium", meta.text)}><meta.Icon className="h-4 w-4" /> {meta.label}</span>}
-          <span>#{p.ai}</span>
-          <span>#{p.cat}</span>
+          <PostTags ai={p.ai} cat={p.cat} large />
           {profs.length > 0 && <span>เหมาะกับ{profs.join(", ")}</span>}
-        </p>
+        </div>
 
         <div className="mt-4 flex items-center gap-3">
           <Link href={p.author.handle ? `/u/${p.author.handle}` : "#"} className="group flex min-w-0 flex-1 items-center gap-3">

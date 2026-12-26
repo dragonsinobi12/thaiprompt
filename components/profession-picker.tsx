@@ -79,14 +79,15 @@ export function ProfessionPicker() {
 export function ProfessionStrip() {
   const { profession, setProfession, openPicker } = useApp();
   return (
-    <section aria-labelledby="prof-h" className="mb-5">
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 id="prof-h" className="text-[15px] font-bold">เลือกตามอาชีพของคุณ</h2>
-        <button type="button" onClick={openPicker} className="-my-1.5 min-h-8 shrink-0 text-sm font-semibold text-primary hover:underline">
+    // จอกว้าง: หัวข้ออยู่ข้างแถวไอคอนแทนอยู่ด้านบน รายการโพสต์จึงขึ้นมาให้เห็นเร็วขึ้นหนึ่งแถว
+    <section aria-labelledby="prof-h" className="mb-4 lg:flex lg:items-center lg:gap-5">
+      <div className="mb-2 flex items-center justify-between gap-3 lg:mb-0 lg:w-[118px] lg:shrink-0 lg:flex-col lg:items-start lg:gap-1">
+        <h2 id="prof-h" className="text-[15px] font-bold leading-snug">เลือกตามอาชีพ<span className="lg:block">ของคุณ</span></h2>
+        <button type="button" onClick={openPicker} className="-my-1.5 min-h-8 shrink-0 text-sm font-semibold text-primary hover:underline lg:my-0 lg:min-h-6">
           ดูทุกอาชีพ
         </button>
       </div>
-      <Carousel label="เลือกอาชีพ" rowClassName="-mx-1 px-1 py-1">
+      <Carousel label="เลือกอาชีพ" className="min-w-0 lg:flex-1" rowClassName="-mx-1 px-1 py-1">
         <button
           type="button"
           onClick={() => setProfession(null)}

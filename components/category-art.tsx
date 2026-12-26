@@ -15,6 +15,9 @@ const ICONS: Record<string, LucideIcon> = {
   MessageSquare, Mic, Palette, PencilLine, Play, Sparkles, Target, Terminal, TrendingUp, Wand2,
 };
 
+/** ไอคอนหลักของหมวด — ใช้ร่วมกับป้ายประเภทงานบนการ์ด (components/post-tags.tsx) */
+export const categoryIcon = (cat: string) => ICONS[artFor(cat).main] ?? Sparkles;
+
 /** ตำแหน่งไอคอนรองที่ลอยรอบภาพ (เปอร์เซ็นต์ของกรอบ) — สลับมุมตาม seed ให้แต่ละโพสต์ไม่ซ้ำกันเป๊ะ */
 const SPOTS = [
   [{ l: 14, t: 18 }, { l: 76, t: 14 }, { l: 72, t: 66 }],

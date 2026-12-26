@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 export function Footer() {
   return (
     <footer className="border-t border-border/70 pb-28 pt-8 lg:pb-8">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-4 text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-[1180px] 2xl:max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 text-sm text-muted-foreground">
         <div className="flex items-center gap-3">
           <Logo className="scale-90" />
           <span className="hidden sm:inline">แหล่งเรียนรู้และรวม Prompt สำหรับคนไทย</span>

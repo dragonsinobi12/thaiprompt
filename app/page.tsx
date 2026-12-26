@@ -12,8 +12,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero posts={hero} />
-      <Shell>
-        <div id="feed" className="scroll-mt-20">
+      <Shell width="feed">
+        <div id="feed" className="scroll-mt-20 lg:-mt-3">
           <ProfessionStrip />
           <Feed initial={initial} />
         </div>

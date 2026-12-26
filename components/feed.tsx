@@ -6,12 +6,12 @@ import { SKILL_LABEL, type PostView } from "@/lib/data";
 import { useApp } from "@/lib/store";
 import { usePosts } from "@/lib/client/use-posts";
 import { professionById } from "@/lib/professions";
-import { PostCard, PostCardSkeleton } from "@/components/post-card";
+import { POST_GRID, PostCard, PostCardSkeleton } from "@/components/post-card";
 import { FilterChip, FilterPanel, SORTS, TYPES } from "@/components/filter-panel";
 import { ProfessionIcon } from "@/components/profession-icon";
 import { Button } from "@/components/ui/button";
 
-const PAGE = 9;
+const PAGE = 12;
 
 /** initial = การ์ดชุดแรกจากเซิร์ฟเวอร์ (มากับ HTML) — null เมื่อเซิร์ฟเวอร์ดึงข้อมูลไม่ได้ แล้วหน้าเว็บจะโหลดเอง */
 export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: number | null } | null }) {
@@ -45,13 +45,11 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
 
   return (
     <div>
-      <div className="relative mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-[clamp(22px,3vw,28px)] font-bold leading-tight tracking-tight">{heading}</h2>
-          <p className="mt-0.5 text-[14px] text-muted-foreground" aria-live="polite">
-            {loading && !items.length ? "กำลังโหลด…" : approx ? "ยังไม่มีโพสต์ที่ตรงทุกคำ นี่คือโพสต์ที่ใกล้เคียง" : searching ? items.length ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : "" : `เรียงตาม${sortLabel}`}
-          </p>
-        </div>
+      <div className="relative mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h2 className="font-display text-[clamp(22px,3vw,26px)] font-bold leading-tight tracking-tight max-sm:w-full">{heading}</h2>
+        <p className="min-w-0 flex-1 text-[14px] text-muted-foreground" aria-live="polite">
+          {loading && !items.length ? "กำลังโหลด…" : approx ? "ยังไม่มีโพสต์ที่ตรงทุกคำ นี่คือโพสต์ที่ใกล้เคียง" : searching ? items.length ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : "" : `เรียงตาม${sortLabel}`}
+        </p>
         <FilterPanel />
       </div>
 
@@ -74,8 +72,9 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
         </div>
       ) : items.length ? (
         <>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((p) => <PostCard key={p.id} post={p} />)}
+          <div className={POST_GRID}>
+            {/* รูปของใบแรกเห็นทันทีที่เปิดหน้า จึงให้โหลดก่อน ใบอื่นโหลดเมื่อเลื่อนถึง */}
+            {items.map((p, i) => <PostCard key={p.id} post={p} priority={i === 0} />)}
           </div>
           {hasMore && (
             <div className="mt-6 text-center">
@@ -86,8 +85,8 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
           )}
         </>
       ) : loading ? (
-        <div role="status" aria-label="กำลังโหลดรายการ Prompt" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <PostCardSkeleton key={i} />)}
+        <div role="status" aria-label="กำลังโหลดรายการ Prompt" className={POST_GRID}>
+          {Array.from({ length: 8 }).map((_, i) => <PostCardSkeleton key={i} />)}
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">

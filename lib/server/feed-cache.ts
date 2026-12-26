@@ -20,7 +20,7 @@ const publicList = unstable_cache(async (key: string) => listPosts(JSON.parse(ke
 });
 
 /** จำนวนการ์ดชุดแรกของหน้าแรก — ส่งมากับ HTML จึงเห็น Prompt ทันทีโดยไม่ต้องรอ JavaScript */
-export const HOME_LIMIT = 9;
+export const HOME_LIMIT = 12;
 
 /** ฟีดหน้าแรกสำหรับเรนเดอร์ฝั่งเซิร์ฟเวอร์ — ถ้าฐานข้อมูลไม่พร้อม (เช่น ตอน build) คืน null แล้วให้หน้าเว็บโหลดเอง */
 export async function homeFeed() {
@@ -33,14 +33,14 @@ export async function homeFeed() {
   }
 }
 
-/** โพสต์ภาพสามใบบนส่วนหัวหน้าแรก (ไม่ใช้โพสต์จากบัญชีจำลอง) — ส่งเฉพาะข้อมูลที่การ์ดใช้ */
+/** โพสต์ภาพบนส่วนหัวหน้าแรก เห็นทีละสามใบ ที่เหลือรอให้หยิบหรือกดดูต่อ (ไม่ใช้โพสต์จากบัญชีจำลอง) — ส่งเฉพาะข้อมูลที่การ์ดใช้ */
 const heroList = unstable_cache(
   async () => {
     const q: ListQuery = { tab: "prompt", cat: "รูปภาพ", sort: "popular", cursor: 0, limit: 24 };
     const { items } = await listPosts(q, null, { visualFirst: true });
-    return items.filter((p) => p.image && !p.author.demo && !isTextResult(p.image)).slice(0, 3).map(({ id, title, image, cat }) => ({ id, title, image, cat }));
+    return items.filter((p) => p.image && !p.author.demo && !isTextResult(p.image)).slice(0, 6).map(({ id, title, image, cat }) => ({ id, title, image, cat }));
   },
-  ["home-hero-v1"],
+  ["home-hero-v2"],
   { revalidate: 300, tags: [POSTS_TAG] },
 );
 export const heroPosts = () => heroList().catch(() => []);

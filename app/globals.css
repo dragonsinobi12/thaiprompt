@@ -136,8 +136,61 @@
 ::view-transition-old(site-header) { display: none; }
 ::view-transition-new(site-header) { animation: none; }
 
+/* การ์ดบนส่วนหัวหน้าแรก (components/hero-cards.tsx)
+   .deck-card = ท่าของแต่ละใบในพัด (--x --y --r --s) · ชั้นในถัดไป = ตอนหยิบลาก · .deck-face = เอียงตามเมาส์
+   เปลี่ยนเฉพาะ transform กับ opacity จึงลื่นและไม่ดันส่วนอื่นของหน้า */
+.deck { --w: 156px; --h: 206px; --fan: 134px; --drop: 26px; --lift: 12px; --room: 8px; --grow: 1.05; --tuck: -22px; --shade: .26; --shade-up: .4; display: none; position: relative; flex-shrink: 0; width: calc(var(--w) + 2 * var(--fan)); height: calc(var(--h) + 46px); }
+/* เงาอ่อนในโทนสว่าง เข้มขึ้นในโทนมืด */
+.dark .deck { --shade: .7; --shade-up: .85; }
+@media (min-width: 1024px) { .deck { display: block; } }
+@media (min-width: 1280px) { .deck { --w: 204px; --h: 256px; --fan: 182px; --drop: 32px; --room: 16px; } }
+@media (min-width: 1536px) { .deck { --fan: 212px; --tuck: -6px; } }
+.deck-card {
+  position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); cursor: grab; user-select: none; touch-action: pan-y;
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--r, 0deg)) scale(var(--s, 1));
+  transition: transform .34s cubic-bezier(.23, 1, .32, 1), opacity .24s ease-out;
+  animation: deck-deal .55s cubic-bezier(.23, 1, .32, 1) .12s backwards;
+}
+@keyframes deck-deal { from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.92); } }
+.deck-card[data-slot="0"] { --x: calc(-1 * var(--fan)); --y: var(--drop); --r: -6deg; z-index: 1; }
+.deck-card[data-slot="1"] { z-index: 2; }
+.deck-card[data-slot="2"] { --x: var(--fan); --y: var(--drop); --r: 6deg; z-index: 1; }
+.deck-card[data-slot="back"] { --y: 22px; --s: .84; opacity: 0; pointer-events: none; }
+/* ใบข้าง ๆ หลบให้ใบที่ชี้ */
+.deck[data-picked="1"] [data-slot="0"], .deck[data-picked="2"] [data-slot="0"] { --x: calc(-1 * var(--fan) - var(--room)); --r: -8deg; }
+.deck[data-picked="1"] [data-slot="2"], .deck[data-picked="0"] [data-slot="2"] { --x: calc(var(--fan) + var(--room)); --r: 8deg; }
+.deck[data-picked="0"] [data-slot="1"] { --x: var(--room); }
+.deck[data-picked="2"] [data-slot="1"] { --x: calc(-1 * var(--room)); }
+.deck .deck-card[data-picked] { --r: 0deg; --s: var(--grow); --y: calc(-1 * var(--lift)); z-index: 3; }
+.deck .deck-card[data-picked]:not([data-slot="1"]) { --y: calc(var(--drop) - 1.5 * var(--lift)); }
+.deck .deck-card[data-held] { z-index: 4; cursor: grabbing; }
+/* พื้นที่รับเมาส์กว้างกว่าการ์ด ใบที่ยกขึ้นจึงไม่หลุดจากเมาส์แล้วสั่นไปมา */
+.deck-card[data-picked]::after { content: ""; position: absolute; inset: -4px -4px -30px; z-index: -1; }
+.deck-face { position: relative; display: flex; flex-direction: column; height: var(--h); border-radius: 1rem; background: hsl(var(--card)); box-shadow: 0 18px 40px -18px rgb(0 0 0 / var(--shade)); transform-style: preserve-3d; }
+.deck-face::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 34px 60px -20px rgb(0 0 0 / var(--shade-up)), 0 0 0 1.5px hsl(var(--primary) / .75); opacity: 0; transition: opacity .24s ease-out; }
+.deck-picture { position: relative; display: block; flex: 1; min-height: 0; overflow: hidden; border-radius: 1rem 1rem 0 0; background: hsl(var(--secondary)); }
+.deck-title { display: flex; min-height: 62px; align-items: center; padding-block: 9px; border-radius: 0 0 1rem 1rem; font-size: 13px; font-weight: 600; line-height: 1.42; transform: translateZ(18px); transition: opacity .24s ease-out; }
+@media (min-width: 1280px) { .deck-title { min-height: 74px; font-size: 14.5px; } }
+/* ใบข้างเว้นที่ให้ใบกลางไว้ พอชี้แล้วขึ้นมาอยู่หน้าสุด จึงเลื่อนชื่อกลับมาชิดขอบ */
+.deck-title > span { transition: transform .34s cubic-bezier(.23, 1, .32, 1); }
+.deck-card[data-slot="2"][data-picked] .deck-title > span { transform: translateX(var(--tuck)); }
+.deck-shine { position: absolute; inset: 0; overflow: hidden; border-radius: 1rem; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.deck-shine > span { position: absolute; inset: -45%; background: radial-gradient(closest-side, rgb(255 255 255 / .2), transparent 72%); opacity: 0; transition: opacity .24s ease-out; }
+/* ใบที่ไม่ได้ชี้จางลงนิดหนึ่ง สายตาจึงไปที่ใบที่ชี้ */
+.deck-shine::after { content: ""; position: absolute; inset: 0; background: hsl(var(--background)); opacity: 0; transition: opacity .24s ease-out; }
+.deck[data-picked] .deck-card:not([data-picked]) .deck-shine::after { opacity: .42; }
+.deck[data-picked] .deck-card:not([data-picked]) .deck-title { opacity: .6; }
+.deck-open { position: absolute; right: 10px; top: 10px; display: grid; width: 34px; height: 34px; place-items: center; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); opacity: 0; transform: translateZ(34px) scale(.8); transition: opacity .2s ease-out, transform .24s cubic-bezier(.23, 1, .32, 1); }
+.deck-card[data-picked] .deck-face::before, .deck-card[data-picked] .deck-shine > span, .deck-card[data-picked] .deck-open { opacity: 1; }
+.deck-card[data-picked] .deck-open { transform: translateZ(34px); }
+.deck-next { position: absolute; bottom: 0; left: 50%; z-index: 5; display: inline-flex; height: 32px; align-items: center; gap: 6px; padding-inline: 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; color: hsl(var(--muted-foreground)); transform: translateX(-50%); transition: color .15s, background-color .15s; }
+.deck-next:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+
 /* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว: ปิดแอนิเมชันตกแต่ง */
 @media (prefers-reduced-motion: reduce) {
-  .animate-deal, .animate-fade-up { animation: none; }
+  .animate-fade-up, .deck-card { animation: none; }
+  /* การ์ดส่วนหัว: เหลือการเลื่อนระยะสั้นให้รู้ว่าชี้ใบไหน (กฎรวมด้านบนตัดเป็นกระโดดทันที ดูสะดุดกว่า) */
+  .deck { --lift: 6px; --room: 6px; --grow: 1.02; }
+  .deck-card, .deck-face::before, .deck-shine > span, .deck-shine::after, .deck-title, .deck-title > span, .deck-open { transition-duration: .18s !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }

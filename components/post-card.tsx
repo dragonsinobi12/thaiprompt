@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/copy-button";
 import { PostCover } from "@/components/post-cover";
 import { PostMorph } from "@/components/post-morph";
+import { PostTags } from "@/components/post-tags";
 import { DEMO_HINT } from "@/components/demo-badge";
 import { TitleText } from "@/components/title-text";
 import { StatusBadge } from "@/components/status-badge";
@@ -48,19 +49,19 @@ export function PostCardFace({ post: p, href, children, priority }: { post: Face
         </span>
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4 pt-3.5">
-        <h3 className="line-clamp-2 text-[17px] font-semibold leading-[1.5]">
+        <h3 className="line-clamp-2 text-[17px] font-semibold leading-[1.45] xl:text-[16px] 2xl:text-[17px]">
           {/* ลิงก์คลุมทั้งการ์ด: กดตรงไหนก็เปิดโพสต์ได้ ยกเว้นปุ่มด้านล่าง */}
           {href ? <Link href={href} onClick={() => p.id && setOpening({ ...p, id: p.id })} className="outline-none after:absolute after:inset-0 after:content-['']"><TitleText>{p.title}</TitleText></Link> : <TitleText>{p.title}</TitleText>}
         </h3>
-        <p className="mt-1 flex flex-wrap gap-x-2.5 text-[13px] text-muted-foreground">
-          {p.ai && <span>#{p.ai}</span>}
-          {p.cat && <span>#{p.cat}</span>}
-        </p>
+        <PostTags ai={p.ai} cat={p.cat} className="mt-2" />
         {children}
       </div>
     </article>
   );
 }
+
+/** ตารางการ์ดโพสต์ (หน้าแรกและหน้าที่บันทึกไว้): มือถือ 1 คอลัมน์ แท็บเล็ต 2 โน้ตบุ๊กเล็ก 3 จอคอมทั่วไป 4 (เท่ากับหน้ามาแรง) */
+export const POST_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4 xl:gap-4 2xl:gap-5";
 
 export function PostCard({ post, priority }: { post: PostView; priority?: boolean }) {
   const p = usePatched(post);

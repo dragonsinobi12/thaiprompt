@@ -30,6 +30,34 @@ export async function expectNoHorizontalScroll(page: Page) {
   expect(over, "หน้ากว้างเกินจอ (มี scroll แนวนอน)").toBeLessThanOrEqual(1);
 }
 
+/** การ์ดส่วนหัว (จอคอม): ชี้แล้วใบนั้นยกขึ้น หยิบลากแล้วเปลี่ยนใบโดยไม่เปิดโพสต์ และมีปุ่มที่ทำแทนการลากได้ */
+export async function expectHeroDeck(page: Page) {
+  const center = page.locator('.deck-card[data-slot="1"]');
+  if (!(await center.isVisible())) return;
+  const shown = () => page.locator(".deck-card:not([inert])").evaluateAll((c) => c.map((x) => `${x.getAttribute("data-slot")} ${x.textContent}`).sort());
+  const first = await shown();
+  expect(first).toHaveLength(3);
+  await center.hover();
+  await expect(center).toHaveAttribute("data-picked", "");
+  const box = (await center.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 3];
+  const drag = async (dx: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + 6, { steps: 8 });
+    await page.waitForTimeout(dx < 60 ? 250 : 0); // ลากนิดเดียวแล้วหยุดก่อนปล่อย ไม่นับเป็นการปัดเร็ว
+    await page.mouse.up();
+  };
+  await drag(40);
+  expect(await shown(), "ลากนิดเดียวแล้วปล่อย การ์ดต้องกลับที่เดิม").toEqual(first);
+  await drag(170);
+  await expect.poll(shown, "หยิบลากแล้วต้องเปลี่ยนใบ").not.toEqual(first);
+  expect(new URL(page.url()).pathname, "การลากต้องไม่เปิดโพสต์").toBe("/");
+  const second = await shown();
+  await page.getByRole("button", { name: "ดูใบอื่น" }).click();
+  await expect.poll(shown, "ปุ่มต้องเปลี่ยนใบได้เหมือนการลาก").not.toEqual(second);
+}
+
 /** พื้นหลังส่วนหัวต้องขยับ แม้เครื่องปิดแอนิเมชันไว้: จำสีของพื้นหลังภาพแรก แล้วรอให้เปลี่ยน */
 export async function expectHeroMoves(page: Page) {
   if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl")))) return;
