@@ -1,5 +1,5 @@
 import { expect, test, type TestInfo } from "@playwright/test";
-import { autoDismissPicker, evidence, expectHeroDeck, expectHeroMoves, expectTagsAligned, expectNoHorizontalScroll, loginDemo, watchConsole } from "./helpers";
+import { autoDismissPicker, evidence, expectHeroDeck, expectHeroMoves, expectStripArrowsClear, expectTagsAligned, expectNoHorizontalScroll, loginDemo, watchConsole } from "./helpers";
 
 /** ป้ายกำกับไม่ซ้ำ ใช้ตัวเลข 6 หลัก — ตัวอักษรสุ่มอาจถูกกฎ "ข้อความไม่สื่อความหมาย" จับ */
 const uniq = (info: TestInfo) => `${info.project.name} ${String(Date.now() % 1_000_000).padStart(6, "0")}`;
@@ -33,6 +33,7 @@ test("E2E-01 หน้าแรกแสดงฟีด Prompt และไม�
   expect((await card.boundingBox())!.y).toBeLessThan(page.viewportSize()!.height);
   await expect(card).toContainText(/ใช้กับ \S+/);
   await expectTagsAligned(page);
+  await expectStripArrowsClear(page);
   await expectHeroDeck(page);
   await expectHeroMoves(page);
   // การ์ดมากับหน้าแล้ว ผู้เยี่ยมชมจึงไม่ต้องโหลดรายการซ้ำ (เคยทำให้การ์ดสลับที่หลังเปิดหน้า)

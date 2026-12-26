@@ -115,6 +115,24 @@
     background-image: linear-gradient(100deg, hsl(156 72% 26%), hsl(192 85% 30%));
   }
   .dark .hero-title { background-image: linear-gradient(100deg, hsl(152 76% 56%), hsl(190 95% 56%)); }
+  /* ไอคอนนำหัวข้อ และกรอบแถวอาชีพ: เขียวไปฟ้าอ่อน ๆ ชุดเดียวกับหัวข้อใหญ่ ให้หน้าแรกดูเป็นชุดเดียวกัน */
+  .section-icon {
+    color: hsl(156 72% 24%);
+    background-image: linear-gradient(145deg, hsl(152 60% 45% / 0.2), hsl(190 85% 45% / 0.16));
+    box-shadow: inset 0 0 0 1px hsl(160 60% 35% / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+  .dark .section-icon {
+    color: hsl(158 74% 70%);
+    background-image: linear-gradient(145deg, hsl(152 76% 56% / 0.24), hsl(190 95% 56% / 0.14));
+    box-shadow: inset 0 0 0 1px hsl(160 70% 60% / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 22px -12px hsl(160 76% 50% / 0.7);
+  }
+  @media (min-width: 768px) {
+    .strip-panel {
+      border: 1px solid hsl(var(--border));
+      background: linear-gradient(100deg, hsl(156 60% 45% / 0.1), hsl(190 80% 45% / 0.04) 34%, transparent 62%), hsl(var(--card));
+      box-shadow: 0 14px 34px -26px hsl(var(--shadow) / 0.6);
+    }
+  }
   .dark .hero-shade { background: linear-gradient(90deg, rgb(0 0 0 / .62), rgb(0 0 0 / .5) 38%, transparent 72%); }
   .hero-cta { box-shadow: 0 6px 24px -6px hsl(var(--primary) / 0.55); }
   .avatar-frame {
@@ -128,6 +146,16 @@
   }
   .snap-row { scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; }
   .snap-row > * { scroll-snap-align: start; }
+  /* มือถือ (ไม่มีปุ่มลูกศร): ขอบด้านที่ยังเลื่อนต่อได้ค่อย ๆ จาง บอกว่ายังมีต่อ */
+  @media (max-width: 767px) {
+    .edge-fade { --fs: 0px; --fe: 0px; }
+    .edge-fade[data-more-start] { --fs: 28px; }
+    .edge-fade[data-more-end] { --fe: 28px; }
+    .edge-fade:is([data-more-start], [data-more-end]):not(:focus-visible) {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
+    }
+  }
   .icon-tile {
     background-image: linear-gradient(145deg, var(--h1), var(--h2));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -6px 12px rgb(0 0 0 / 0.18), 0 10px 22px -10px var(--h2);

@@ -1,13 +1,14 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Check, LayoutGrid } from "lucide-react";
+import { Check, Compass, LayoutGrid } from "lucide-react";
 import { PROFESSIONS, professionById } from "@/lib/professions";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/components/ui/modal";
 import { Carousel } from "@/components/ui/carousel";
 import { ProfessionIcon } from "@/components/profession-icon";
+import { SectionIcon } from "@/components/section-title";
 
 /** Popup เลือกหมวด Prompt ตามอาชีพ — จุดเด่นของ ThaiPrompt (ปัด/ลากเลื่อนไอคอนได้) */
 export function ProfessionPicker() {
@@ -80,9 +81,12 @@ export function ProfessionStrip() {
   const { profession, setProfession } = useApp();
   return (
     // จอกว้าง: หัวข้ออยู่ข้างแถวไอคอนแทนอยู่ด้านบน รายการโพสต์จึงขึ้นมาให้เห็นเร็วขึ้นหนึ่งแถว
-    <section aria-labelledby="prof-h" className="mb-5 lg:flex lg:items-center lg:gap-5">
-      <h2 id="prof-h" className="mb-2 text-[16px] font-bold leading-snug lg:mb-0 lg:w-[122px] lg:shrink-0">เลือกอาชีพ<span className="lg:block">ที่คุณต้องการ</span></h2>
-      <Carousel label="เลือกอาชีพ" className="min-w-0 lg:flex-1" rowClassName="-mx-1 px-1 py-1">
+    <section aria-labelledby="prof-h" className="strip-panel mb-5 md:rounded-[20px] md:px-4 md:py-1.5 max-lg:md:pt-3 lg:flex lg:items-center lg:gap-4">
+      <div className="mb-2.5 flex items-center gap-3 lg:mb-0 lg:shrink-0 lg:self-stretch lg:border-r lg:border-border lg:pr-4">
+        <SectionIcon Icon={Compass} />
+        <h2 id="prof-h" className="font-display text-[19px] font-bold leading-[1.35]"><span className="hero-title">เลือกอาชีพ</span><span className="lg:block lg:text-[15px] lg:font-semibold">ที่คุณต้องการ</span></h2>
+      </div>
+      <Carousel label="เลือกอาชีพ" className="min-w-0 lg:flex-1" rowClassName="-mx-1 px-1 py-1 [scroll-padding-inline:4px]">
         <button
           type="button"
           onClick={() => setProfession(null)}

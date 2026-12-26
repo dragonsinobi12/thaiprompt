@@ -44,6 +44,55 @@ export async function expectTagsAligned(page: Page) {
   expect(Math.max(...gaps), "ป้ายของการ์ดแถวเดียวกันต้องตรงแนวกัน").toBeLessThanOrEqual(1);
 }
 
+/** ปุ่มเลื่อนแถวอาชีพ (จอคอม): ต้องไม่ทับไอคอนหรือชื่ออาชีพ ทั้งต้นแถวและท้ายแถว และต้องเลื่อนถึงอาชีพสุดท้าย */
+export async function expectStripArrowsClear(page: Page) {
+  const strip = page.locator('section[aria-labelledby="prof-h"]');
+  const next = strip.getByRole("button", { name: "เลื่อนไปทางขวา" });
+  const prev = strip.getByRole("button", { name: "เลื่อนไปทางซ้าย" });
+  if (!(await next.isVisible())) return;
+  const overlaps = () =>
+    strip.evaluate((s) => {
+      const row = s.querySelector('[role="group"]')!;
+      const view = row.getBoundingClientRect();
+      const arrows = [...s.querySelectorAll('[aria-label^="เลื่อนไปทาง"]')].map((a) => a.getBoundingClientRect());
+      return [...row.children].filter((c) => {
+        const r = c.getBoundingClientRect();
+        const left = Math.max(r.left, view.left);
+        const right = Math.min(r.right, view.right);
+        return right > left && arrows.some((a) => a.left < right && a.right > left && a.top < r.bottom && a.bottom > r.top);
+      }).length;
+    });
+  await expect(prev).toHaveAttribute("aria-disabled", "true");
+  expect(await overlaps(), "ปุ่มเลื่อนต้องไม่ทับอาชีพ (ต้นแถว)").toBe(0);
+
+  // ล้อเมาส์หนึ่งขั้น = หนึ่งอาชีพเท่ากันทุกครั้งจนสุดแถว และทุกจุดที่หยุดต้องเห็นอาชีพเต็มใบ
+  const row = strip.getByRole("group");
+  const state = () =>
+    row.evaluate((el) => {
+      const view = el.getBoundingClientRect();
+      const boxes = [...el.children].map((c) => c.getBoundingClientRect());
+      const shown = boxes.filter((b) => b.right > view.left + 1 && b.left < view.right - 1);
+      const pitch = boxes[1].left - boxes[0].left;
+      return { index: el.scrollLeft / pitch, cut: shown.filter((b) => b.left < view.left - 1 || b.right > view.right + 1).length, steps: Math.round((el.scrollWidth - el.clientWidth) / pitch) };
+    });
+  const { steps } = await state();
+  await row.hover();
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.wheel(0, 100);
+    await expect.poll(async () => Math.abs((await state()).index - i), { message: `หมุนครั้งที่ ${i} ต้องเลื่อนไป ${i} อาชีพ` }).toBeLessThan(0.03);
+    expect((await state()).cut, `หมุนครั้งที่ ${i} ต้องไม่มีอาชีพถูกตัดครึ่ง`).toBe(0);
+  }
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await row.evaluate((el) => el.scrollTo({ left: 0, behavior: "instant" }));
+  await expect(prev).toHaveAttribute("aria-disabled", "true");
+  await expect(async () => {
+    if ((await next.getAttribute("aria-disabled")) !== "true") await next.click();
+    await expect(next).toHaveAttribute("aria-disabled", "true", { timeout: 900 });
+  }).toPass({ timeout: 12_000 });
+  await expect(strip.getByRole("button", { name: "อาชีพอื่นๆ" })).toBeInViewport({ ratio: 0.95 });
+  expect(await overlaps(), "ปุ่มเลื่อนต้องไม่ทับอาชีพ (ท้ายแถว)").toBe(0);
+}
+
 /** การ์ดส่วนหัว (จอคอม): ชี้แล้วใบนั้นยกขึ้น หยิบลากแล้วเปลี่ยนใบโดยไม่เปิดโพสต์ และมีปุ่มที่ทำแทนการลากได้ */
 export async function expectHeroDeck(page: Page) {
   const center = page.locator('.deck-card[data-slot="1"]');
