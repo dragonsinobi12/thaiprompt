@@ -30,18 +30,11 @@ export function PageSkeleton({ variant, width }: { variant: "profile" | "trendin
         )}
         {variant === "trending" && (
           <>
-            <div className="trend-stage">
             <div className={cn(B, "mx-auto h-11 w-80 max-w-full")} />
             <div className={cn(B, "mx-auto mt-3 h-4 w-96 max-w-full")} />
             <div className={cn(B, "mx-auto mb-5 mt-6 h-10 w-72 max-w-full rounded-full")} />
-            <div className="podium">
-              <div className="col-span-2 h-[430px] animate-pulse rounded-3xl bg-secondary md:order-2 md:col-span-1 md:h-full" />
-              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-1 md:h-[72%]" />
-              <div className="h-[324px] animate-pulse rounded-3xl bg-secondary md:order-3 md:h-[68%]" />
-            </div>
-            </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl bg-secondary" />)}
+              {Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl bg-secondary" />)}
             </div>
           </>
         )}

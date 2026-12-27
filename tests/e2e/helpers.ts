@@ -26,7 +26,7 @@ export function watchConsole(page: Page) {
 
 /** หน้าไม่ล้นจอแนวนอน (ปัญหาที่พบบ่อยบนมือถือ) */
 export async function expectNoHorizontalScroll(page: Page) {
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over, "หน้ากว้างเกินจอ (มี scroll แนวนอน)").toBeLessThanOrEqual(1);
 }
 

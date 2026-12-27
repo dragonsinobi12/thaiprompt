@@ -171,44 +171,33 @@ test("E2E-04 หน้ามาแรงแสดงอันดับ 1–3 @re
   await expect(page.getByRole("heading", { level: 1 })).toContainText("วันนี้ใช้ Prompt อะไรดี");
   const cards = page.locator('a[href^="/post/"]');
   await expect(cards.first()).toBeVisible();
-  // แท่นชูโรง: อันดับ 1 ใหญ่ที่สุด (คอม: อยู่กลางระหว่าง 2 กับ 3 ฐานเสมอกัน · มือถือ: เต็มแถวแล้วตามด้วย 2-3 คู่กัน)
+  // ทุกอันดับอยู่ในตารางเดียวกัน ขนาดเท่ากันทุกใบ แถวละ 4 (มือถือแถวละ 2) 3 อันดับแรกต่างที่กรอบโลหะ
   await expect.poll(async () => cards.nth(0).evaluate((e) => getComputedStyle(e).transform)).toBe("none");
-  const boxes = (await Promise.all([0, 1, 2, 3, 4, 5, 6, 7].map((i) => cards.nth(i).boundingBox()))).map((b) => b!);
-  const [first, second, third, ...rest] = boxes;
-  for (const b of [second, third]) expect(first.width * first.height).toBeGreaterThan(b.width * b.height * 1.5);
-  if (info.project.name === "desktop") {
-    expect(second.x + second.width).toBeLessThan(first.x);
-    expect(first.x + first.width).toBeLessThan(third.x);
-    for (const b of [second, third]) expect(Math.abs(b.y + b.height - first.y - first.height)).toBeLessThan(2);
-    expect(first.y).toBeLessThan(Math.min(second.y, third.y));
-    for (const b of rest.slice(0, 4)) expect(Math.abs(b.y - rest[0].y)).toBeLessThan(2);
-  } else {
-    expect(second.y).toBeGreaterThan(first.y + first.height);
-    expect(Math.abs(second.y - third.y)).toBeLessThan(2);
-  }
-  // อันดับ 4 ลงไปขนาดเท่ากันทุกใบ และไม่มีแถวที่เหลือใบเดียว
-  for (const b of rest) expect(Math.abs(b.width - rest[0].width) + Math.abs(b.height - rest[0].height)).toBeLessThan(2);
-  expect(((await cards.count()) - 3) % 2).toBe(0);
+  const boxes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+  const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(2);
+  const perRow = info.project.name === "desktop" ? 4 : 2;
+  expect(boxes.length % perRow, "แถวสุดท้ายต้องเต็มแถว").toBe(0);
+  const rowStep = boxes[perRow].y - boxes[0].y;
+  boxes.forEach((b, i) => {
+    near(b.width, boxes[3].width);
+    near(b.height, boxes[3].height);
+    near(b.x, boxes[i % perRow].x);
+    near(b.y, boxes[0].y + Math.floor(i / perRow) * rowStep);
+  });
+  near(rowStep - boxes[0].height, boxes[1].x - boxes[0].x - boxes[0].width);
   // ไฟ แสงเรือง และแสงรอบกรอบต้องขยับจริง (รวมเครื่องที่ตั้งค่าลดการเคลื่อนไหว ซึ่งช้าลงแต่ไม่หยุด)
-  const slowest = () => page.evaluate(() => Math.min(...document.getAnimations().filter((a) => ["flame-sway", "ember-breathe", "podium-orbit"].includes((a as CSSAnimation).animationName)).map((a) => Number(a.effect!.getTiming().duration))));
+  const slowest = () => page.evaluate(() => Math.min(...document.getAnimations().filter((a) => ["flame-sway", "ember-breathe", "metal-orbit"].includes((a as CSSAnimation).animationName)).map((a) => Number(a.effect!.getTiming().duration))));
   for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await page.emulateMedia({ reducedMotion });
     await expect.poll(slowest).toBeGreaterThan(1000);
     expect(await slowest()).toBeLessThan(20_000);
   }
-  for (const n of [1, 2, 3]) await expect(page.getByText(`มาแรงอันดับ ${n}`).last()).toBeVisible();
-  // คอม: จอแรกเห็นแค่ 3 อันดับแรกครบทั้งแท่น อันดับ 4 เห็นเมื่อเลื่อนลงเท่านั้น ไม่ว่าจอสูงเท่าไร
-  if (info.project.name === "desktop") {
-    const before = page.viewportSize()!;
-    for (const size of [{ width: 1366, height: 700 }, { width: 1698, height: 836 }, { width: 1920, height: 1080 }]) {
-      await page.setViewportSize(size);
-      const bottom = async (i: number) => cards.nth(i).evaluate((e) => e.getBoundingClientRect().bottom - innerHeight);
-      await expect.poll(() => bottom(0), { message: `แท่นต้องอยู่ในจอ ${size.width}x${size.height}` }).toBeLessThanOrEqual(1);
-      await expect.poll(() => cards.nth(3).evaluate((e) => e.getBoundingClientRect().top - innerHeight), { message: `อันดับ 4 ต้องอยู่ใต้จอ ${size.width}x${size.height}` }).toBeGreaterThanOrEqual(0);
-      expect(await bottom(0)).toBeLessThanOrEqual(1);
-    }
-    await page.setViewportSize(before);
+  for (const n of [1, 2, 3]) {
+    await expect(cards.nth(n - 1)).toContainText(`มาแรงอันดับ ${n}`);
+    await expect(page.locator(".metal-chip").nth(n - 1)).toHaveText(`#${n}`);
+    await expect(page.locator(".metal-chip").nth(n - 1)).toBeVisible();
   }
+  await expect(page.locator(".metal-chip")).toHaveCount(3);
   await expect(page.getByText("แบ่งปัน Prompt ของคุณ")).toHaveCount(0);
   // ชื่อ AI บนการ์ดต้องอ่านได้เต็ม ไม่ถูกตัดเป็น "Chat…"
   expect(await cards.locator("span.truncate").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent))).toEqual([]);
