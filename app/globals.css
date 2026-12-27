@@ -77,7 +77,10 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-size: 15px;
     line-height: 1.6;
+    /* เบราว์เซอร์ที่เปิดโหมดเคอร์เซอร์ (F7) จะมีขีดกะพริบกลางข้อความเวลากด: ซ่อนไว้ เหลือเฉพาะในช่องพิมพ์ */
+    caret-color: transparent;
   }
+  input, textarea, select, [contenteditable="true"] { caret-color: auto; }
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
   ::selection { background: hsl(var(--primary) / 0.3); }
   @media (prefers-reduced-motion: reduce) {

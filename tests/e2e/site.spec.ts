@@ -486,3 +486,17 @@ test("E2E-26 แก้ไขโพสต์แล้วกดลบรูป ร
   await page.getByRole("button", { name: "ดูเพิ่ม" }).click();
   await expect(page.locator("article")).toHaveCount(ids.length);
 });
+
+test("E2E-27 กดที่ข้อความแล้วไม่มีขีดกะพริบ แต่ช่องพิมพ์ยังมี @readonly", async ({ page }) => {
+  for (const path of ["/", "/trending", "/rewards", "/practice", "/guidelines", "/login"]) {
+    await page.goto(path);
+    const r = await page.evaluate(() => {
+      const typing = "input, textarea, select";
+      const caret = (e: Element) => getComputedStyle(e).caretColor;
+      const clear = (e: Element) => caret(e) === "rgba(0, 0, 0, 0)";
+      const all = [...document.body.querySelectorAll("*")];
+      return { shown: all.filter((e) => !e.matches(typing) && !e.closest(typing) && !clear(e)).length, hidden: all.filter((e) => e.matches(typing) && clear(e)).length };
+    });
+    expect(r, path).toEqual({ shown: 0, hidden: 0 });
+  }
+});
