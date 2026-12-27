@@ -13,6 +13,7 @@ import { apiFetch } from "@/lib/client/api";
 import { setOpening } from "@/lib/client/opening-post";
 import { useApp, usePatched } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { LoadError } from "@/components/load-error";
 import { DEMO_HINT, DemoBadge } from "@/components/demo-badge";
 import { Avatar } from "@/components/avatar";
 import { PostCover } from "@/components/post-cover";
@@ -66,7 +67,7 @@ function WorkTile({ post }: { post: PostView }) {
 }
 
 export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
-  const { user, requireLogin, toast } = useApp();
+  const { user, requireLogin, toast, patches } = useApp();
   const router = useRouter();
   const [profile, setProfile] = useState(initial);
   const [tab, setTab] = useState<"works" | "saved">("works");
@@ -77,7 +78,7 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
   const isMe = profile.isMe;
   const prof = professionById(profile.profession);
 
-  const { items, loading, hasMore, loadMore } = usePosts(
+  const { items, loading, error, stale, hasMore, loadMore, reload } = usePosts(
     tab === "saved" ? { saved: true, tab: type, cat, tags: ai ? [ai] : [], sort } : { author: profile.handle, tab: type, cat, tags: ai ? [ai] : [], sort, limit: 12 },
   );
 
@@ -206,13 +207,15 @@ export function ProfileShowcase({ profile: initial }: { profile: Profile }) {
         </div>
       </div>
 
-      {items.length ? (
+      {error && (stale || !items.length) ? (
+        <LoadError message={error} onRetry={() => void reload()} />
+      ) : items.length ? (
         <>
           <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => <WorkTile key={p.id} post={p} />)}
           </div>
           {hasMore && (
-            <div className="mt-6 text-center"><Button variant="outline" onClick={() => void loadMore()} disabled={loading}>ดูเพิ่ม</Button></div>
+            <div className="mt-6 text-center"><Button variant="outline" onClick={() => void loadMore(tab === "saved" ? items.filter((p) => patches[p.id]?.bookmarked === false).length : 0)} disabled={loading}>ดูเพิ่ม</Button></div>
           )}
         </>
       ) : loading ? (

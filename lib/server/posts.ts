@@ -296,7 +296,7 @@ async function loadRow(db: DB, id: string): Promise<Row | null> {
   return r ?? null;
 }
 
-const canSee = (r: Row, viewer?: Viewer | null) =>
+const canSee = (r: Pick<Row, "status" | "authorId">, viewer?: Viewer | null) =>
   r.status === "published" || (!!viewer && (viewer.isAdmin || (r.authorId === viewer.id && r.status !== "removed")));
 
 /** อ่านโพสต์ครั้งเดียวต่อ 1 request (generateMetadata กับตัวหน้าใช้ร่วมกัน) */
@@ -374,6 +374,17 @@ async function flagDuplicate(db: DB, body: string, mod: ModerationResult, self?:
   };
 }
 
+/** โพสต์ที่ผู้ดูแลเคยไม่อนุมัติ แก้แล้วต้องให้ผู้ดูแลดูอีกครั้ง ไม่กลับขึ้นเว็บเอง */
+function flagResubmit(mod: ModerationResult, p: Pick<Post, "status" | "moderation">, user: { isAdmin: boolean }): ModerationResult {
+  const before = p.status === "rejected" || (p.status === "pending" && !!(p.moderation as ModerationResult | null)?.reasons.some((r) => r.code === "resubmit"));
+  if (!before || user.isAdmin || mod.decision === "block") return mod;
+  return {
+    ...mod,
+    decision: "review",
+    reasons: [...mod.reasons, { source: "rule", code: "resubmit", label: "โพสต์นี้เคยไม่ผ่านการตรวจ ผู้ดูแลจะช่วยดูฉบับที่แก้แล้วอีกครั้ง", severity: "review" }],
+  };
+}
+
 export async function createPost(author: User & { isAdmin: boolean }, input: PostInput) {
   if (input.type === "ai" && !author.isAdmin) throw forbidden("เคล็ดลับ AI สร้างได้เฉพาะผู้ดูแล");
   const db = await getDb();
@@ -442,12 +453,18 @@ export async function updatePost(user: User & { isAdmin: boolean }, id: string, 
   if (p.authorId !== user.id && !user.isAdmin) throw forbidden();
   if (input.type !== p.type) throw bad("เปลี่ยนประเภทโพสต์ไม่ได้");
   const upload = input.uploadId ? await resolveUpload(db, user.id, input.uploadId) : null;
+  // ใช้รูปเดิมต่อ: ผลคัดกรองของรูปนั้นยังมีผล เว้นแต่ผู้ดูแลเคยอนุมัติโพสต์นี้แล้ว
+  const approved = p.status === "published" && !!p.reviewedBy;
+  const [kept] =
+    !upload && !input.removeImage && p.imageUrl && !approved
+      ? await db.select({ moderation: uploads.moderation }).from(uploads).where(eq(uploads.url, p.imageUrl)).limit(1)
+      : [];
   const checked = await moderate({
     text: moderationText(input),
     link: input.type === "extension" ? input.link : null,
-    priorReasons: upload?.moderation?.reasons.filter((r) => r.severity !== "info"),
+    priorReasons: (upload ?? kept)?.moderation?.reasons.filter((r) => r.severity !== "info"),
   });
-  const mod = await flagDuplicate(db, input.body, checked, p);
+  const mod = flagResubmit(await flagDuplicate(db, input.body, checked, p), p, user);
   if (mod.decision === "block") {
     throw new ApiError(422, "blocked", "การแก้ไขนี้ไม่ผ่านการคัดกรองเนื้อหา: " + summarize(mod), { moderation: mod });
   }
@@ -461,7 +478,7 @@ export async function updatePost(user: User & { isAdmin: boolean }, id: string, 
         category: input.category,
         aiTag: input.aiTag,
         professions: input.professions,
-        ...(upload ? { imageUrl: upload.url } : {}),
+        ...(upload ? { imageUrl: upload.url } : input.removeImage ? { imageUrl: null } : {}),
         link: input.type === "extension" ? input.link : null,
         pros: input.type === "extension" ? input.pros : null,
         cons: input.type === "extension" ? input.cons : null,
@@ -497,6 +514,8 @@ export async function ratePost(user: User, id: string, stars: number) {
   const db = await getDb();
   return db.transaction(async (tx) => {
     const t = tx as unknown as DB;
+    // ล็อกแถวโพสต์ก่อนนับ: กดดาวสองครั้งพร้อมกันต้องนับเป็นหนึ่งคน
+    await t.select({ id: posts.id }).from(posts).where(eq(posts.id, id)).for("update");
     const p = await getPublishedRow(t, id);
     if (p.type === "ai") throw bad("เนื้อหาประเภทเคล็ดลับ AI ไม่เปิดให้ให้คะแนน");
     if (p.authorId === user.id) throw bad("ให้คะแนนโพสต์ของตัวเองไม่ได้");
@@ -563,6 +582,13 @@ export async function recordView(id: string, actorKey: string) {
 }
 
 /* ---------------- ความคิดเห็น ---------------- */
+
+/** ความคิดเห็นเห็นได้เท่ากับตัวโพสต์: โพสต์ที่ลบหรือรอตรวจ คนอื่นเปิดดูความคิดเห็นไม่ได้ */
+export async function assertVisible(id: string, viewer?: Viewer | null) {
+  const db = await getDb();
+  const [p] = await db.select({ status: posts.status, authorId: posts.authorId }).from(posts).where(eq(posts.id, id)).limit(1);
+  if (!p || !canSee(p, viewer)) throw notFound("ไม่พบโพสต์");
+}
 
 const relTime = (d: Date) => {
   const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
@@ -656,7 +682,8 @@ export async function deleteComment(user: User & { isAdmin: boolean }, commentId
 
 export async function reportPost(user: User, postId: string, reason: string, detail?: string) {
   const db = await getDb();
-  await getPublishedRow(db, postId);
+  const p = await getPublishedRow(db, postId);
+  if (p.authorId === user.id) throw bad("รายงานโพสต์ของตัวเองไม่ได้ ถ้าไม่ต้องการแล้วลบโพสต์ได้เลย");
   const r = await db.insert(reports).values({ postId, reporterId: user.id, reason, detail }).onConflictDoNothing().returning({ id: reports.id });
   return { created: r.length > 0 };
 }

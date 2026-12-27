@@ -403,3 +403,86 @@ test("E2E-20 กดเผยแพร่ทั้งที่ยังไม่�
   await page.goto("/create");
   await expect(page.locator("#cTitle")).toHaveValue(`ร่างประกาศร้าน ${stamp}`);
 });
+
+test("E2E-23 หน้ารางวัลไม่ล้นจอเล็ก และสลับช่วงอันดับเร็ว ๆ ได้ข้อมูลของช่วงที่เลือก @readonly", async ({ page }) => {
+  await page.route("**/api/leaderboard?period=month", async (r) => {
+    await new Promise((k) => setTimeout(k, 1200));
+    await r.fulfill({ json: [{ id: "x", name: "คำตอบที่มาช้า", handle: "x", image: null, points: 1, level: 1 }] });
+  });
+  await page.goto("/rewards");
+  const size = page.viewportSize()!;
+  for (const width of [320, 360, 375]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: `กว้าง ${width}` }).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize(size);
+  const late = page.waitForResponse(/period=month/);
+  await page.getByRole("button", { name: "30 วัน" }).click();
+  await page.getByRole("button", { name: "ตลอดกาล" }).click();
+  await late;
+  await page.waitForTimeout(300);
+  await expect(page.getByText("คำตอบที่มาช้า")).toHaveCount(0);
+});
+
+test("E2E-24 เน็ตหลุดระหว่างค้นหา บอกให้รู้และกดลองใหม่ได้ @readonly", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#feed article").first()).toBeVisible();
+  await page.route("**/api/posts?*", (r) => r.abort());
+  const box = page.getByLabel("ค้นหา Prompt").first();
+  await box.fill("สรุป");
+  await box.press("Enter");
+  await expect(page.locator("#feed").getByRole("alert")).toBeVisible();
+  await expect(page.locator("#feed article")).toHaveCount(0);
+  await page.unroute("**/api/posts?*");
+  await page.getByRole("button", { name: "ลองใหม่" }).click();
+  await expect(page.locator("#feed article").first()).toBeVisible();
+});
+
+test("E2E-25 พิมพ์ในช่องรายงานได้ต่อเนื่อง กด Tab ไม่หลุดกล่อง และปิดแล้วกลับมาที่ปุ่มเดิม", async ({ page }, info) => {
+  await loginDemo(page, `e2e report ${uniq(info)}`);
+  await page.goto("/post/p3");
+  const open = page.getByRole("button", { name: "รายงานโพสต์" });
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  const box = dialog.locator("textarea");
+  await box.click();
+  await page.keyboard.type("ลองพิมพ์ต่อกัน");
+  await expect(box).toHaveValue("ลองพิมพ์ต่อกัน");
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
+  expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test("E2E-26 แก้ไขโพสต์แล้วกดลบรูป รูปหายจริง และบันทึกเกิน 30 โพสต์เปิดดูได้ครบ", async ({ page }, info) => {
+  const stamp = uniq(info);
+  await loginDemo(page, `e2e image ${stamp}`);
+  await page.goto("/create");
+  await page.locator("#cTitle").fill(`โพสต์มีรูป ${stamp}`);
+  await page.locator("#cBody").fill(`คุณคือครูภาษาไทย ช่วยอธิบายสำนวนไทยเรื่องที่ ${stamp} ให้เข้าใจง่าย เป็นข้อ ๆ ไม่เกิน 5 ข้อ`);
+  await page.getByRole("radiogroup", { name: "ใช้กับ AI ตัวไหน" }).getByRole("radio", { name: "ChatGPT" }).click();
+  await page.locator('input[type="file"]').setInputFiles("public/images/posts/card/p1.webp");
+  await expect(page.getByAltText("รูปที่แนบ")).toBeVisible();
+  await page.getByRole("button", { name: /^เผยแพร่$/ }).click();
+  await page.waitForURL("**/post/**");
+  const id = page.url().split("/post/")[1];
+  const image = async () => (await (await page.request.get(`/api/posts/${id}`)).json()).image;
+  expect(await image()).toBeTruthy();
+  await page.getByRole("button", { name: "แก้ไขโพสต์" }).click();
+  await page.getByRole("button", { name: "ลบรูป" }).click();
+  await page.getByRole("button", { name: /^บันทึก/ }).last().click();
+  await page.waitForURL("**/post/**");
+  expect(await image()).toBeNull();
+
+  const origin = new URL(page.url()).origin;
+  // สองหน้านี้แคชคนละเวลาได้ จึงอาจมีโพสต์ซ้ำกัน นับเฉพาะที่ไม่ซ้ำ
+  const pages = await Promise.all([0, 30].map(async (c) => (await (await page.request.get(`/api/posts?limit=30&sort=new&cursor=${c}`)).json()).items));
+  const ids = [...new Set<string>(pages.flat().map((p: { id: string }) => p.id))].slice(0, 33);
+  expect(ids.length).toBeGreaterThan(30);
+  for (const x of ids) expect((await page.request.post(`/api/posts/${x}/bookmark`, { headers: { origin }, data: { saved: true } })).ok()).toBe(true);
+  await page.goto("/saved");
+  await expect(page.locator("article")).toHaveCount(30);
+  await page.getByRole("button", { name: "ดูเพิ่ม" }).click();
+  await expect(page.locator("article")).toHaveCount(ids.length);
+});

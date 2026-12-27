@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { createPglite, rowsOf, setDbForTests, type DB } from "@/lib/db";
-import { posts, users, xpEvents } from "@/lib/db/schema";
+import { comments, posts, reports, rewardClaims, rewards, uploads, users, xpEvents } from "@/lib/db/schema";
 import { SEED_POSTS } from "@/scripts/seed-data";
 
 let db: DB;
@@ -293,5 +293,99 @@ describe("comment likes", () => {
     expect(await toggleCommentLike(bob, c.id)).toEqual({ liked: false, likes: 1 });
     const [anon] = await listComments("p9", null);
     expect(anon).toMatchObject({ likes: 1, liked: false });
+  });
+});
+
+describe("แก้ไขโพสต์และลบบัญชี", () => {
+  const image = async (id: string, moderation: typeof uploads.$inferInsert["moderation"] = null) => {
+    await db.insert(uploads).values({ id, ownerId: alice.id, url: `/api/images/${id}`, mime: "image/png", bytes: 1, moderation });
+    return id;
+  };
+  const flagged = { decision: "review" as const, reasons: [{ source: "ai" as const, code: "sexual", label: "รูปอาจไม่เหมาะสม", severity: "review" as const }], ai: null, checkedAt: "" };
+
+  it("กดเอารูปออกแล้วบันทึก รูปต้องหายจากโพสต์ และถ้าไม่ได้เอาออกรูปเดิมต้องอยู่", async () => {
+    const { createPost, getPost, updatePost } = await import("@/lib/server/posts");
+    const input = prompt({ uploadId: await image("imgremove1") });
+    const { id } = await createPost(alice, input);
+    await updatePost(alice, id, { ...input, uploadId: null });
+    expect((await getPost(id, alice))?.image).toBe("/api/images/imgremove1");
+    await updatePost(alice, id, { ...input, uploadId: null, removeImage: true });
+    expect((await getPost(id, alice))?.image).toBeNull();
+  });
+
+  it("โพสต์ที่ผู้ดูแลไม่อนุมัติ เจ้าของบันทึกซ้ำกี่ครั้งก็ต้องรอผู้ดูแลก่อน", async () => {
+    const { createPost, updatePost } = await import("@/lib/server/posts");
+    const { decidePost } = await import("@/lib/server/admin");
+    const input = prompt();
+    const { id } = await createPost(alice, input);
+    await decidePost(admin, id, "reject", "ทดสอบ");
+    expect((await updatePost(alice, id, input)).status).toBe("pending");
+    expect((await updatePost(alice, id, input)).status).toBe("pending");
+    await decidePost(admin, id, "approve");
+    expect((await updatePost(alice, id, input)).status).toBe("published");
+  });
+
+  it("รูปที่รอตรวจ แก้แค่ข้อความแล้วยังต้องรอตรวจ จนกว่าผู้ดูแลอนุมัติหรือเอารูปออก", async () => {
+    const { createPost, updatePost } = await import("@/lib/server/posts");
+    const input = prompt({ uploadId: await image("imgflag001", flagged) });
+    const { id, status } = await createPost(alice, input);
+    expect(status).toBe("pending");
+    expect((await updatePost(alice, id, { ...input, uploadId: null })).status).toBe("pending");
+    expect((await updatePost(alice, id, { ...input, uploadId: null, removeImage: true })).status).toBe("published");
+  });
+
+  it("ลบบัญชีแล้วดาว การบันทึก และจำนวนความคิดเห็นบนโพสต์คนอื่นลดตาม", async () => {
+    const { addComment, createPost, getPost, ratePost, toggleBookmark } = await import("@/lib/server/posts");
+    const { deleteMe } = await import("@/lib/server/community");
+    const { upsertUserFromLogin } = await import("@/lib/server/users");
+    const leaver = await upsertUserFromLogin({ provider: "google", providerAccountId: "leaver", name: "leaver", image: null });
+    const { id } = await createPost(alice, prompt());
+    await ratePost(bob, id, 5);
+    await ratePost(leaver, id, 1);
+    await toggleBookmark(leaver, id, true);
+    await addComment(leaver, id, "ลองใช้แล้วเข้าใจง่ายดี");
+    await addComment(leaver, id, "โทรหาผมได้ที่ 081-234-5678");
+    expect(await getPost(id, null)).toMatchObject({ votes: 2, rating: 3, bookmarks: 1, commentCount: 1 });
+    await deleteMe(leaver);
+    expect(await getPost(id, null)).toMatchObject({ votes: 1, rating: 5, bookmarks: 0, commentCount: 0 });
+  });
+
+  it("ความคิดเห็นของโพสต์ที่ลบแล้วเปิดดูไม่ได้ และรายงานโพสต์ตัวเองไม่ได้", async () => {
+    const { assertVisible, createPost, deletePost, reportPost } = await import("@/lib/server/posts");
+    const { id } = await createPost(alice, prompt());
+    await expect(reportPost(alice, id, "spam")).rejects.toThrow("ของตัวเอง");
+    await assertVisible(id, null);
+    await deletePost(alice, id);
+    await expect(assertVisible(id, null)).rejects.toThrow("ไม่พบโพสต์");
+    expect((await db.select().from(reports).where(eq(reports.postId, id))).length).toBe(0);
+  });
+});
+
+describe("คิวงานผู้ดูแล", () => {
+  it("รางวัลที่อนุมัติอัตโนมัติไม่ปนในคิว และกดปฏิเสธซ้ำไม่คืนจำนวนรางวัลเกิน", async () => {
+    const { adminQueue, decideClaim } = await import("@/lib/server/admin");
+    const [auto] = await db.select().from(rewards).where(eq(rewards.kind, "badge")).limit(1);
+    const [gift] = await db.select().from(rewards).where(eq(rewards.kind, "sponsored")).limit(1);
+    await db.update(rewards).set({ stock: 1 }).where(eq(rewards.id, gift.id));
+    await db.insert(rewardClaims).values({ rewardId: auto.id, userId: admin.id, status: "approved" }).onConflictDoNothing();
+    const [wait] = await db.insert(rewardClaims).values({ rewardId: gift.id, userId: admin.id, status: "pending" }).returning();
+    const ids = (await adminQueue()).claims.map((x) => x.id);
+    expect(ids).toContain(wait.id);
+    expect((await adminQueue()).claims.every((x) => x.status === "pending" || x.kind === "sponsored")).toBe(true);
+    await decideClaim(admin, wait.id, "reject");
+    await expect(decideClaim(admin, wait.id, "reject")).rejects.toThrow("จัดการไปแล้ว");
+    expect((await db.select().from(rewards).where(eq(rewards.id, gift.id)))[0].stock).toBe(2);
+  });
+
+  it("ความคิดเห็นที่ผู้ดูแลอนุมัติได้ XP และนับยอดครั้งเดียว", async () => {
+    const { addComment, getPost } = await import("@/lib/server/posts");
+    const { decideComment } = await import("@/lib/server/admin");
+    const before = (await getPost("p11", null))!.commentCount;
+    const { id } = await addComment(bob, "p11", "ติดต่อได้ที่ 081-234-5678 นะครับ");
+    await decideComment(admin, id, "approve");
+    await decideComment(admin, id, "approve");
+    expect((await getPost("p11", null))!.commentCount).toBe(before + 1);
+    expect((await db.select().from(comments).where(eq(comments.id, id)))[0].status).toBe("published");
+    expect((await db.select().from(xpEvents).where(eq(xpEvents.refKey, id))).length).toBe(1);
   });
 });

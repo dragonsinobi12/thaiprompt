@@ -22,9 +22,27 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // ผู้เรียกมักส่งฟังก์ชันใหม่ทุกครั้งที่วาด: เก็บไว้ใน ref เพื่อไม่ให้โฟกัสกระโดดออกจากช่องที่กำลังพิมพ์
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const from = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      if (e.key !== "Tab" || !ref.current) return;
+      // กด Tab วนอยู่ในกล่อง ไม่หลุดไปหน้าที่ถูกบังอยู่
+      const all = [...ref.current.querySelectorAll<HTMLElement>("a[href],button:not(:disabled),input:not(:disabled),textarea,select")].filter((x) => x.offsetParent);
+      const at = document.activeElement;
+      const inside = ref.current.contains(at) && at !== ref.current;
+      if (e.shiftKey ? !inside || at === all[0] : !ref.current.contains(at) || at === all[all.length - 1]) {
+        e.preventDefault();
+        all[e.shiftKey ? all.length - 1 : 0]?.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -32,8 +50,9 @@ export function Modal({
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      from?.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

@@ -56,6 +56,8 @@ export function api<C = unknown>(fn: Handler<C>): Handler<C> {
   return async (req, ctx) => {
     try {
       assertSameOrigin(req);
+      // อักขระ NUL เก็บในฐานข้อมูลไม่ได้ ตอบว่าคำขอไม่ถูกต้องแทนการปล่อยให้ระบบขัดข้อง
+      if (/%00/.test(req.url)) throw bad("คำขอไม่ถูกต้อง");
       return await fn(req, ctx);
     } catch (e) {
       if (e instanceof ApiError) {
@@ -83,7 +85,7 @@ export async function readJson(req: Request, maxBytes = 64 * 1024): Promise<unkn
   const text = await req.text();
   if (text.length > maxBytes) throw new ApiError(413, "too_large", "ข้อมูลมีขนาดใหญ่เกินไป");
   try {
-    return text ? JSON.parse(text) : {};
+    return text ? JSON.parse(text, (_k, v) => (typeof v === "string" ? v.replaceAll("\u0000", "") : v)) : {};
   } catch {
     throw bad("รูปแบบข้อมูลไม่ถูกต้อง");
   }

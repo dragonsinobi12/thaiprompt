@@ -36,7 +36,13 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
       return;
     }
     setRows(null);
-    apiFetch<Row[]>(`/api/leaderboard?period=${period}`, { quiet: true }).then(setRows).catch(() => setRows([]));
+    // สลับช่วงเวลาเร็ว ๆ: ใช้เฉพาะคำตอบของช่วงที่เลือกอยู่ ไม่ให้คำตอบที่มาช้าทับ
+    let current = true;
+    const show = (r: Row[]) => current && setRows(r);
+    apiFetch<Row[]>(`/api/leaderboard?period=${period}`, { quiet: true }).then(show, () => show([]));
+    return () => {
+      current = false;
+    };
   }, [period]);
   const loadRewards = () => apiFetch<Reward[]>("/api/rewards", { quiet: true }).then(setRewards).catch(() => setRewards([]));
   useEffect(() => {
@@ -119,7 +125,7 @@ export function RewardsView({ initialRows, initialRewards, initialUserId }: { in
         </ul>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <section aria-labelledby="lb-h">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 id="lb-h" className="flex items-center gap-2 font-display text-xl font-bold"><Trophy className="h-5 w-5 text-gold" /> อันดับครีเอเตอร์</h2>

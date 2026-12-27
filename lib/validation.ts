@@ -39,6 +39,8 @@ const base = {
     .min(1, "เลือกอาชีพที่เหมาะกับโพสต์นี้อย่างน้อย 1 อาชีพ")
     .max(3, "เลือกอาชีพได้ไม่เกิน 3 อาชีพ"),
   uploadId: z.string().regex(/^[a-z0-9]{8,24}$/).nullish(),
+  /** แก้ไขโพสต์แล้วกดเอารูปเดิมออก (ไม่ส่งมา = ใช้รูปเดิมต่อ) */
+  removeImage: z.boolean().optional(),
 };
 
 export const promptInput = z.object({ type: z.literal("prompt"), ...base });
@@ -89,7 +91,7 @@ export const listQuery = z.object({
   tags: z.string().max(200).optional(),
   sort: z.enum(["popular", "rating", "new", "trending"]).default("popular"),
   author: z.string().max(30).optional(),
-  saved: z.coerce.boolean().optional(),
+  saved: z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1").optional(),
   cursor: z.coerce.number().int().min(0).max(5000).default(0),
   limit: z.coerce.number().int().min(1).max(30).default(12),
 });

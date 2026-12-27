@@ -372,6 +372,15 @@ const cases: Case[] = [
     return { req: "POST /api/client-errors", res: r, checks: [S(r, 202), ["ok = true", r.json?.ok === true]] };
   } },
 
+  { id: "SYS-03", group: "ระบบ", title: "คำขอที่มีอักขระต้องห้าม (NUL) → 400 ไม่ใช่ระบบขัดข้อง", readonly: true, run: async ({ call }) => {
+    const r = await call("guest", "GET", "/api/posts?q=a%00b");
+    const u = await call("guest", "GET", "/api/users/%00");
+    return { req: "GET /api/posts?q=a%00b", res: r, checks: [S(r, 400), ["ชื่อผู้ใช้ก็ตอบ 400", u.status === 400]] };
+  } },
+  { id: "SYS-04", group: "ระบบ", title: "saved=false ได้รายการปกติ ไม่ใช่รายการที่บันทึก", readonly: true, run: async ({ call }) => {
+    const r = await call("guest", "GET", "/api/posts?saved=false&limit=2");
+    return { req: "GET /api/posts?saved=false&limit=2", res: r, checks: [S(r, 200), ["ได้ 2 โพสต์", r.json?.items?.length === 2]] };
+  } },
   // ---------- ผู้ดูแล ----------
   { id: "ADM-01", group: "ผู้ดูแล", title: "คิวตรวจมีโพสต์ที่ติด PII", needs: "admin", run: async ({ call, state }) => {
     const r = await call("admin", "GET", "/api/admin/queue");

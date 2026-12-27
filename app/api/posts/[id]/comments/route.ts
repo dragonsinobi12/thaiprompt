@@ -1,6 +1,6 @@
 import { api, json, readJson } from "@/lib/server/http";
 import { getCurrentUser, requireUser } from "@/lib/server/session";
-import { addComment, listComments } from "@/lib/server/posts";
+import { addComment, assertVisible, listComments } from "@/lib/server/posts";
 import { limitOrThrow } from "@/lib/server/ratelimit";
 import { commentInput } from "@/lib/validation";
 
@@ -8,7 +8,9 @@ type C = { params: Promise<{ id: string }> };
 
 export const GET = api<C>(async (_req, { params }) => {
   const { id } = await params;
-  return json(await listComments(id, await getCurrentUser()));
+  const viewer = await getCurrentUser();
+  await assertVisible(id, viewer);
+  return json(await listComments(id, viewer));
 });
 
 export const POST = api<C>(async (req, { params }) => {

@@ -1,7 +1,7 @@
 import "server-only";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, like, sql } from "drizzle-orm";
 import { getDb, rowsOf, type DB } from "@/lib/db";
-import { comments, follows, posts, practiceProgress, rewardClaims, rewards, users, xpEvents, type User } from "@/lib/db/schema";
+import { bookmarks, comments, follows, posts, practiceProgress, ratings, rewardClaims, rewards, uploads, users, xpEvents, type User } from "@/lib/db/schema";
 import { PRACTICE_TASKS } from "@/lib/data";
 import { badgesFor, levelFor } from "@/lib/rewards";
 import { TERMS_VERSION } from "@/lib/terms";
@@ -51,6 +51,7 @@ export async function profileStats(db: DB, userId: string) {
 
 /** ผู้ใช้จาก handle — อ่านครั้งเดียวต่อ 1 request (generateMetadata กับตัวหน้าใช้ร่วมกัน) */
 export const userByHandle = cache(async (handle: string) => {
+  if (!/^[\w.-]{1,40}$/.test(handle)) return null;
   const db = await getDb();
   const [u] = await db.select().from(users).where(eq(users.handle, handle.toLowerCase())).limit(1);
   return u && u.status === "active" ? u : null;
@@ -144,10 +145,24 @@ export async function updateMe(user: User, input: z.infer<typeof profileInput>) 
 /** ลบบัญชี (สิทธิ์ตาม PDPA): ลบข้อมูลผู้ใช้ทั้งหมด โพสต์ที่เคยเผยแพร่ถูกนำออก */
 export async function deleteMe(user: User) {
   const db = await getDb();
+  const files = await db.select({ url: uploads.url }).from(uploads).where(and(eq(uploads.ownerId, user.id), like(uploads.url, "https://%")));
   await db.transaction(async (tx) => {
+    // ดาว การบันทึก และความคิดเห็นของผู้ใช้หายไปพร้อมบัญชี → ยอดรวมบนโพสต์ของคนอื่นต้องลดตาม
+    await tx.execute(sql`update ${posts} set rating_sum = greatest(0, rating_sum - r.stars), rating_count = greatest(0, rating_count - 1) from ${ratings} r where r.post_id = ${posts}.id and r.user_id = ${user.id}`);
+    await tx.execute(sql`update ${posts} set bookmark_count = greatest(0, bookmark_count - 1) from ${bookmarks} b where b.post_id = ${posts}.id and b.user_id = ${user.id}`);
+    await tx.execute(sql`update ${posts} set comment_count = greatest(0, comment_count - c.n) from (select post_id, count(*)::int as n from ${comments} where user_id = ${user.id} and status = 'published' group by post_id) c where c.post_id = ${posts}.id`);
     await tx.update(posts).set({ status: "removed", authorId: null }).where(eq(posts.authorId, user.id));
     await tx.delete(users).where(eq(users.id, user.id));
   });
+  // แถวรูปหายไปกับบัญชีแล้ว ต้องลบไฟล์จริงด้วย ไม่เช่นนั้นงานล้างรายวันจะหาไม่เจอ
+  if (files.length && process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const { del } = await import("@vercel/blob");
+      await del(files.map((f) => f.url));
+    } catch (e) {
+      console.error("[deleteMe] blob delete failed", e);
+    }
+  }
   invalidatePosts();
 }
 

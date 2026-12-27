@@ -124,7 +124,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!needsOnboarding) return;
     if (["/welcome", "/terms", "/privacy", "/guidelines", "/login"].includes(pathname)) return;
-    router.replace(`/welcome?next=${encodeURIComponent(pathname)}`);
+    router.replace(`/welcome?next=${encodeURIComponent(pathname + window.location.search)}`);
   }, [needsOnboarding, pathname, router]);
 
   /* อาชีพที่เลือกไว้ (จำในเครื่อง) */

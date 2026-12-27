@@ -237,7 +237,7 @@ export function CreateForm({ isAdmin, existing }: { isAdmin: boolean; existing: 
     setBlocked(null);
     setErr(null);
     try {
-      const r = await apiFetch<{ id: string; status: string; moderation: ModerationResult }>(editing ? `/api/posts/${existing!.id}` : "/api/posts", { method: editing ? "PUT" : "POST", body: payload(ready), quiet: true });
+      const r = await apiFetch<{ id: string; status: string; moderation: ModerationResult }>(editing ? `/api/posts/${existing!.id}` : "/api/posts", { method: editing ? "PUT" : "POST", body: { ...payload(ready), ...(existing?.image && !ready.image ? { removeImage: true } : {}) }, quiet: true });
       try {
         localStorage.removeItem(DRAFT_KEY);
         localStorage.setItem(LAST_AI_KEY, ready.aiTag);
@@ -259,7 +259,7 @@ export function CreateForm({ isAdmin, existing }: { isAdmin: boolean; existing: 
         setErr(e.message);
         requestAnimationFrame(() => blockedRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }));
       } else if (e instanceof ClientApiError && e.status === 401) {
-        router.push("/login?callbackUrl=/create");
+        router.push(`/login?callbackUrl=${encodeURIComponent(editing ? `/create?edit=${existing!.id}` : "/create")}`);
       } else setErr(e instanceof Error ? e.message : "บันทึกไม่สำเร็จ ลองอีกครั้ง");
     }
     submitting.current = false;

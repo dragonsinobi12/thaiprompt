@@ -29,6 +29,12 @@ const ACTION_TH: Record<string, string> = {
   admin_approve: "ผู้ดูแลอนุมัติ",
   admin_reject: "ผู้ดูแลไม่อนุมัติ",
   admin_remove: "ผู้ดูแลนำออก",
+  edit_allow: "แก้ไขโพสต์ ผ่านการคัดกรอง → เผยแพร่",
+  edit_review: "แก้ไขโพสต์ พบประเด็น → ส่งเข้าคิวรอตรวจ",
+  removed_by_author: "เจ้าของลบโพสต์",
+  removed_by_admin: "ผู้ดูแลลบโพสต์",
+  user_banned: "ผู้ดูแลระงับผู้ใช้",
+  user_active: "ผู้ดูแลคืนสิทธิ์ผู้ใช้",
   comment_approve: "ผู้ดูแลอนุมัติความคิดเห็น",
   comment_hide: "ผู้ดูแลซ่อนความคิดเห็น",
   rescan_to_pending: "ตรวจซ้ำด้วยกฎใหม่ → ส่งกลับเข้าคิว",
@@ -226,7 +232,7 @@ export function AdminDashboard() {
           {q.claims.map((c) => (
             <div key={c.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-4">
               <div className="min-w-0 flex-1 text-sm">
-                <b>{c.reward}</b> · {c.userName} (@{c.user}) · <span className="text-muted-foreground">{c.status}</span>
+                <b>{c.reward}</b> · {c.userName} (@{c.user}) · <span className="text-muted-foreground">{c.status === "pending" ? "รออนุมัติ" : "อนุมัติแล้ว รอส่งมอบ"}</span>
                 {c.contact && <p className="text-xs">ติดต่อ: <span className="font-mono">{c.contact}</span></p>}
               </div>
               {c.status === "pending" && <Button size="sm" onClick={() => act(`/api/admin/claims/${c.id}`, { action: "approve" }, "อนุมัติแล้ว")}>อนุมัติ</Button>}

@@ -130,8 +130,11 @@ export function usePosts(query: PostQuery, opts: { enabled?: boolean; initial?: 
     approx: list.approx,
     loading,
     error,
+    /** รายการที่เห็นอยู่ยังเป็นของเงื่อนไขก่อนหน้า */
+    stale: list.key !== null && list.key !== key,
     hasMore: list.cursor !== null,
-    loadMore: () => list.cursor !== null && load(list.cursor, false),
+    /** gone = จำนวนใบที่เพิ่งหลุดจากรายการนี้ ต้องถอยจุดเริ่มเท่ากันจึงไม่ข้ามใบถัดไป */
+    loadMore: (gone = 0) => list.cursor !== null && load(Math.max(0, list.cursor - gone), false),
     reload: () => load(0, true),
   };
 }

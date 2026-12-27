@@ -10,6 +10,7 @@ import { POST_GRID, PostCard, PostCardSkeleton } from "@/components/post-card";
 import { FilterChip, FilterPanel, SORTS, TYPES } from "@/components/filter-panel";
 import { ProfessionIcon } from "@/components/profession-icon";
 import { SectionIcon } from "@/components/section-title";
+import { LoadError } from "@/components/load-error";
 import { Button } from "@/components/ui/button";
 
 const PAGE = 12;
@@ -19,7 +20,7 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
   const { user, tab, setTab, cat, setCat, profession, setProfession, sort, setSort, query, tags, removeTag, setQuery, clearSearch, homeNonce } = useApp();
   // ใช้ข้อมูลจากเซิร์ฟเวอร์เฉพาะเมื่อยังไม่ได้ตั้งตัวกรอง (กลับมาหน้าแรกพร้อมตัวกรองเดิมต้องไม่เห็นรายการผิดชุด)
   const pristine = tab === "all" && !cat && !profession && sort === "popular" && !query && !tags.length;
-  const { items, loading, error, approx, hasMore, loadMore, reload } = usePosts(
+  const { items, loading, error, approx, stale, hasMore, loadMore, reload } = usePosts(
     { tab, cat, profession, q: query, tags, sort, limit: PAGE },
     { initial: pristine && initial?.items.length ? initial.items : undefined, initialCursor: initial?.nextCursor, viewerId: user?.id },
   );
@@ -48,11 +49,11 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
   return (
     <div>
       <div className="relative mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="flex min-w-0 items-center gap-3 max-sm:w-full">
+        <div className="flex min-w-0 items-center gap-3 max-sm:w-full sm:max-lg:flex-1">
           {!searching && prof ? <ProfessionIcon p={prof} size={40} /> : <SectionIcon Icon={searching ? Search : Sparkles} />}
           <h2 className="min-w-0 font-display text-[clamp(20px,3vw,27px)] font-bold leading-[1.35] tracking-tight">{lead}<span className="hero-title">{accent}</span></h2>
         </div>
-        <p className="min-w-0 flex-1 text-[14px] text-muted-foreground" aria-live="polite">
+        <p className="min-w-0 flex-1 text-[14px] text-muted-foreground sm:max-lg:order-last sm:max-lg:basis-full" aria-live="polite">
           {loading && !items.length ? "กำลังโหลด…" : approx ? "ยังไม่มีโพสต์ที่ตรงทุกคำ นี่คือโพสต์ที่ใกล้เคียง" : searching ? items.length ? `พบ ${items.length}${hasMore ? "+" : ""} รายการ` : "" : `เรียงตาม${sortLabel}`}
         </p>
         <FilterPanel />
@@ -69,12 +70,8 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
         </div>
       )}
 
-      {error && !items.length ? (
-        <div role="alert" className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground">
-          <b className="mb-1 block text-base text-foreground">ยังโหลดรายการ Prompt ไม่ได้</b>
-          {error}
-          <div className="mt-4"><Button size="sm" variant="outline" onClick={() => void reload()}>ลองใหม่</Button></div>
-        </div>
+      {error && (stale || !items.length) ? (
+        <LoadError message={error} onRetry={() => void reload()} />
       ) : items.length ? (
         <>
           <div className={POST_GRID}>
@@ -83,6 +80,7 @@ export function Feed({ initial }: { initial?: { items: PostView[]; nextCursor: n
           </div>
           {hasMore && (
             <div className="mt-6 text-center">
+              {error && <p role="alert" className="mb-3 text-[14.5px] text-muted-foreground">{error}</p>}
               <Button variant="outline" onClick={() => void loadMore()} disabled={loading}>
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />} ดูเพิ่ม
               </Button>

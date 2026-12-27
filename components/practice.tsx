@@ -93,6 +93,7 @@ export function Practice() {
         <h2 className="mb-4 text-[19px] font-semibold leading-snug">{task.brief}</h2>
         <textarea
           value={answer}
+          maxLength={4000}
           onChange={(ev) => setAnswer(ev.target.value)}
           placeholder="เขียน Prompt ของคุณที่นี่"
           aria-label="เขียน Prompt สำหรับโจทย์นี้"

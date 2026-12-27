@@ -69,7 +69,8 @@ export async function adminQueue() {
     .from(rewardClaims)
     .innerJoin(rewards, eq(rewards.id, rewardClaims.rewardId))
     .innerJoin(users, eq(users.id, rewardClaims.userId))
-    .where(sql`${rewardClaims.status} in ('pending','approved')`)
+    .where(// รางวัลที่อนุมัติอัตโนมัติไม่มีอะไรให้ทำ ถ้านำมาด้วยจะดันคำขอที่รอจริงตกคิว
+      sql`(${rewardClaims.status} = 'pending' or (${rewardClaims.status} = 'approved' and ${rewards.kind} = 'sponsored'))`)
     .orderBy(rewardClaims.createdAt)
     .limit(50);
   return {
@@ -109,9 +110,16 @@ export async function decideComment(admin: User, id: string, action: "approve" |
   const db = await getDb();
   const [c] = await db.select().from(comments).where(eq(comments.id, id)).limit(1);
   if (!c) throw notFound();
-  await db.update(comments).set({ status: action === "approve" ? "published" : "hidden" }).where(eq(comments.id, id));
+  // เปลี่ยนเฉพาะเมื่อสถานะยังเป็นค่าที่อ่านมา กดซ้ำพร้อมกันจึงไม่นับยอดซ้ำ
+  const changed = await db
+    .update(comments)
+    .set({ status: action === "approve" ? "published" : "hidden" })
+    .where(and(eq(comments.id, id), eq(comments.status, c.status)))
+    .returning({ id: comments.id });
+  if (!changed.length) return;
   if (action === "approve" && c.status !== "published") {
     await db.update(posts).set({ commentCount: sql`${posts.commentCount} + 1` }).where(eq(posts.id, c.postId));
+    await awardXp(c.userId, "comment", c.id);
   }
   if (action === "hide" && c.status === "published") {
     await db.update(posts).set({ commentCount: sql`greatest(0, ${posts.commentCount} - 1)` }).where(eq(posts.id, c.postId));
@@ -140,9 +148,10 @@ export async function decideClaim(admin: User, id: string, action: "approve" | "
   const [c] = await db
     .update(rewardClaims)
     .set({ status, updatedAt: new Date(), ...(action !== "approve" ? { contact: null } : {}) })
-    .where(eq(rewardClaims.id, id))
+    // อนุมัติ/ปฏิเสธได้เฉพาะคำขอที่รออยู่ ส่งมอบได้เฉพาะที่อนุมัติแล้ว — กดซ้ำจึงไม่คืนจำนวนรางวัลเกิน
+    .where(and(eq(rewardClaims.id, id), eq(rewardClaims.status, action === "fulfil" ? "approved" : "pending")))
     .returning();
-  if (!c) throw notFound();
+  if (!c) throw notFound("ไม่พบคำขอนี้ หรือจัดการไปแล้ว");
   if (action === "reject") {
     const [r] = await db.select().from(rewards).where(eq(rewards.id, c.rewardId)).limit(1);
     if (r?.kind === "sponsored") await db.update(rewards).set({ stock: sql`${rewards.stock} + 1` }).where(eq(rewards.id, r.id));
